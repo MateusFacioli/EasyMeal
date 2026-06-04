@@ -24,7 +24,7 @@ struct BuyerProfileView: View {
         ScrollView {
             if viewModel.isLoading && viewModel.buyer == nil {
                 VStack(spacing: 16) {
-                    ProgressView("Carregando perfil buyerprofileview...")
+                    ProgressView("Carregando perfil buyerprofileview...") 
                     Button("Recarregar") {
                         if let userId = FirebaseManager.shared.currentUser?.uid {
                             viewModel.loadBuyerProfile(userId: userId)

@@ -53,7 +53,7 @@ struct OrdersHistoryView: View {
             
             // Lista de Pedidos
             if viewModel.isLoading {
-                ProgressView("Carregando pedidos...")
+                ProgressView("Carregando pedidos...") 
                     .frame(maxHeight: .infinity)
             } else if filteredOrders.isEmpty {
                 EmptyOrdersView(filter: selectedFilter)

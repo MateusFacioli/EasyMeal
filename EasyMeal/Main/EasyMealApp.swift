@@ -8,19 +8,26 @@
 import SwiftUI
 import FirebaseCore
 import FirebaseDatabaseInternal
+import SwiftUI
 
 @main
 struct EasyMealApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @StateObject private var authViewModel = AuthViewModel()
+//    @State private var isSplashActive = true
     
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .environmentObject(authViewModel)
-                .onAppear {
-                    FirebaseManager.shared.configure()
-                }
+//            if isSplashActive {
+//                SplashScreenView(isActive: $isSplashActive)
+//                    .transition(.opacity)
+//            } else {
+                ContentView()
+                    .environmentObject(authViewModel)
+                    .onAppear {
+                        FirebaseManager.shared.configure()
+                    }
+//            }
         }
     }
 }

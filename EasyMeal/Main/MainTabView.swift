@@ -27,7 +27,7 @@ struct MainTabView: View {
             case (true, .none):
                 // Authenticated but user not hydrated: show progress with retry
                 VStack(spacing: 12) {
-                    ProgressView("Carregando... maintabview")
+                    ProgressView("Carregando... maintabview") 
                     Button("Tentar novamente") {
                         authViewModel.refreshCurrentUser()
                     }

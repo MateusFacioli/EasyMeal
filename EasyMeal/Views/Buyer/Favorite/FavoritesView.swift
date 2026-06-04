@@ -80,7 +80,7 @@ struct FavoritesView: View {
             .padding(.bottom)
             
             if viewModel.isLoading {
-                ProgressView("Carregando favoritos...")
+                ProgressView("Carregando favoritos...") 
                     .frame(maxHeight: .infinity)
             } else if filteredSellers.isEmpty {
                 EmptyFavoritesView(searchText: searchText)

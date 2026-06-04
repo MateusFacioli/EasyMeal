@@ -84,7 +84,7 @@ struct ReviewsTab: View {
             
             // Lista de Avaliações
             if viewModel.isLoading {
-                ProgressView("Carregando avaliações...")
+                ProgressView("Carregando avaliações...") 
                     .frame(maxWidth: .infinity, minHeight: 200)
             } else if viewModel.reviews.isEmpty {
                 VStack(spacing: 20) {

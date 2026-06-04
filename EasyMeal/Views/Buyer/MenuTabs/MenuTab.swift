@@ -18,7 +18,7 @@ struct MenuTab: View {
     var body: some View {
         VStack(spacing: 0) {
             if viewModel.isLoading {
-                ProgressView("Carregando cardápio...")
+                ProgressView("Carregando cardápio...") 
                     .frame(maxWidth: .infinity, minHeight: 200)
             } else if viewModel.menuItems.isEmpty {
                 VStack(spacing: 20) {

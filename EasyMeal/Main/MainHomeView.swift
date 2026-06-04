@@ -23,9 +23,14 @@ struct MainHomeView: View {
         NavigationView {
             VStack(spacing: 30) {
                 VStack(spacing: 10) {
-                    Image(systemName: "cart.fill")
-                        .font(.system(size: 60))
-                        .foregroundColor(.blue)
+                    Image("Logo")
+                        .resizable()
+                        .scaledToFit()
+                        .clipShape(Circle())
+                        .frame(width: 160, height: 160)
+                        .shadow(color: Color.accentColor.opacity(0.16), radius: 12, y: 8)
+//                        .font(.system(size: 60))
+//                        .foregroundColor(.blue)
                     
                     Text("EasyMeal")
                         .font(.largeTitle)

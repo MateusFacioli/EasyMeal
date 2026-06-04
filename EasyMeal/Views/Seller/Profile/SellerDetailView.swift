@@ -77,7 +77,7 @@ struct SellerDetailView: View {
                     // Conteúdo da Tab
                     VStack(spacing: 20) {
                         if isLoadingUser {
-                            ProgressView("Carregando dados sellerDetailView...")
+                            ProgressView("Carregando dados sellerDetailView...") 
                             .padding()
                         } else {
                             if selectedTab == 0 {
