@@ -24,8 +24,8 @@ class WriteReviewViewModel: ObservableObject {
     }
     
     func submitReview(sellerId: String, rating: Int, comment: String, images: [UIImage], completion: @escaping () -> Void) {
-        guard let userId = FirebaseManager.shared.currentUser?.uid,
-              let userName = FirebaseManager.shared.currentUser?.displayName else {
+        guard let userId = FirebaseService.shared.currentUser?.uid,
+              let userName = FirebaseService.shared.currentUser?.displayName else {
             return
         }
         

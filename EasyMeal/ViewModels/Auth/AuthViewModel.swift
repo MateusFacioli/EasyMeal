@@ -12,15 +12,17 @@ import Combine
 import UIKit
 
 class AuthViewModel: ObservableObject {
-    @Published var currentUser: UserModel?//User?
+    @Published var currentUser: UserModel?
     @Published var isLoading = false
     @Published var errorMessage: String?
     @Published var isAuthenticated = false
     
-    private let authService: AuthServiceProtocol//AuthService
-    private let databaseService: DatabaseServiceProtocol//DatabaseService
+    private let authService: AuthServiceProtocol
+    private let databaseService: DatabaseServiceProtocol
     private var cancellables = Set<AnyCancellable>()
     private var authStateHandler: AuthStateDidChangeListenerHandle?
+    private var isDeletingAccount = false
+    private var hasTriedFetching = false
     
     init(authService: AuthServiceProtocol = AuthService(),
          databaseService: DatabaseServiceProtocol = DatabaseService()) {
@@ -32,42 +34,75 @@ class AuthViewModel: ObservableObject {
     private func setupAuthStateListener() {
         authStateHandler = Auth.auth().addStateDidChangeListener { [weak self] _, user in
             guard let self = self else { return }
+           
+            if self.isDeletingAccount {
+                print("⏳ Aguardando exclusão da conta...")
+                return
+            }
+            
             DispatchQueue.main.async {
                 if let user = user {
-                    // Firebase user exists: mark authenticated and hydrate
+                    print("🔐 Auth state changed: Usuário autenticado - \(user.uid)")
                     self.isAuthenticated = true
-                    self.isLoading = true
-                    self.fetchUserData(userId: user.uid)
+                    
+                    if self.currentUser == nil && !self.isLoading {
+                        self.isLoading = true
+                        self.fetchUserData(userId: user.uid)
+                    }
                 } else {
-                    // User signed out or deleted: clear all state and stop loading
-                    self.clearState()
+                    print("🔓 Auth state changed: Usuário deslogado")
+                    if !self.isDeletingAccount {
+                        self.clearState()
+                    }
                 }
             }
         }
     }
     
     private func fetchUserData(userId: String) {
-        print("📦 Buscando dados do usuário: \(userId)")
-        let sellerPath = "\(Constants.FirebasePaths.users)/sellers/\(userId)"
-        let buyerPath = "\(Constants.FirebasePaths.users)/buyers/\(userId)"
+        guard !hasTriedFetching else {
+            print("⚠️ Já está buscando dados, ignorando chamada duplicada")
+            return
+        }
         
-        databaseService.fetch(path: sellerPath)
-            .catch { _ in
-                self.databaseService.fetch(path: buyerPath)
+        hasTriedFetching = true
+        print("📦 Buscando dados do usuário: \(userId)")
+        
+        guard Auth.auth().currentUser != nil else {
+            print("⚠️ Usuário não está mais autenticado")
+            self.clearState()
+            self.hasTriedFetching = false
+            return
+        }
+        
+        let buyerPath = "\(Constants.FirebasePaths.users)/buyers/\(userId)"
+        let sellerPath = "\(Constants.FirebasePaths.users)/sellers/\(userId)"
+        
+        databaseService.fetch(path: buyerPath)
+            .catch { error -> AnyPublisher<UserModel, Error> in
+                print("⚠️ Não encontrado como buyer, tentando seller: \(error.localizedDescription)")
+                return self.databaseService.fetch(path: sellerPath)
             }
-            .receive(on: RunLoop.main)
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
+                self?.hasTriedFetching = false
+                self?.isLoading = false
+                
                 if case .failure(let error) = completion {
                     print("❌ Erro ao buscar usuário: \(error.localizedDescription)")
-                    self?.currentUser = nil
-                    self?.isAuthenticated = false
-                    self?.isLoading = false
+                    
+                    if (error as NSError).domain == "DatabaseService" && (error as NSError).code == -1 {
+                        print("🔄 Usuário não encontrado no banco, fazendo logout...")
+                        self?.clearState()
+                        try? Auth.auth().signOut()
+                    }
                 }
-            } receiveValue: { [weak self] (user: UserModel) in
+            } receiveValue: { [weak self] user in
+                self?.hasTriedFetching = false
+                self?.isLoading = false
                 print("✅ Usuário carregado: \(user.name)")
                 self?.currentUser = user
                 self?.isAuthenticated = true
-                self?.isLoading = false
             }
             .store(in: &cancellables)
     }
@@ -75,13 +110,14 @@ class AuthViewModel: ObservableObject {
     func signIn(email: String, password: String) {
         isLoading = true
         errorMessage = nil
+        hasTriedFetching = false
         
         authService.signIn(email: email, password: password)
-            .receive(on: RunLoop.main)
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 self?.isLoading = false
                 if case .failure(let error) = completion {
-                    self?.errorMessage = error.localizedDescription
+                    self?.errorMessage = FirebaseErrorHandler.handle(error, context: "signIn")
                     print("❌ Erro no login: \(error.localizedDescription)")
                 }
             } receiveValue: { [weak self] user in
@@ -94,55 +130,110 @@ class AuthViewModel: ObservableObject {
             .store(in: &cancellables)
     }
     
+    func signUp(user: UserModel, password: String, businessName: String? = nil) {
+        isLoading = true
+        errorMessage = nil
+        hasTriedFetching = false
+        
+        print("📝 Iniciando cadastro: \(user.email)")
+        
+        authService.signUp(user: user, password: password, businessName: businessName)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                if case .failure(let error) = completion {
+                    self?.isLoading = false
+                    self?.errorMessage = FirebaseErrorHandler.handle(error, context: "signUp")
+                    print("❌ Erro no cadastro: \(error.localizedDescription)")
+                }
+            } receiveValue: { [weak self] user in
+                print("✅ Cadastro bem sucedido: \(user.email)")
+                print("👤 Tipo: \(user.userType.rawValue)")
+                
+                self?.currentUser = user
+                self?.isAuthenticated = true
+                self?.isLoading = false
+                
+                // Notificar que o login foi feito (mesmo após cadastro)
+                NotificationCenter.default.post(name: .didLogin, object: nil)
+                
+                // Feedback tátil de sucesso
+                let generator = UINotificationFeedbackGenerator()
+                generator.notificationOccurred(.success)
+            }
+            .store(in: &cancellables)
+    }
+    
     func signOut() {
         do {
-            try authService.signOut()
             clearState()
+            try authService.signOut()
             print("✅ Logout realizado com sucesso")
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = FirebaseErrorHandler.handle(error, context: "signOut")
             print("❌ Erro no logout: \(error)")
         }
     }
     
     func deleteAccount() {
+        isDeletingAccount = true
         isLoading = true
         errorMessage = nil
+        clearState()
+        hasTriedFetching = true
         
         authService.deleteAccount()
-            .receive(on: RunLoop.main)
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
+                self?.isDeletingAccount = false
                 self?.isLoading = false
+                self?.hasTriedFetching = false
+                
                 if case .failure(let error) = completion {
-                    self?.errorMessage = error.localizedDescription
-                    print("❌ Erro ao deletar conta: \(error)")
+                    print("❌ Erro ao deletar conta: \(error.localizedDescription)")
+                    
+                    // Se for erro de reautenticação, mostrar mensagem específica
+                    if (error as NSError).code == 17014 {
+                        self?.errorMessage = "Por segurança, faça logout e login novamente antes de excluir a conta."
+                    } else {
+                        self?.errorMessage = FirebaseErrorHandler.handle(error, context: "deleteAccount")
+                    }
+                    
+                    // Restaurar estado se falhou
+                    if let user = Auth.auth().currentUser {
+                        self?.isAuthenticated = true
+                        self?.hasTriedFetching = false
+                        self?.fetchUserData(userId: user.uid)
+                    }
                 } else {
                     print("✅ Conta deletada com sucesso")
                     self?.clearState()
-                    // Notify UI that account deletion succeeded
+                    self?.isAuthenticated = false
+                    self?.hasTriedFetching = false
                     NotificationCenter.default.post(name: .didDeleteAccount, object: nil)
                 }
             } receiveValue: { _ in }
             .store(in: &cancellables)
     }
     
-    // MARK: - Limpar estado ao sair
-    func clearState() {
-        currentUser = nil
-        isAuthenticated = false
-        isLoading = false
-        errorMessage = nil
-    }
-    
-    public func refreshCurrentUser() {
-        guard let uid = FirebaseManager.shared.currentUser?.uid else {
-            self.clearState()
+    func refreshCurrentUser() {
+        guard let uid = Auth.auth().currentUser?.uid else {
+            clearState()
             return
         }
-        self.isAuthenticated = true
-        self.isLoading = true
-        self.fetchUserData(userId: uid)
-        self.isLoading = false
+        hasTriedFetching = false
+        isLoading = true
+        fetchUserData(userId: uid)
+    }
+    
+    func clearState() {
+        DispatchQueue.main.async {
+            self.currentUser = nil
+            self.isAuthenticated = false
+            self.isLoading = false
+            self.errorMessage = nil
+            self.hasTriedFetching = false
+            print("🧹 Estado limpo")
+        }
     }
     
     deinit {

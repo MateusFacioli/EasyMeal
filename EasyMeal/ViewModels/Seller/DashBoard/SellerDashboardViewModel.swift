@@ -31,7 +31,7 @@ class SellerDashboardViewModel: ObservableObject {
     }
     
     func loadDashboardData() {
-        guard let userId = FirebaseManager.shared.currentUser?.uid else { return }
+        guard let userId = FirebaseService.shared.currentUser?.uid else { return }
         
         // Carregar dados do vendedor
         loadSellerData(userId: userId)
@@ -117,7 +117,7 @@ class SellerDashboardViewModel: ObservableObject {
     }
     
     private func updateSellerLocation(_ location: Location) {
-        guard let userId = FirebaseManager.shared.currentUser?.uid else { return }
+        guard let userId = FirebaseService.shared.currentUser?.uid else { return }
         
         let locationData: [String: Any] = [
             "latitude": location.latitude,

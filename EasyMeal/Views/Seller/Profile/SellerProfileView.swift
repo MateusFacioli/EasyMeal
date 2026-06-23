@@ -278,7 +278,7 @@ struct SellerProfileView: View {
         }
         .sheet(isPresented: $showLocationSetup, onDismiss: {
             // Refresh seller info after location update
-            guard let userId = FirebaseManager.shared.currentUser?.uid else { return }
+            guard let userId = FirebaseService.shared.currentUser?.uid else { return }
             viewModel.loadSellerProfile(userId: userId)
         }) {
             LocationSetupView()
@@ -296,7 +296,7 @@ struct SellerProfileView: View {
             Text("Tem certeza que deseja sair da sua conta?")
         }
         .onAppear {
-            let userId = FirebaseManager.shared.currentUser?.uid ?? authViewModel.currentUser?.id
+            let userId = FirebaseService.shared.currentUser?.uid ?? authViewModel.currentUser?.id
             guard let userId = userId else { return }
             viewModel.loadSellerProfile(userId: userId)
         }

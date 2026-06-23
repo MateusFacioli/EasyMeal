@@ -7,33 +7,41 @@
 
 
 import Foundation
-import Firebase
+import FirebaseCore
 import FirebaseAuth
 import FirebaseDatabase
 import FirebaseStorage
 
-class FirebaseService {
+protocol FirebaseServiceProtocol {
+    var auth: Auth { get }
+    var database: Database { get }
+    var storage: Storage { get }
+    var currentUser: User? { get }
+    func configure()
+}
+
+class FirebaseService: FirebaseServiceProtocol {
     static let shared = FirebaseService()
     
-    private init() {}
+    let auth: Auth
+    let database: Database
+    let storage: Storage
     
-    let auth = Auth.auth()
-    let database = Database.database()
-    let storage = Storage.storage()
-    
-    var databaseRef: DatabaseReference {
-        return database.reference()
+    var currentUser: User? {
+        return auth.currentUser
     }
     
-    var storageRef: StorageReference {
-        return storage.reference()
-    }
-    
-    var currentUserId: String? {
-        return auth.currentUser?.uid
+    private init() {
+        Database.database().isPersistenceEnabled = true
+        self.auth = Auth.auth()
+        self.database = Database.database()
+        self.storage = Storage.storage()
+        Storage.storage().maxOperationRetryTime = 120
     }
     
     func configure() {
-        // Configurações adicionais do Firebase podem ser feitas aqui
+        if FirebaseApp.app() == nil {
+            FirebaseApp.configure()
+        }
     }
 }

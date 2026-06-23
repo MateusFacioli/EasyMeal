@@ -13,6 +13,8 @@
 		DC446D532FB48C9400D034EC /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = DC446D522FB48C9400D034EC /* FirebaseFirestore */; };
 		DC446D552FB48C9400D034EC /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = DC446D542FB48C9400D034EC /* FirebaseRemoteConfig */; };
 		DC446D572FB48C9400D034EC /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = DC446D562FB48C9400D034EC /* FirebaseStorage */; };
+		DC582C092FE9E7CB0029AFEA /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = DC582C082FE9E7CB0029AFEA /* GoogleSignIn */; };
+		DC582C0B2FE9E7CB0029AFEA /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = DC582C0A2FE9E7CB0029AFEA /* GoogleSignInSwift */; };
 		DC81861A2F3D94CC00A5CA6E /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = DC8186192F3D94CC00A5CA6E /* GoogleService-Info.plist */; };
 /* End PBXBuildFile section */
 
@@ -66,9 +68,11 @@
 				DC446D512FB48C9400D034EC /* FirebaseDatabase in Frameworks */,
 				DC446D532FB48C9400D034EC /* FirebaseFirestore in Frameworks */,
 				DC446D4F2FB48C9400D034EC /* FirebaseCore in Frameworks */,
+				DC582C0B2FE9E7CB0029AFEA /* GoogleSignInSwift in Frameworks */,
 				DC446D4D2FB48C9400D034EC /* FirebaseAuth in Frameworks */,
 				DC446D552FB48C9400D034EC /* FirebaseRemoteConfig in Frameworks */,
 				DC446D572FB48C9400D034EC /* FirebaseStorage in Frameworks */,
+				DC582C092FE9E7CB0029AFEA /* GoogleSignIn in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -136,6 +140,8 @@
 				DC446D522FB48C9400D034EC /* FirebaseFirestore */,
 				DC446D542FB48C9400D034EC /* FirebaseRemoteConfig */,
 				DC446D562FB48C9400D034EC /* FirebaseStorage */,
+				DC582C082FE9E7CB0029AFEA /* GoogleSignIn */,
+				DC582C0A2FE9E7CB0029AFEA /* GoogleSignInSwift */,
 			);
 			productName = EasyMeal;
 			productReference = DC95A6322F35A70600FC80D6 /* EasyMeal.app */;
@@ -221,6 +227,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				DC446D4B2FB48C9400D034EC /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				DC582C072FE9E7CB0029AFEA /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = DC95A6332F35A70600FC80D6 /* Products */;
@@ -667,6 +674,14 @@
 				minimumVersion = 12.13.0;
 			};
 		};
+		DC582C072FE9E7CB0029AFEA /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 9.2.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -699,6 +714,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = DC446D4B2FB48C9400D034EC /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseStorage;
+		};
+		DC582C082FE9E7CB0029AFEA /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DC582C072FE9E7CB0029AFEA /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
+		};
+		DC582C0A2FE9E7CB0029AFEA /* GoogleSignInSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DC582C072FE9E7CB0029AFEA /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignInSwift;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

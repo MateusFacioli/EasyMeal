@@ -27,7 +27,7 @@ class AuthService: AuthServiceProtocol {
     private let databaseService: DatabaseServiceProtocol
     private var cancellables = Set<AnyCancellable>()
     
-    init(firebaseManager: FirebaseServiceProtocol = FirebaseManager.shared,
+    init(firebaseManager: FirebaseServiceProtocol = FirebaseService.shared,
          databaseService: DatabaseServiceProtocol = DatabaseService()) {
         self.firebaseManager = firebaseManager
         self.databaseService = databaseService
@@ -85,11 +85,9 @@ class AuthService: AuthServiceProtocol {
                 if let error = error {
                     promise(.failure(error))
                 } else if let firebaseUser = result?.user {
-                    // Atualizar ID do usuário com o ID do Firebase
                     var newUser = user
                     newUser.id = firebaseUser.uid
                     
-                    // Atualizar display name no Auth
                     let changeRequest = firebaseUser.createProfileChangeRequest()
                     changeRequest.displayName = user.name
                     changeRequest.commitChanges { error in
@@ -98,23 +96,26 @@ class AuthService: AuthServiceProtocol {
                         }
                     }
                     
-                    // Determinar o caminho baseado no tipo
                     let userTypePath = newUser.userType == .seller ? "sellers" : "buyers"
                     let userPath = "\(Constants.FirebasePaths.users)/\(userTypePath)/\(newUser.id)"
                     
-                    // Salvar usuário no caminho correto: users/sellers/id ou users/buyers/id
                     self.saveUserToDatabase(user: newUser, path: userPath)
                         .flatMap { _ -> AnyPublisher<Void, Error> in
-                            // Se for seller, criar dados adicionais se necessário
-                            if newUser.userType == .seller {
-                                // Você pode salvar dados extras do seller aqui se quiser
-                                return Just(()).setFailureType(to: Error.self).eraseToAnyPublisher()
+                            if newUser.userType == .buyer {
+                                let buyerProfile = Buyer(
+                                    id: newUser.id,
+                                    userId: newUser.id,
+                                    searchRadius: 1000,
+                                    notificationPreferences: NotificationPreferences(),
+                                    profileImageURL: newUser.profileImageURL
+                                )
+                                let buyerProfilePath = "\(userPath)/buyerProfile"
+                                return self.databaseService.save(buyerProfile, path: buyerProfilePath)
                             }
                             return Just(()).setFailureType(to: Error.self).eraseToAnyPublisher()
                         }
                         .sink(receiveCompletion: { completion in
                             if case .failure(let error) = completion {
-                                // Se falhar, deletar o usuário do Auth
                                 firebaseUser.delete { _ in
                                     promise(.failure(error))
                                 }
@@ -174,9 +175,9 @@ class AuthService: AuthServiceProtocol {
         let sellerPath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)"
         let buyerPath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.buyers)/\(userId)"
         
-        return databaseService.fetch(path: sellerPath)
+        return databaseService.fetch(path: buyerPath)
             .catch { _ in
-                self.databaseService.fetch(path: buyerPath)
+                self.databaseService.fetch(path: sellerPath)
             }
             .eraseToAnyPublisher()
     }
@@ -205,38 +206,48 @@ class AuthService: AuthServiceProtocol {
         .eraseToAnyPublisher()
     }
     
-    // MARK: - Delete Account - auth not yet
+    // MARK: - Delete Account
     func deleteAccount() -> AnyPublisher<Void, Error> {
         Future<Void, Error> { [weak self] promise in
-            guard let self = self, let user = self.firebaseManager.auth.currentUser else {
-                promise(.failure(NSError(domain: "AuthService", code: -1, userInfo: [NSLocalizedDescriptionKey: "Usuário não autenticado"])))
+            guard let self = self,
+                  let user = self.firebaseManager.auth.currentUser,
+                  let email = user.email else {
+                promise(.failure(NSError(
+                    domain: "AuthService",
+                    code: -1,
+                    userInfo: [NSLocalizedDescriptionKey: "Usuário não autenticado ou sem email"]
+                )))
                 return
             }
             
             let userId = user.uid
             print("🗑️ Iniciando exclusão da conta: \(userId)")
+            
+            // Limpar UserDefaults
+            UserDefaults.standard.removeObject(forKey: "authVerificationID")
+            UserDefaults.standard.removeObject(forKey: "currentUserType")
+            UserDefaults.standard.synchronize()
+            
+            // Primeiro deletar dados do banco
             self.fetchUserFromDatabase(userId: userId)
-                .flatMap { user -> AnyPublisher<Void, Error> in
-                    print("✅ Usuário encontrado no DB, deletando dados...")
-                    // Criar array de publishers para deletar tudo
+                .flatMap { userModel -> AnyPublisher<Void, Error> in
+                    print("✅ Usuário encontrado: \(userModel.userType.rawValue)")
+                    
                     var deleteOperations: [AnyPublisher<Void, Error>] = []
                     
-                    // 1. Deletar dados específicos do tipo
-                    if user.userType == .seller {
-                        deleteOperations.append(contentsOf: self.deleteSellerData(userId: userId))
+                    // Deletar dados específicos
+                    if userModel.userType == .seller {
+                        deleteOperations.append(self.safeDelete(path: "\(Constants.FirebasePaths.users)/sellers/\(userId)"))
                     } else {
-                        deleteOperations.append(self.safeDelete(path: "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.buyers)/\(userId)")
-                        )
+                        deleteOperations.append(self.safeDelete(path: "\(Constants.FirebasePaths.users)/buyers/\(userId)"))
                     }
                     
-                    // 2. Deletar pedidos (se existirem)
-                    deleteOperations.append(
-                        self.safeDelete(path: "\(Constants.FirebasePaths.orders)/\(userId)")
-                    )
+                    // Deletar pedidos
+                    deleteOperations.append(self.safeDelete(path: "\(Constants.FirebasePaths.orders)/\(userId)"))
                     
-                    // 3. Deletar avaliações feitas pelo usuário
+                    // Deletar reviews
                     deleteOperations.append(self.deleteUserReviews(userId: userId))
-                    // Executar todas as deleções do DB em paralelo
+                    
                     return Publishers.MergeMany(deleteOperations)
                         .collect()
                         .map { _ in
@@ -245,39 +256,93 @@ class AuthService: AuthServiceProtocol {
                         }
                         .eraseToAnyPublisher()
                 }
-                // remove auth
                 .catch { error -> AnyPublisher<Void, Error> in
-                    print("⚠️ Erro ao deletar dados do DB: \(error)")
-                    print("➡️ Continuando para deletar do Authentication mesmo assim...")
+                    print("⚠️ Erro ao deletar dados: \(error.localizedDescription)")
+                    // Continuar mesmo se falhar - o importante é remover o Auth
                     return Just(()).setFailureType(to: Error.self).eraseToAnyPublisher()
                 }
                 .flatMap { _ -> AnyPublisher<Void, Error> in
-                    print("🗑️ Deletando usuário do Authentication...")
-                    // Deletar do Firebase Authentication
-                    return Future<Void, Error> { promise in
-                        user.delete { error in
+                    print("🗑️ Tentando deletar do Authentication...")
+                    
+                    // Para deletar do Auth, precisamos reautenticar
+                    // Solução: pedir senha novamente (ideal) OU usar refresh token
+                    return Future<Void, Error> { authPromise in
+                        // Tenta reautenticar com refresh token primeiro
+                        user.getIDTokenForcingRefresh(true) { token, error in
                             if let error = error {
-                                print("❌ Erro ao deletar do Authentication: \(error)")
-                                promise(.failure(error))
+                                print("⚠️ Não foi possível reautenticar: \(error)")
+                                // Se não conseguir reautenticar, tenta deletar assim mesmo
+                                user.delete { deleteError in
+                                    if let deleteError = deleteError {
+                                        print("❌ Erro ao deletar do Auth: \(deleteError)")
+                                        authPromise(.failure(deleteError))
+                                    } else {
+                                        print("✅ Usuário deletado do Auth (sem reautenticação)")
+                                        authPromise(.success(()))
+                                    }
+                                }
                             } else {
-                                print("✅ Usuário deletado do Authentication com sucesso!")
-                                promise(.success(()))
+                                // Token refresh funcionou, agora pode deletar
+                                user.delete { deleteError in
+                                    if let deleteError = deleteError {
+                                        print("❌ Erro ao deletar do Auth: \(deleteError)")
+                                        authPromise(.failure(deleteError))
+                                    } else {
+                                        print("✅ Usuário deletado do Auth com sucesso!")
+                                        authPromise(.success(()))
+                                    }
+                                }
                             }
                         }
                     }
                     .eraseToAnyPublisher()
                 }
-                .sink(receiveCompletion: { completion in
-                    switch completion {
-                    case .failure(let error):
-                        print("❌ Falha na exclusão da conta: \(error)")
-                        promise(.failure(error))
-                    case .finished:
-                        print("✅ Conta excluída completamente com sucesso!")
+                .receive(on: DispatchQueue.main)
+                .sink(
+                    receiveCompletion: { completion in
+                        switch completion {
+                        case .failure(let error):
+                            print("❌ Falha na exclusão: \(error)")
+                            promise(.failure(error))
+                        case .finished:
+                            print("✅ Processo de exclusão concluído")
+                            // Forçar sign out
+                            try? self.firebaseManager.auth.signOut()
+                            NotificationCenter.default.post(
+                                name: NSNotification.Name("UserSessionDidEnd"),
+                                object: nil
+                            )
+                            promise(.success(()))
+                        }
+                    },
+                    receiveValue: { _ in }
+                )
+                .store(in: &self.cancellables)
+        }
+        .eraseToAnyPublisher()
+    }
+    
+    private func reauthenticateUserIfNeeded(user: User) -> AnyPublisher<Void, Error> {
+        Future<Void, Error> { promise in
+            user.getIDTokenResult(completion: { result, error in
+                if let error = error {
+                    promise(.failure(error))
+                } else if let result = result {
+                    let timestamp = result.authDate
+                    let now = Date()
+                    let fiveMinutesAgo = now.addingTimeInterval(-5 * 60)
+                    
+                    if timestamp < fiveMinutesAgo {
+                        promise(.failure(NSError(
+                            domain: "AuthService",
+                            code: 17014,
+                            userInfo: [NSLocalizedDescriptionKey: "Necessário fazer login novamente antes de excluir a conta. Por favor, faça logout e login novamente."]
+                        )))
+                    } else {
                         promise(.success(()))
                     }
-                }, receiveValue: { _ in })
-                .store(in: &self.cancellables)
+                }
+            })
         }
         .eraseToAnyPublisher()
     }

@@ -11,7 +11,7 @@ import CoreLocation
 
 class BuyerHomeViewModel: ObservableObject {
     @Published var nearbySellers: [Seller] = []
-    @Published var categories: [String] = ["Lanches", "Bebidas", "Doces", "Salgados", "Saudável"]
+    @Published var categories: [String] = ["Lanches 🍔", "Bebidas 🥤", "Doces 🍫", "Salgados 🥨", "Saudável 🏋️‍♂️", "Praia 🏖️"]
     @Published var isLoading = false
     @Published var searchRadius: Double = 1000 // 1km default
     @Published var showOnlyOpen = true
@@ -50,6 +50,7 @@ class BuyerHomeViewModel: ObservableObject {
                     print("Error loading sellers: \(error)")
                 }
             } receiveValue: { [weak self] sellers in
+                self?.isLoading = false
                 self?.nearbySellers = sellers
                 if let location = self?.buyerLocation {
                     let userLoc = Location(latitude: location.coordinate.latitude, longitude: location.coordinate.longitude)
@@ -134,6 +135,6 @@ class BuyerHomeViewModel: ObservableObject {
     }
     
     func refreshLocation() {
-        loadNearbySellers()
+        loadMockSellers()
     }
 }

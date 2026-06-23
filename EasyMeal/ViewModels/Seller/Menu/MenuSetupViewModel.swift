@@ -69,7 +69,7 @@ class MenuSetupViewModel: ObservableObject {
     }
     
     func loadMenu() {
-        guard let userId = FirebaseManager.shared.currentUser?.uid else { return }
+        guard let userId = FirebaseService.shared.currentUser?.uid else { return }
         
         databaseService.fetch(path: "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)")
             .receive(on: RunLoop.main)
@@ -166,7 +166,7 @@ class MenuSetupViewModel: ObservableObject {
     }
     
     private func saveMenuToDatabase(imageURLs: [String]) {
-        guard let userId = FirebaseManager.shared.currentUser?.uid else {
+        guard let userId = FirebaseService.shared.currentUser?.uid else {
             isLoading = false
             return
         }

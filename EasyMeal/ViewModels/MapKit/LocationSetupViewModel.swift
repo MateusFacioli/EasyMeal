@@ -74,7 +74,7 @@ class LocationSetupViewModel: ObservableObject {
     
     func saveLocation() {
         guard let location = selectedLocation,
-              let userId = FirebaseManager.shared.currentUser?.uid else {
+              let userId = FirebaseService.shared.currentUser?.uid else {
             errorMessage = "Selecione uma localização primeiro"
             showError = true
             return

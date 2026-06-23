@@ -7,18 +7,18 @@
 
 import Foundation
 
-struct UserModel: Identifiable, Codable {
-    var id: String = UUID().uuidString
-    var email: String
-    var name: String
-    var cpf_cnpj: String
-    var phone: String
-    var address: String?
-    var userType: UserType
-    var isPhoneVerified: Bool = false
-    var profileImageURL: String?
-    var createdAt: Date = Date()
-    var fcmToken: String?
+struct UserModel: Identifiable, Codable, Equatable  {
+    var id: String = UUID().uuidString //l86NBLa2TQdAiNjawhcF61m2HOf1
+    var email: String //cli1@gmail.com
+    var name: String //Cliente 1
+    var cpf_cnpj: String //43719009840
+    var phone: String // 19971471300
+    var address: String? // rua 1, eeee
+    var userType: UserType //buyer
+    var isPhoneVerified: Bool = false //false
+    var profileImageURL: String? // -
+    var createdAt: Date = Date() // 1772591244.9124122 arrumar esse
+    var fcmToken: String? // -
     
     // Propriedades computadas
     var isSeller: Bool { return userType == .seller }
@@ -40,6 +40,13 @@ struct UserModel: Identifiable, Codable {
             return "(\(numbers.prefix(2))) \(numbers.dropFirst(2).prefix(4))-\(numbers.dropFirst(6))"
         }
         return phone
+    }
+    
+    static func == (lhs: UserModel, rhs: UserModel) -> Bool {
+           return lhs.id == rhs.id &&
+                  lhs.email == rhs.email &&
+                  lhs.name == rhs.name &&
+                  lhs.userType == rhs.userType
     }
     
     enum CodingKeys: String, CodingKey {

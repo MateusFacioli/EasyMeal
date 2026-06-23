@@ -32,7 +32,7 @@ class EditBuyerProfileViewModel: ObservableObject {
     }
     
     func loadProfile() {
-        guard let userId = FirebaseManager.shared.currentUser?.uid else { return }
+        guard let userId = FirebaseService.shared.currentUser?.uid else { return }
         
         databaseService.fetch(path: "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.buyers)/\(userId)")
             .receive(on: RunLoop.main)
@@ -44,16 +44,16 @@ class EditBuyerProfileViewModel: ObservableObject {
 //                self?.fullName = buyer.userId
 //                self?.phone = buyer.userPhone
 //                self?.address = buyer.address ?? ""
-                self?.searchRadius = buyer.searchRadius
-                self?.newSellersNotification = buyer.notificationPreferences.newOffersNearby
-                self?.offersNotification = buyer.notificationPreferences.promotions
-                self?.orderUpdatesNotification = buyer.notificationPreferences.orderUpdates
+                self?.searchRadius = buyer.searchRadius ?? 1000
+                self?.newSellersNotification = ((buyer.notificationPreferences?.newOffersNearby) != nil)
+                self?.offersNotification = ((buyer.notificationPreferences?.promotions) != nil)
+                self?.orderUpdatesNotification = ((buyer.notificationPreferences?.orderUpdates) != nil)
             }
             .store(in: &cancellables)
     }
     
     func saveChanges(completion: @escaping () -> Void) {
-        guard let userId = FirebaseManager.shared.currentUser?.uid else { return }
+        guard let userId = Auth.auth().currentUser?.uid else { return }
         
         let notificationPreferences = NotificationPreferences(
             favoriteSellerOnline: true,
@@ -65,19 +65,22 @@ class EditBuyerProfileViewModel: ObservableObject {
         let updatedBuyer = Buyer(
             id: userId,
             userId: userId,
-            favoriteSellerIds: [], // Manter favoritos existentes
+            favoriteSellerIds: [],
             searchRadius: searchRadius,
             notificationPreferences: notificationPreferences,
-            profileImageURL: "", // Manter imagem existente
+            profileImageURL: ""
         )
         
-        databaseService.save(updatedBuyer, path: "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.buyers)/\(userId)")
-            .receive(on: RunLoop.main)
-            .sink { completion in
-                if case .failure(let error) = completion {
-                    print("Error saving buyer profile: \(error)")
+        let buyerProfilePath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.buyers)/\(userId)/buyerProfile"
+        
+        databaseService.save(updatedBuyer, path: buyerProfilePath)
+            .receive(on: DispatchQueue.main)
+            .sink { completionResult in
+                if case .failure(let error) = completionResult {
+                    print("❌ Error saving buyer profile: \(error)")
                 }
             } receiveValue: { _ in
+                print("✅ Buyer profile saved successfully")
                 completion()
             }
             .store(in: &cancellables)

@@ -196,7 +196,7 @@ struct SellerProfileSetupView: View {
         }
         .onAppear {
             // Carregar perfil do vendedor
-            if let userId = FirebaseManager.shared.currentUser?.uid {
+            if let userId = FirebaseService.shared.currentUser?.uid {
                 viewModel.loadSellerProfile(userId: userId)
             }
         }

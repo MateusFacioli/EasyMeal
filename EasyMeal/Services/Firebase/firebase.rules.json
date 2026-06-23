@@ -16,14 +16,14 @@
     },
     "sellers": {
       "$uid": {
-        ".read": "$uid === auth.uid",
+        ".read": "auth != null",
         ".write": "$uid === auth.uid"
       }
     },
     "menus": {
       "$menuId": {
         ".read": "auth != null",
-        ".write": "root.child('users').child('sellers').child(auth.uid).child('menuId').val() === $menuId"
+        ".write": "auth != null"
       }
     },
     "orders": {
@@ -33,6 +33,7 @@
       }
     },
     "reviews": {
+      ".read": "auth != null",
       "$sellerId": {
         "$reviewId": {
           ".read": "auth != null",

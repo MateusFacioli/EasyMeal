@@ -39,7 +39,7 @@ class ScheduleSetupViewModel: ObservableObject {
     }
     
     func loadSchedules() {
-        guard let userId = FirebaseManager.shared.currentUser?.uid else { return }
+        guard let userId = FirebaseService.shared.currentUser?.uid else { return }
         
         databaseService.fetch(path: "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)")
             .receive(on: RunLoop.main)
@@ -91,7 +91,7 @@ class ScheduleSetupViewModel: ObservableObject {
     }
     
     func saveAllSchedules() {
-        guard let userId = FirebaseManager.shared.currentUser?.uid else { return }
+        guard let userId = FirebaseService.shared.currentUser?.uid else { return }
         
         // Converter schedules para dicionário
         let schedulesData = schedules.map { schedule in

@@ -12,14 +12,15 @@ import Combine
 struct SignupView: View {
     @EnvironmentObject var sellerAuthVM: SellerAuthViewModel
     @EnvironmentObject var authViewModel: AuthViewModel
-    @Environment(\.presentationMode) var presentationMode
+    @Environment(\.dismiss) var dismiss
+    @State private var navigateToMain = false
     
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
                 // Header
                 HStack {
-                    Button(action: { presentationMode.wrappedValue.dismiss() }) {
+                    Button(action: { dismiss() }) {
                         Image(systemName: "chevron.left")
                             .font(.title2)
                     }
@@ -170,9 +171,9 @@ struct SignupView: View {
                 .padding(.horizontal)
                 
                 // Botão Cadastrar
-                Button(action: sellerAuthVM.signUp) {
+                Button(action: { sellerAuthVM.signUp() }) {
                     if sellerAuthVM.isLoading {
-                        ProgressView("Carregando... signupview")
+                        ProgressView()
                             .tint(.white)
                     } else {
                         Text("Cadastrar")
@@ -205,14 +206,15 @@ struct SignupView: View {
                 Spacer()
             }
         }
-        //TODO: ROTA AQUI CHAMAR maintabview? é rota de entrada fica no loading infinito
         .navigationBarHidden(true)
-        .background(
-            NavigationLink(
-                destination: MainTabView()
-                    .environmentObject(authViewModel),
-                isActive: $sellerAuthVM.shouldNavigateToProfile
-            ) { EmptyView() }
-        )
+        .onChange(of: authViewModel.isAuthenticated) { isAuthenticated in
+            if isAuthenticated && authViewModel.currentUser != nil {
+                navigateToMain = true
+            }
+        }
+        .fullScreenCover(isPresented: $navigateToMain) {
+            MainTabView()
+                .environmentObject(authViewModel)
+        }
     }
 }

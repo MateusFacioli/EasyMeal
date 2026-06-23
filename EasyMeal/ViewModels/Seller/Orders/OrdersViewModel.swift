@@ -20,7 +20,7 @@ class OrdersViewModel: ObservableObject {
     }
     
     func loadOrders(refresh: Bool = false) {
-        guard let userId = FirebaseManager.shared.currentUser?.uid else { return }
+        guard let userId = FirebaseService.shared.currentUser?.uid else { return }
         
         isLoading = true
         

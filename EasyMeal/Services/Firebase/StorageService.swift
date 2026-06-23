@@ -20,7 +20,7 @@ protocol StorageServiceProtocol {
 class StorageService: StorageServiceProtocol {
     private let firebaseManager: FirebaseServiceProtocol
     
-    init(firebaseManager: FirebaseServiceProtocol = FirebaseManager.shared) {
+    init(firebaseManager: FirebaseServiceProtocol = FirebaseService.shared) {
         self.firebaseManager = firebaseManager
     }
     

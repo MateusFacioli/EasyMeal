@@ -36,7 +36,7 @@ class EditSellerProfileViewModel: ObservableObject {
     }
     
     func loadProfile() {
-        guard let userId = FirebaseManager.shared.currentUser?.uid else { return }
+        guard let userId = FirebaseService.shared.currentUser?.uid else { return }
         
         isLoading = true
         
@@ -76,7 +76,7 @@ class EditSellerProfileViewModel: ObservableObject {
     }
     
     func saveChanges(completion: @escaping () -> Void) {
-        guard let userId = FirebaseManager.shared.currentUser?.uid else {
+        guard let userId = FirebaseService.shared.currentUser?.uid else {
             errorMessage = "Usuário não autenticado"
             return
         }
