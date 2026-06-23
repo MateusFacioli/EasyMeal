@@ -5,7 +5,6 @@
 //  Created by Mateus Rodrigues on 10/02/26.
 //
 
-
 import SwiftUI
 import Combine
 
@@ -23,6 +22,7 @@ struct SignupView: View {
                     Button(action: { dismiss() }) {
                         Image(systemName: "chevron.left")
                             .font(.title2)
+                            .foregroundColor(.primary)
                     }
                     Spacer()
                     Text(sellerAuthVM.userType == .seller ? "Cadastro Comerciante" : "Cadastro Cliente")
@@ -46,11 +46,12 @@ struct SignupView: View {
                             .cornerRadius(8)
                             .onChange(of: sellerAuthVM.documentNumber) { _ in
                                 sellerAuthVM.formatDocumentNumber()
+                                sellerAuthVM.validateDocument()
                             }
                         
-                        if !sellerAuthVM.documentNumber.isEmpty && !sellerAuthVM.isDocumentValid {
-                            Text("Documento inválido")
-                                .font(.caption)
+                        if let error = sellerAuthVM.documentError {
+                            Text(error)
+                                .font(.caption2)
                                 .foregroundColor(.red)
                         }
                     }
@@ -67,10 +68,13 @@ struct SignupView: View {
                             .padding()
                             .background(Color.gray.opacity(0.1))
                             .cornerRadius(8)
+                            .onChange(of: sellerAuthVM.email) { _ in
+                                sellerAuthVM.validateEmail()
+                            }
                         
-                        if !sellerAuthVM.email.isEmpty && !sellerAuthVM.isEmailValid {
-                            Text("Email inválido")
-                                .font(.caption)
+                        if let error = sellerAuthVM.emailError {
+                            Text(error)
+                                .font(.caption2)
                                 .foregroundColor(.red)
                         }
                     }
@@ -81,13 +85,22 @@ struct SignupView: View {
                             .font(.caption)
                             .foregroundColor(.gray)
                         
-                        TextField(sellerAuthVM.userType == .seller ? "Nome da Empresa" : "Seu nome", text: $sellerAuthVM.name)
+                        TextField(sellerAuthVM.userType == .seller ? "Nome da Empresa" : "Seu nome completo", text: $sellerAuthVM.name)
                             .padding()
                             .background(Color.gray.opacity(0.1))
                             .cornerRadius(8)
+                            .onChange(of: sellerAuthVM.name) { _ in
+                                sellerAuthVM.validateName()
+                            }
+                        
+                        if let error = sellerAuthVM.nameError {
+                            Text(error)
+                                .font(.caption2)
+                                .foregroundColor(.red)
+                        }
                     }
                     
-                    // Nome do Negócio (apenas para comerciante)
+                    // Nome Fantasia (apenas seller)
                     if sellerAuthVM.userType == .seller {
                         VStack(alignment: .leading, spacing: 5) {
                             Text("Nome Fantasia")
@@ -98,6 +111,15 @@ struct SignupView: View {
                                 .padding()
                                 .background(Color.gray.opacity(0.1))
                                 .cornerRadius(8)
+                                .onChange(of: sellerAuthVM.businessName) { _ in
+                                    sellerAuthVM.validateBusinessName()
+                                }
+                            
+                            if let error = sellerAuthVM.businessNameError {
+                                Text(error)
+                                    .font(.caption2)
+                                    .foregroundColor(.red)
+                            }
                         }
                     }
                     
@@ -112,15 +134,18 @@ struct SignupView: View {
                             .padding()
                             .background(Color.gray.opacity(0.1))
                             .cornerRadius(8)
+                            .onChange(of: sellerAuthVM.phoneNumber) { _ in
+                                sellerAuthVM.validatePhone()
+                            }
                         
-                        if !sellerAuthVM.phoneNumber.isEmpty && !sellerAuthVM.isPhoneValid {
-                            Text("Telefone inválido")
-                                .font(.caption)
+                        if let error = sellerAuthVM.phoneError {
+                            Text(error)
+                                .font(.caption2)
                                 .foregroundColor(.red)
                         }
                     }
                     
-                    // Endereço (opcional)
+                    // Endereço
                     VStack(alignment: .leading, spacing: 5) {
                         Text("Endereço (opcional)")
                             .font(.caption)
@@ -142,10 +167,13 @@ struct SignupView: View {
                             .padding()
                             .background(Color.gray.opacity(0.1))
                             .cornerRadius(8)
+                            .onChange(of: sellerAuthVM.password) { _ in
+                                sellerAuthVM.validatePassword()
+                            }
                         
-                        if !sellerAuthVM.password.isEmpty && !sellerAuthVM.isPasswordValid {
-                            Text("Mínimo 6 caracteres")
-                                .font(.caption)
+                        if let error = sellerAuthVM.passwordError {
+                            Text(error)
+                                .font(.caption2)
                                 .foregroundColor(.red)
                         }
                     }
@@ -160,10 +188,13 @@ struct SignupView: View {
                             .padding()
                             .background(Color.gray.opacity(0.1))
                             .cornerRadius(8)
+                            .onChange(of: sellerAuthVM.confirmPassword) { _ in
+                                sellerAuthVM.validateConfirmPassword()
+                            }
                         
-                        if !sellerAuthVM.confirmPassword.isEmpty && !sellerAuthVM.passwordsMatch {
-                            Text("Senhas não conferem")
-                                .font(.caption)
+                        if let error = sellerAuthVM.confirmPasswordError {
+                            Text(error)
+                                .font(.caption2)
                                 .foregroundColor(.red)
                         }
                     }
@@ -171,7 +202,15 @@ struct SignupView: View {
                 .padding(.horizontal)
                 
                 // Botão Cadastrar
-                Button(action: { sellerAuthVM.signUp() }) {
+                Button(action: {
+                    sellerAuthVM.validateAll()
+                    
+                    guard sellerAuthVM.isFormValid else {
+                        return
+                    }
+                    
+                    sellerAuthVM.signUp()
+                }) {
                     if sellerAuthVM.isLoading {
                         ProgressView()
                             .tint(.white)
@@ -188,12 +227,13 @@ struct SignupView: View {
                 .padding(.horizontal)
                 .disabled(!sellerAuthVM.isFormValid || sellerAuthVM.isLoading)
                 
-                // Mensagens de erro/sucesso
+                // Mensagens
                 if let error = sellerAuthVM.errorMessage {
                     Text(error)
                         .font(.caption)
                         .foregroundColor(.red)
                         .padding(.horizontal)
+                        .multilineTextAlignment(.center)
                 }
                 
                 if let success = sellerAuthVM.successMessage {
@@ -201,6 +241,7 @@ struct SignupView: View {
                         .font(.caption)
                         .foregroundColor(.green)
                         .padding(.horizontal)
+                        .multilineTextAlignment(.center)
                 }
                 
                 Spacer()
@@ -217,4 +258,10 @@ struct SignupView: View {
                 .environmentObject(authViewModel)
         }
     }
+}
+
+#Preview {
+    SignupView()
+        .environmentObject(SellerAuthViewModel())
+        .environmentObject(AuthViewModel())
 }

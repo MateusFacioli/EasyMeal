@@ -7,56 +7,79 @@
 
 
 import SwiftUI
-import Combine
 
 struct ForgotPasswordView: View {
     @StateObject private var viewModel = ForgotPasswordViewModel()
-    @Environment(\.presentationMode) var presentationMode
+    @Environment(\.dismiss) var dismiss
     
     var body: some View {
         NavigationView {
             VStack(spacing: 30) {
                 // Header
-                VStack(spacing: 10) {
-                    Image(systemName: "lock.rotation")
-                        .font(.system(size: 60))
-                        .foregroundColor(.blue)
-                    
-                    Text("Recuperar Senha")
-                        .font(.title2)
-                        .fontWeight(.bold)
-                    
-                    Text("Digite seu email para receber o link de recuperação")
-                        .font(.subheadline)
-                        .foregroundColor(.gray)
-                        .multilineTextAlignment(.center)
+                HStack {
+                    Button(action: { dismiss() }) {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.title2)
+                            .foregroundColor(.gray)
+                    }
+                    Spacer()
                 }
-                .padding(.top, 50)
+                .padding()
                 
-                // Campo de Email
-                TextField("Seu email", text: $viewModel.email)
-                    .keyboardType(.emailAddress)
-                    .autocapitalization(.none)
-                    .padding()
-                    .background(Color.gray.opacity(0.1))
-                    .cornerRadius(10)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 10)
-                            .stroke(!viewModel.email.isEmpty && !viewModel.isEmailValid ? Color.red : Color.clear, lineWidth: 1)
-                    )
-                    .padding(.horizontal)
+                Spacer()
                 
-                if !viewModel.email.isEmpty && !viewModel.isEmailValid {
-                    Text("Email inválido")
+                // Ícone
+                Image(systemName: "lock.rotation")
+                    .font(.system(size: 60))
+                    .foregroundColor(.blue)
+                    .padding(.bottom, 10)
+                
+                Text("Esqueceu sua senha?")
+                    .font(.title2)
+                    .fontWeight(.bold)
+                
+                Text("Digite seu email e enviaremos um link para redefinir sua senha.")
+                    .font(.subheadline)
+                    .foregroundColor(.gray)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 40)
+                
+                // Campo Email
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("Email")
                         .font(.caption)
-                        .foregroundColor(.red)
-                        .padding(.horizontal)
+                        .foregroundColor(.gray)
+                    
+                    TextField("seu@email.com", text: $viewModel.email)
+                        .keyboardType(.emailAddress)
+                        .autocapitalization(.none)
+                        .padding()
+                        .background(Color.gray.opacity(0.1))
+                        .cornerRadius(8)
+                        .onChange(of: viewModel.email) { _ in
+                            viewModel.validateEmail()
+                        }
+                    
+                    if let error = viewModel.emailError {
+                        Text(error)
+                            .font(.caption2)
+                            .foregroundColor(.red)
+                    }
                 }
+                .padding(.horizontal)
                 
                 // Botão Enviar
-                Button(action: viewModel.sendResetLink) {
+                Button(action: {
+                    viewModel.validateEmail()
+                    
+                    guard viewModel.isEmailValid else {
+                        return
+                    }
+                    
+                    viewModel.sendResetLink()
+                }) {
                     if viewModel.isLoading {
-                        ProgressView("Carregando...")
+                        ProgressView()
                             .tint(.white)
                     } else {
                         Text("Enviar Link de Recuperação")
@@ -71,37 +94,30 @@ struct ForgotPasswordView: View {
                 .padding(.horizontal)
                 .disabled(!viewModel.isEmailValid || viewModel.isLoading)
                 
+                // Mensagens
                 if let error = viewModel.errorMessage {
                     Text(error)
                         .font(.caption)
                         .foregroundColor(.red)
                         .padding(.horizontal)
+                        .multilineTextAlignment(.center)
                 }
                 
                 if let success = viewModel.successMessage {
-                    VStack(spacing: 10) {
-                        Text(success)
-                            .font(.caption)
-                            .foregroundColor(.green)
-                            .padding(.horizontal)
-                        
-                        Button("OK") {
-                            presentationMode.wrappedValue.dismiss()
-                        }
-                        .padding(.horizontal, 30)
-                        .padding(.vertical, 8)
-                        .background(Color.blue)
-                        .foregroundColor(.white)
-                        .cornerRadius(8)
-                    }
+                    Text(success)
+                        .font(.caption)
+                        .foregroundColor(.green)
+                        .padding(.horizontal)
+                        .multilineTextAlignment(.center)
                 }
                 
                 Spacer()
             }
-            .navigationBarTitleDisplayMode(.inline)
-            .navigationBarItems(leading: Button("Cancelar") {
-                presentationMode.wrappedValue.dismiss()
-            })
+            .navigationBarHidden(true)
         }
     }
+}
+
+#Preview {
+    ForgotPasswordView()
 }

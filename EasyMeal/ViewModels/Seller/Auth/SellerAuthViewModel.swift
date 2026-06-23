@@ -5,185 +5,274 @@
 //  Created by Mateus Rodrigues on 10/02/26.
 //
 
-
-import Foundation
 import Combine
+import Foundation
+import UIKit
 
 class SellerAuthViewModel: ObservableObject {
-    @Published var userType: UserTypeSelection = .none
-    @Published var documentNumber: String = ""
-    @Published var email: String = ""
-    @Published var password: String = ""
-    @Published var confirmPassword: String = ""
-    @Published var phoneNumber: String = ""
-    @Published var name: String = ""
-    @Published var address: String = ""
-    @Published var businessName: String = ""
-    
+    // MARK: - Published Properties
+    @Published var userType: UserType = .buyer
+    @Published var documentNumber = ""
+    @Published var email = ""
+    @Published var name = ""
+    @Published var businessName = ""
+    @Published var phoneNumber = ""
+    @Published var address = ""
+    @Published var password = ""
+    @Published var confirmPassword = ""
     @Published var isLoading = false
     @Published var errorMessage: String?
     @Published var successMessage: String?
     @Published var shouldNavigateToProfile = false
-    
+
+    // Erros específicos
+    @Published var documentError: String?
+    @Published var emailError: String?
+    @Published var nameError: String?
+    @Published var businessNameError: String?
+    @Published var phoneError: String?
+    @Published var passwordError: String?
+    @Published var confirmPasswordError: String?
+
     private let authService: AuthServiceProtocol
     private var cancellables = Set<AnyCancellable>()
-    var authViewModel: AuthViewModel?
-    
+
+    // MARK: - Computed Properties
     var documentPlaceholder: String {
-        switch userType {
-        case .seller:
-            return "00.000.000/0001-00"
-        case .buyer:
-            return "000.000.000-00"
-        case .none:
-            return "CPF ou CNPJ"
-        }
+        return userType == .seller ? "00.000.000/0000-00" : "000.000.000-00"
     }
-    
+
     var isDocumentValid: Bool {
-        guard !documentNumber.isEmpty else { return false }
-        let cleanedDocument = documentNumber.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
-        
-        switch userType {
-        case .seller:
-            return Validators.isValidCNPJ(cleanedDocument)
-        case .buyer:
-            return Validators.isValidCPF(cleanedDocument)
-        case .none:
-            return false
-        }
+        return Validators.isValidDocument(documentNumber.onlyNumbers())
     }
-    
+
     var isEmailValid: Bool {
-        Validators.isValidEmail(email)
+        return Validators.isValidEmail(email)
     }
-    
-    var isPasswordValid: Bool {
-        password.count >= Constants.Validation.minPasswordLength
+
+    var isNameValid: Bool {
+        return name.count >= 3
     }
-    
-    var passwordsMatch: Bool {
-        password == confirmPassword
+
+    var isBusinessNameValid: Bool {
+        return userType == .buyer || businessName.count >= 3
     }
-    
+
     var isPhoneValid: Bool {
-        Validators.isValidPhone(phoneNumber)
+        return Validators.isValidPhone(phoneNumber.onlyNumbers())
     }
-    
+
+    var isPasswordValid: Bool {
+        return password.count >= Constants.Validation.minPasswordLength
+    }
+
+    var passwordsMatch: Bool {
+        return password == confirmPassword && !confirmPassword.isEmpty
+    }
+
     var isFormValid: Bool {
-        guard userType != .none else { return false }
-        
-        let commonValidations = isDocumentValid &&
-                               isEmailValid &&
-                               isPasswordValid &&
-                               passwordsMatch &&
-                               isPhoneValid &&
-                               !name.isEmpty
-        
+        let baseValid =
+            isDocumentValid && isEmailValid && isNameValid && isPhoneValid
+            && isPasswordValid && passwordsMatch
+
         if userType == .seller {
-            return commonValidations && !businessName.isEmpty
-        } else {
-            return commonValidations
+            return baseValid && isBusinessNameValid
         }
+
+        return baseValid
     }
-    
+
+    // MARK: - Init
     init(authService: AuthServiceProtocol = AuthService()) {
         self.authService = authService
     }
-    
-    func formatDocumentNumber() {
-        let cleaned = documentNumber.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
-        
-        switch userType {
-        case .seller:
-            documentNumber = Validators.formatCNPJ(cleaned)
-        case .buyer:
-            documentNumber = Validators.formatCPF(cleaned)
-        case .none:
-            break
+
+    // MARK: - Validation Methods
+    func validateDocument() {
+        if documentNumber.isEmpty {
+            documentError = nil
+        } else if !isDocumentValid {
+            documentError =
+                userType == .seller ? "CNPJ inválido" : "CPF inválido"
+        } else {
+            documentError = nil
         }
     }
-    
-    func clearForm() {
-        documentNumber = ""
-        email = ""
-        password = ""
-        confirmPassword = ""
-        phoneNumber = ""
-        name = ""
-        address = ""
-        businessName = ""
-        errorMessage = nil
-        successMessage = nil
+
+    func validateEmail() {
+        if email.isEmpty {
+            emailError = nil
+        } else if !isEmailValid {
+            emailError = "Email inválido"
+        } else {
+            emailError = nil
+        }
     }
-    
-    func signUp() {
-            guard isFormValid else {
-                errorMessage = "Por favor, preencha todos os campos corretamente."
+
+    func validateName() {
+        if name.isEmpty {
+            nameError = nil
+        } else if !isNameValid {
+            nameError = "Mínimo 3 caracteres"
+        } else {
+            nameError = nil
+        }
+    }
+
+    func validateBusinessName() {
+        if userType == .seller {
+            if businessName.isEmpty {
+                businessNameError = nil
+            } else if !isBusinessNameValid {
+                businessNameError = "Mínimo 3 caracteres"
+            } else {
+                businessNameError = nil
+            }
+        }
+    }
+
+    func validatePhone() {
+        var isPhoneValid: Bool {
+            return Validators.isValidPhone(phoneNumber)
+        }
+
+        func validatePhone() {
+            if phoneNumber.isEmpty {
+                phoneError = nil
                 return
             }
-            
-            isLoading = true
-            errorMessage = nil
-            
-            let cleanedDocument = documentNumber.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
-            
-            let user = UserModel(
-                email: email,
-                name: userType == .seller ? businessName : name,
-                cpf_cnpj: cleanedDocument,
-                phone: phoneNumber,
-                address: address.isEmpty ? nil : address,
-                userType: userType == .seller ? .seller : .buyer,
-                isPhoneVerified: false,
-                profileImageURL: nil,
-                createdAt: Date()
-            )
-            
-            // Passar businessName apenas para sellers
-            let businessNameForSeller = userType == .seller ? businessName : nil
-            
-            authService.signUp(user: user, password: password, businessName: businessNameForSeller)
-                .receive(on: RunLoop.main)
-                .sink { [weak self] completion in
-                    self?.isLoading = false
-                    if case .failure(let error) = completion {
-                        self?.errorMessage = error.localizedDescription
-                    }
-                } receiveValue: { [weak self] user in
-                    self?.successMessage = "Cadastro realizado com sucesso!"
-                    
-                    if let authViewModel = self?.authViewModel {
-                            authViewModel.currentUser = user
-                            authViewModel.isAuthenticated = true
-                    }
-                    self?.shouldNavigateToProfile = true
-                    
-                    // Salvar tipo de usuário localmente
-                    UserDefaults.standard.set(user.userType.rawValue, forKey: Constants.UserDefaultsKeys.userType)
-                    self?.clearForm()
-                }
-                .store(in: &cancellables)
+
+            let validation = Validators.validatePhone(phoneNumber)
+
+            if !validation.isValid {
+                phoneError = validation.error
+            } else {
+                phoneError = nil
+            }
         }
-    
-    func resetPassword() {
-        guard isEmailValid else {
-            errorMessage = "Por favor, insira um email válido."
+
+        func formatPhoneNumber() {
+            phoneNumber = Validators.formatPhone(phoneNumber)
+        }
+    }
+
+    func validatePassword() {
+        if password.isEmpty {
+            passwordError = nil
+        } else if !isPasswordValid {
+            passwordError =
+                "Mínimo \(Constants.Validation.minPasswordLength) caracteres"
+        } else {
+            passwordError = nil
+        }
+    }
+
+    func validateConfirmPassword() {
+        if confirmPassword.isEmpty {
+            confirmPasswordError = nil
+        } else if !passwordsMatch {
+            confirmPasswordError = "Senhas não conferem"
+        } else {
+            confirmPasswordError = nil
+        }
+    }
+
+    func validateAll() {
+        validateDocument()
+        validateEmail()
+        validateName()
+        validateBusinessName()
+        validatePhone()
+        validatePassword()
+        validateConfirmPassword()
+
+        if !isFormValid {
+            if !isDocumentValid {
+                errorMessage = "Documento inválido"
+            } else if !isEmailValid {
+                errorMessage = "Email inválido"
+            } else if !isNameValid {
+                errorMessage = "Nome muito curto"
+            } else if userType == .seller && !isBusinessNameValid {
+                errorMessage = "Nome fantasia muito curto"
+            } else if !isPhoneValid {
+                errorMessage = "Telefone inválido"
+            } else if !isPasswordValid {
+                errorMessage = "Senha muito curta"
+            } else if !passwordsMatch {
+                errorMessage = "Senhas não conferem"
+            }
+        }
+    }
+
+    // MARK: - Formatting
+    func formatDocumentNumber() {
+        let numbers = documentNumber.onlyNumbers()
+
+        if userType == .seller {
+            documentNumber = Validators.formatCNPJ(numbers)
+        } else {
+            documentNumber = Validators.formatCPF(numbers)
+        }
+    }
+
+    // MARK: - Sign Up
+    func signUp() {
+        validateAll()
+
+        guard isFormValid else {
             return
         }
-        
+
         isLoading = true
-        
-        authService.resetPassword(email: email)
-            .receive(on: RunLoop.main)
-            .sink { [weak self] completion in
-                self?.isLoading = false
-                if case .failure(let error) = completion {
-                    self?.errorMessage = error.localizedDescription
-                } else {
-                    self?.successMessage = "Email de recuperação enviado com sucesso!"
-                }
-            } receiveValue: { _ in }
-            .store(in: &cancellables)
+        errorMessage = nil
+        successMessage = nil
+
+        let user = UserModel(
+            email: email,
+            name: name,
+            cpf_cnpj: documentNumber.onlyNumbers(),
+            phone: phoneNumber.onlyNumbers(),
+            address: address.isEmpty ? nil : address,
+            userType: userType,
+            isPhoneVerified: false,
+            profileImageURL: nil,
+            createdAt: Date(),
+            fcmToken: nil
+        )
+
+        authService.signUp(
+            user: user,
+            password: password,
+            businessName: businessName.isEmpty ? nil : businessName
+        )
+        .receive(on: DispatchQueue.main)
+        .sink { [weak self] completion in
+            self?.isLoading = false
+            if case .failure(let error) = completion {
+                self?.errorMessage = FirebaseErrorHandler.handle(
+                    error,
+                    context: "signUp"
+                )
+                print("❌ Erro no cadastro: \(error.localizedDescription)")
+            }
+        } receiveValue: { [weak self] user in
+            print("✅ Cadastro bem sucedido: \(user.email)")
+            self?.successMessage = "Conta criada com sucesso! Redirecionando..."
+            self?.shouldNavigateToProfile = true
+
+            // Feedback háptico
+            let generator = UINotificationFeedbackGenerator()
+            generator.notificationOccurred(.success)
+        }
+        .store(in: &cancellables)
+    }
+}
+
+// MARK: - String Extension
+extension String {
+    func onlyNumbers() -> String {
+        return self.components(separatedBy: CharacterSet.decimalDigits.inverted)
+            .joined()
     }
 }

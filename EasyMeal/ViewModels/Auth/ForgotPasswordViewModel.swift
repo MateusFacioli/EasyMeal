@@ -13,21 +13,33 @@ class ForgotPasswordViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
     @Published var successMessage: String?
+    @Published var emailError: String?
     
     private let authService: AuthServiceProtocol
     private var cancellables = Set<AnyCancellable>()
     
     var isEmailValid: Bool {
-        Validators.isValidEmail(email)
+        return Validators.isValidEmail(email)
     }
     
     init(authService: AuthServiceProtocol = AuthService()) {
         self.authService = authService
     }
     
+    func validateEmail() {
+        if email.isEmpty {
+            emailError = "Digite seu email"
+        } else if !isEmailValid {
+            emailError = "Email inválido"
+        } else {
+            emailError = nil
+        }
+    }
+    
     func sendResetLink() {
+        validateEmail()
+        
         guard isEmailValid else {
-            errorMessage = "Por favor, insira um email válido."
             return
         }
         
@@ -36,15 +48,15 @@ class ForgotPasswordViewModel: ObservableObject {
         successMessage = nil
         
         authService.resetPassword(email: email)
-            .receive(on: RunLoop.main)
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 self?.isLoading = false
                 if case .failure(let error) = completion {
-                    self?.errorMessage = error.localizedDescription
+                    self?.errorMessage = FirebaseErrorHandler.handle(error, context: "resetPassword")
                 }
             } receiveValue: { [weak self] _ in
-                self?.successMessage = "Email de recuperação enviado com sucesso! Verifique sua caixa de entrada."
+                self?.successMessage = "Email enviado com sucesso! Verifique sua caixa de entrada e spam."
             }
-            .store(in: &cancellables) // CORRIGIDO: adicionado & e usando a propriedade
+            .store(in: &cancellables)
     }
 }
