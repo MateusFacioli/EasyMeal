@@ -5,22 +5,22 @@
 //  Created by Mateus Rodrigues on 10/02/26.
 //
 
-
 import SwiftUI
 import Combine
-//import GoogleSignInSwift
+import GoogleSignIn
 
 struct LoginView: View {
     @StateObject private var viewModel = LoginViewModel()
     @EnvironmentObject var authViewModel: AuthViewModel
-    @Environment(\.presentationMode) var presentationMode
+    @Environment(\.dismiss) var dismiss
     @State private var showSellerHome = false
+    @State private var cancellables = Set<AnyCancellable>()
     
     var body: some View {
         VStack(spacing: 30) {
             // Header
             HStack {
-                Button(action: { presentationMode.wrappedValue.dismiss() }) {
+                Button(action: { dismiss() }) {
                     Image(systemName: "chevron.left")
                         .font(.title2)
                 }
@@ -62,8 +62,8 @@ struct LoginView: View {
             Button(action: {
                 authViewModel.signIn(email: viewModel.email, password: viewModel.password)
             }) {
-                if viewModel.isLoading {
-                    ProgressView("Carregando... loginview")
+                if authViewModel.isLoading {
+                    ProgressView()
                         .tint(.white)
                 } else {
                     Text("Logar")
@@ -76,15 +76,40 @@ struct LoginView: View {
             .foregroundColor(.white)
             .cornerRadius(10)
             .padding(.horizontal)
-            .disabled(viewModel.email.isEmpty || viewModel.password.isEmpty || viewModel.isLoading)
+            .disabled(viewModel.email.isEmpty || viewModel.password.isEmpty || authViewModel.isLoading)
             
             // Botão para login via Google
             Button(action: {
-                // Implementar login com Google
+                guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                      let rootViewController = windowScene.windows.first?.rootViewController else {
+                    viewModel.errorMessage = "Não foi possível abrir o login do Google"
+                    return
+                }
+                
+                viewModel.isLoading = true
+                viewModel.errorMessage = nil
+                
+                let googleService = GoogleSignInService()
+                googleService.signInWithGoogle(presenting: rootViewController)
+                    .receive(on: DispatchQueue.main)
+                    .sink { completion in
+                        viewModel.isLoading = false
+                        if case .failure(let error) = completion {
+                            viewModel.errorMessage = FirebaseErrorHandler.handle(error, context: "GoogleSignIn")
+                            print("❌ Erro Google Sign-In: \(error.localizedDescription)")
+                        }
+                    } receiveValue: { user in
+                        print("✅ Google Sign-In sucesso: \(user.email)")
+                        viewModel.isLoading = false
+                        authViewModel.currentUser = user
+                        authViewModel.isAuthenticated = true
+                    }
+                    .store(in: &cancellables)
             }) {
                 HStack {
                     Image(systemName: "g.circle.fill")
                         .foregroundColor(.red)
+                        .font(.title3)
                     Text("Entrar com Google")
                         .fontWeight(.medium)
                 }
@@ -98,12 +123,14 @@ struct LoginView: View {
                         .stroke(Color.gray.opacity(0.3), lineWidth: 1)
                 )
             }
+            .disabled(viewModel.isLoading)
             
             if let error = viewModel.errorMessage {
                 Text(error)
                     .font(.caption)
                     .foregroundColor(.red)
                     .padding(.horizontal)
+                    .multilineTextAlignment(.center)
             }
             
             Spacer()

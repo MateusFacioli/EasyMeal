@@ -42,9 +42,22 @@
 		DC95A64E2F35A70900FC80D6 /* EasyMealUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EasyMealUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		DC582D372FEAA9130029AFEA /* Exceptions for "EasyMeal" folder in "EasyMeal" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = DC95A6312F35A70600FC80D6 /* EasyMeal */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		DC95A6342F35A70600FC80D6 /* EasyMeal */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				DC582D372FEAA9130029AFEA /* Exceptions for "EasyMeal" folder in "EasyMeal" target */,
+			);
 			path = EasyMeal;
 			sourceTree = "<group>";
 		};
@@ -434,6 +447,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = EasyMeal/Info.plist;
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "Precisamos acessar seu calendário para salvar horários de disponibilidade dos comerciantes.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Precisamos da câmera para escanear QR Codes e tirar fotos dos produtos.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Precisamos da sua localização para mostrar comerciantes próximos e guiá-lo até eles mesmo quando o app estiver em segundo plano.";
@@ -485,6 +499,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = EasyMeal/Info.plist;
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "Precisamos acessar seu calendário para salvar horários de disponibilidade dos comerciantes.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Precisamos da câmera para escanear QR Codes e tirar fotos dos produtos.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Precisamos da sua localização para mostrar comerciantes próximos e guiá-lo até eles mesmo quando o app estiver em segundo plano.";

@@ -8,6 +8,7 @@
 import SwiftUI
 import FirebaseCore
 import FirebaseDatabase
+import GoogleSignIn
 
 @main
 struct EasyMealApp: App {
@@ -34,12 +35,27 @@ struct EasyMealApp: App {
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
                    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
-        // Configurar Firebase (apenas configure, sem setPersistenceEnabled)
+        
         if FirebaseApp.app() == nil {
             FirebaseApp.configure()
             print("✅ Firebase configurado com sucesso!")
         }
         
+        // Configurar Google Sign-In (ADICIONE)
+        GIDSignIn.sharedInstance.restorePreviousSignIn { user, error in
+            if let error = error {
+                print("⚠️ Google Sign-In restore error: \(error.localizedDescription)")
+            } else if let user = user {
+                print("✅ Google Sign-In restored: \(user.userID ?? "")")
+            }
+        }
+        
         return true
+    }
+    
+    func application(_ app: UIApplication,
+                     open url: URL,
+                     options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
+        return GIDSignIn.sharedInstance.handle(url)
     }
 }
