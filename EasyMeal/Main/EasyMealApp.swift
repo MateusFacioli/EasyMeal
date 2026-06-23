@@ -7,27 +7,26 @@
 
 import SwiftUI
 import FirebaseCore
-import FirebaseDatabaseInternal
-import SwiftUI
+import FirebaseDatabase
 
 @main
 struct EasyMealApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @StateObject private var authViewModel = AuthViewModel()
-//    @State private var isSplashActive = true
+    @State private var showSplash = true
     
     var body: some Scene {
         WindowGroup {
-//            if isSplashActive {
-//                SplashScreenView(isActive: $isSplashActive)
-//                    .transition(.opacity)
-//            } else {
-                ContentView()
-                    .environmentObject(authViewModel)
-                    .onAppear {
-                        FirebaseManager.shared.configure()
-                    }
-//            }
+            ZStack {
+                if showSplash {
+                    SplashScreenView(showSplash: $showSplash)
+                        .transition(.opacity)
+                } else {
+                    ContentView()
+                        .environmentObject(authViewModel)
+                }
+            }
+            .animation(.easeInOut(duration: 0.5), value: showSplash)
         }
     }
 }
@@ -35,14 +34,11 @@ struct EasyMealApp: App {
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
                    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
-        // Configurar Firebase
-//        if FirebaseApp.app() == nil {
+        // Configurar Firebase (apenas configure, sem setPersistenceEnabled)
+        if FirebaseApp.app() == nil {
             FirebaseApp.configure()
             print("✅ Firebase configurado com sucesso!")
-//        }
-        
-        // Configurar persistência do Realtime Database
-        Database.database().isPersistenceEnabled = true
+        }
         
         return true
     }
