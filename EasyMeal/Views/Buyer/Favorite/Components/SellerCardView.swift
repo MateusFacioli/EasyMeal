@@ -1,3 +1,13 @@
+//
+//  SellerCardView.swift
+//  EasyMeal
+//
+//  Created by Mateus Rodrigues on 22/06/26.
+//
+
+import SwiftUI
+import Combine
+
 struct SellerCardView: View {
     let seller: Seller
     

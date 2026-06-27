@@ -59,3 +59,27 @@ extension String {
         return self
     }
 }
+
+extension OrderStatus {
+    var color: Color {
+        switch self {
+        case .pending: return .orange
+        case .confirmed: return .blue
+        case .preparing: return .purple
+        case .ready: return .green
+        case .delivered: return .gray
+        case .cancelled: return .red
+        }
+    }
+    
+    var icon: String {
+        switch self {
+        case .pending: return "clock.fill"
+        case .confirmed: return "checkmark.circle.fill"
+        case .preparing: return "flame.fill"
+        case .ready: return "bag.fill"
+        case .delivered: return "checkmark.seal.fill"
+        case .cancelled: return "xmark.circle.fill"
+        }
+    }
+}

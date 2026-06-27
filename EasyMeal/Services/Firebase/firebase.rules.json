@@ -15,18 +15,20 @@
       }
     },
     "sellers": {
+      ".read": "auth != null",
       "$uid": {
         ".read": "auth != null",
         ".write": "$uid === auth.uid"
       }
     },
     "menus": {
+      ".read": "auth != null",
       "$menuId": {
-        ".read": "auth != null",
         ".write": "auth != null"
       }
     },
     "orders": {
+      ".read": "auth != null",
       "$orderId": {
         ".read": "auth != null",
         ".write": "auth != null"
@@ -34,12 +36,7 @@
     },
     "reviews": {
       ".read": "auth != null",
-      "$sellerId": {
-        "$reviewId": {
-          ".read": "auth != null",
-          ".write": "auth != null"
-        }
-      }
+      ".write": "auth != null"
     }
   }
 }

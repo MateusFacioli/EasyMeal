@@ -17,18 +17,17 @@ struct PreferenceCard: View {
         Button(action: action) {
             HStack {
                 Image(systemName: icon)
-                    .font(.title2)
+                    .font(.title3)
                     .foregroundColor(.blue)
                     .frame(width: 30)
                 
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(title)
                         .font(.subheadline)
-                        .foregroundColor(.gray)
-                    
-                    Text(value)
-                        .font(.body)
                         .foregroundColor(.primary)
+                    Text(value)
+                        .font(.caption)
+                        .foregroundColor(.gray)
                 }
                 
                 Spacer()
@@ -38,7 +37,7 @@ struct PreferenceCard: View {
                     .foregroundColor(.gray)
             }
             .padding()
-            .background(Color(.systemGray6))
+            .background(Color.gray.opacity(0.1))
             .cornerRadius(10)
         }
     }

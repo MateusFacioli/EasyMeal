@@ -1,0 +1,62 @@
+//
+//  ProfilePreferencesSection.swift
+//  EasyMeal
+//
+//  Created by Mateus Rodrigues on 25/06/26.
+//
+
+import SwiftUI
+
+struct ProfilePreferencesSection: View {
+    let searchRadius: Double
+    let notificationsEnabled: Bool
+    let preferredPayment: String?
+    let onTap: () -> Void
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            SectionHeader(title: "Preferências", icon: "slider.horizontal.3")
+            
+            VStack(spacing: 0) {
+                PreferenceRow(
+                    icon: "location.fill",
+                    title: "Raio de Busca",
+                    value: formatRadius(searchRadius),
+                    color: .appAccent
+                )
+                
+                Divider()
+                    .padding(.leading, 56)
+                
+                PreferenceRow(
+                    icon: "bell.fill",
+                    title: "Notificações",
+                    value: notificationsEnabled ? "Ativadas" : "Desativadas",
+                    color: notificationsEnabled ? .appSuccess : .appTextSecondary
+                )
+                
+                Divider()
+                    .padding(.leading, 56)
+                
+                PreferenceRow(
+                    icon: "creditcard.fill",
+                    title: "Pagamento",
+                    value: preferredPayment ?? "Não definido",
+                    color: .appWarning
+                )
+            }
+            .background(Color.appCardBackground)
+            .cornerRadius(16)
+            .shadow(color: AppColors.Card.shadow, radius: 8, x: 0, y: 2)
+        }
+        .padding(.horizontal)
+        .padding(.top, 20)
+    }
+    
+    private func formatRadius(_ radius: Double) -> String {
+        if radius >= 1000 {
+            return String(format: "%.1f km", radius / 1000)
+        }
+        return "\(Int(radius)) m"
+    }
+}

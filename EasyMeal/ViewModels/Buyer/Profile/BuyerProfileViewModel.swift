@@ -9,6 +9,13 @@ import Combine
 import Foundation
 import FirebaseAuth
 
+enum ProfileState {
+    case loading
+    case loaded(UserModel)
+    case error(String)
+    case empty
+}
+
 class BuyerProfileViewModel: ObservableObject {
     @Published var user: UserModel?
     @Published var buyer: Buyer?
@@ -21,6 +28,8 @@ class BuyerProfileViewModel: ObservableObject {
     @Published var recentOrders: [OrderModel] = []
     @Published var isLoading = false
     @Published var errorMessage: String?
+    @Published var state: ProfileState = .loading
+    @Published var isUploadingImage = false
     
     private let databaseService: DatabaseServiceProtocol
     private var cancellables = Set<AnyCancellable>()
@@ -31,27 +40,29 @@ class BuyerProfileViewModel: ObservableObject {
     
     func loadBuyerProfile(userId: String) {
         print("📦 BuyerProfileViewModel: Carregando perfil para userId: \(userId)")
-        isLoading = true
-        errorMessage = nil
         
-        // Paths
+        DispatchQueue.main.async {
+            self.state = .loading
+            self.isLoading = true
+            self.errorMessage = nil
+        }
+        
         let userPath = "\(Constants.FirebasePaths.users)/buyers/\(userId)"
         let buyerProfilePath = "\(Constants.FirebasePaths.users)/buyers/\(userId)/buyerProfile"
         
-        // 1. Buscar UserModel primeiro
+        // 1. Buscar UserModel
         databaseService.fetch(path: userPath)
             .flatMap { (userModel: UserModel) -> AnyPublisher<(UserModel, Buyer?), Error> in
                 print("✅ UserModel carregado: \(userModel.name)")
                 
-                // 2. Tentar buscar Buyer profile (pode não existir ainda)
+                // 2. Buscar Buyer profile
                 return self.databaseService.fetch(path: buyerProfilePath)
-                    .map { (buyer: Buyer) -> (UserModel, Buyer?) in
+                    .map { buyer -> (UserModel, Buyer?) in
                         print("✅ Buyer profile carregado")
                         return (userModel, buyer)
                     }
                     .catch { error -> AnyPublisher<(UserModel, Buyer?), Error> in
-                        // Se não existir buyerProfile, criar um padrão
-                        print("⚠️ Buyer profile não encontrado, criando padrão")
+                        print("⚠️ Buyer profile não encontrado, usando padrão")
                         let defaultBuyer = Buyer(
                             id: userId,
                             userId: userId,
@@ -66,10 +77,11 @@ class BuyerProfileViewModel: ObservableObject {
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
-                self?.isLoading = false
                 if case .failure(let error) = completion {
-                    print("❌ Error loading buyer profile: \(error)")
-                    self?.errorMessage = "Erro ao carregar perfil: \(error.localizedDescription)"
+                    print("❌ Erro ao carregar perfil: \(error)")
+                    self?.state = .error("Erro ao carregar: \(error.localizedDescription)")
+                    self?.errorMessage = error.localizedDescription
+                    self?.isLoading = false
                 }
             } receiveValue: { [weak self] (userModel, buyer) in
                 print("✅ Perfil completo carregado")
@@ -77,10 +89,17 @@ class BuyerProfileViewModel: ObservableObject {
                 self?.buyer = buyer
                 self?.searchRadius = buyer?.searchRadius ?? 1000
                 self?.notificationsEnabled = buyer?.notificationPreferences?.favoriteSellerOnline ?? true
+                self?.isLoading = false
+                self?.state = .loaded(userModel)
+                print("🔄 State alterado para: .loaded")
                 
-                // Carregar dados adicionais
-                self?.loadStatistics(userId: userId)
-                self?.loadRecentOrders(userId: userId)
+                // Dados mockados
+                self?.totalOrders = 8
+                self?.totalFavorites = 3
+                self?.totalRatings = 5
+                
+                // Carregar pedidos em background (não bloqueia)
+                self?.loadMockOrdersAsync(userId: userId)
             }
             .store(in: &cancellables)
     }
@@ -115,46 +134,41 @@ class BuyerProfileViewModel: ObservableObject {
             .store(in: &cancellables)
     }
     
-    private func loadStatistics(userId: String) {
-        // TODO: Carregar estatísticas reais do Firebase
-        self.totalOrders = 8
-        self.totalFavorites = 3
-        self.totalRatings = 5
-    }
-    
-    private func loadRecentOrders(userId: String) {
-        // TODO: Carregar pedidos reais do Firebase
-        self.recentOrders = [
-            OrderModel(
-                id: "ORD001",
-                sellerId: "SELLER001",
-                sellerName: "Lanches do Zé",
-                customerId: userId,
-                customerName: user?.name ?? "Cliente",
-                customerPhone: user?.phone ?? "",
-                items: [],
-                total: 25.50,
-                status: .delivered,
-                paymentMethod: "PIX",
-                notes: nil,
-                createdAt: Date().addingTimeInterval(-86400),
-                estimatedDeliveryTime: 45
-            ),
-            OrderModel(
-                id: "ORD002",
-                sellerId: "SELLER002",
-                sellerName: "Doces da Maria",
-                customerId: userId,
-                customerName: user?.name ?? "Cliente",
-                customerPhone: user?.phone ?? "",
-                items: [],
-                total: 15.00,
-                status: .preparing,
-                paymentMethod: "Cartão",
-                notes: nil,
-                createdAt: Date(),
-                estimatedDeliveryTime: 45
-            )
-        ]
+    private func loadMockOrdersAsync(userId: String) {
+        // Simular carregamento assíncrono
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            self?.recentOrders = [
+                OrderModel(
+                    id: "ORD001",
+                    sellerId: "SELLER001",
+                    sellerName: "Lanches do Zé",
+                    customerId: userId,
+                    customerName: self?.user?.name ?? "Cliente",
+                    customerPhone: self?.user?.phone ?? "",
+                    items: [],
+                    total: 25.50,
+                    status: .delivered,
+                    paymentMethod: "PIX",
+                    notes: nil,
+                    createdAt: Date().addingTimeInterval(-86400),
+                    estimatedDeliveryTime: 45
+                ),
+                OrderModel(
+                    id: "ORD002",
+                    sellerId: "SELLER002",
+                    sellerName: "Doces da Maria",
+                    customerId: userId,
+                    customerName: self?.user?.name ?? "Cliente",
+                    customerPhone: self?.user?.phone ?? "",
+                    items: [],
+                    total: 15.00,
+                    status: .preparing,
+                    paymentMethod: "Cartão",
+                    notes: nil,
+                    createdAt: Date(),
+                    estimatedDeliveryTime: 45
+                )
+            ]
+        }
     }
 }

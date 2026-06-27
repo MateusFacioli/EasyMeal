@@ -17,12 +17,13 @@ struct AccountButton: View {
         Button(action: action) {
             HStack {
                 Image(systemName: icon)
-                    .font(.title2)
+                    .font(.title3)
                     .foregroundColor(color)
                     .frame(width: 30)
                 
                 Text(title)
-                    .font(.body)
+                    .font(.subheadline)
+                    .foregroundColor(.primary)
                 
                 Spacer()
                 
@@ -30,7 +31,9 @@ struct AccountButton: View {
                     .font(.caption)
                     .foregroundColor(.gray)
             }
-            .padding(.vertical, 10)
+            .padding()
+            .background(Color.gray.opacity(0.1))
+            .cornerRadius(10)
         }
     }
 }

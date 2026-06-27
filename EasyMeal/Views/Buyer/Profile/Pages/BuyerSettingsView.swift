@@ -73,3 +73,7 @@ struct BuyerSettingsView: View {
         print("Dados exportados")
     }
 }
+
+#Preview {
+    BuyerSettingsView()
+}

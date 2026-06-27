@@ -53,11 +53,11 @@ struct OrderDetailView: View {
                         Text("Informações do Cliente")
                             .font(.headline)
                         
-                        InfoRow(icon: "person.fill", text: order.customerName)
-                        InfoRow(icon: "phone.fill", text: order.customerPhone)
+                        InfoRow(icon: "person.fill", title: "Estabelecimento",  value: order.customerName, color: .blue)
+                        InfoRow(icon: "phone.fill", title: "Contato", value: order.customerPhone, color: .yellow)
                         
                         if let notes = order.notes {
-                            InfoRow(icon: "note.text", text: notes)
+                            InfoRow(icon: "note.text", title: "Notas", value: notes, color: .green)
                         }
                     }
                     .padding()

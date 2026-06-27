@@ -10,118 +10,102 @@ import SwiftUI
 
 struct FavoritesView: View {
     @StateObject private var viewModel = FavoritesViewModel()
-    @State private var selectedCategory: String? = nil
-    @State private var searchText = ""
-    @State private var selectedSeller: Seller? = nil
-    @State private var showSellerDetail = false
-    
-    var filteredSellers: [Seller] {
-        var sellers = viewModel.favoriteSellers
-        
-        // Filtrar por categoria se selecionada
-        if let category = selectedCategory, category != "Todos" {
-            sellers = sellers.filter { $0.description.localizedCaseInsensitiveContains(category) }
-        }
-        
-        // Filtrar por busca
-        if !searchText.isEmpty {
-            sellers = sellers.filter {
-                $0.businessName.localizedCaseInsensitiveContains(searchText) ||
-                $0.description.localizedCaseInsensitiveContains(searchText)
-            }
-        }
-        
-        // Ordenar por online primeiro
-        return sellers.sorted { $0.isOnline && !$1.isOnline }
-    }
+    @EnvironmentObject var authViewModel: AuthViewModel
+    @State private var hasLoaded = false
     
     var body: some View {
-        VStack(spacing: 0) {
-            // Search Bar
-            HStack {
-                Image(systemName: "magnifyingglass")
-                    .foregroundColor(.gray)
-                
-                TextField("Buscar nos favoritos...", text: $searchText)
-                
-                if !searchText.isEmpty {
-                    Button(action: { searchText = "" }) {
-                        Image(systemName: "xmark.circle.fill")
+        NavigationView {
+            Group {
+                if viewModel.isLoading {
+                    VStack(spacing: 16) {
+                        ProgressView("Carregando favoritos...")
+                            .scaleEffect(1.2)
+                        Text("Buscando seus vendedores favoritos")
+                            .font(.caption)
                             .foregroundColor(.gray)
                     }
-                }
-            }
-            .padding()
-            .background(Color(.systemGray6))
-            .cornerRadius(10)
-            .padding()
-            
-            // Categorias
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    CategoryChip(
-                        title: "Todos",
-                        count: 3,
-                        isSelected: selectedCategory == nil,
-                        action: { selectedCategory = nil }
-                    )
-                    
-                    ForEach(viewModel.categories, id: \.self) { category in
-                        CategoryChip(
-                            title: category,
-                            count: 4,
-                            isSelected: selectedCategory == category,
-                            action: { selectedCategory = category }
-                        )
-                    }
-                }
-                .padding(.horizontal)
-            }
-            .padding(.bottom)
-            
-            if viewModel.isLoading {
-                ProgressView("Carregando favoritos...") 
-                    .frame(maxHeight: .infinity)
-            } else if filteredSellers.isEmpty {
-                EmptyFavoritesView(searchText: searchText)
-            } else {
-                // Lista de Favoritos
-                ScrollView {
-                    LazyVStack(spacing: 15) {
-                        ForEach(filteredSellers) { seller in
-                            FavoriteSellerCard(seller: seller, isFavorite: true)
-                                .onTapGesture {
-                                    selectedSeller = seller
-                                    showSellerDetail = true
-                                }
-                                .contextMenu {
-                                    Button(action: {
-                                        viewModel.removeFromFavorites(sellerId: seller.id)
-                                    }) {
-                                        Label("Remover dos Favoritos", systemImage: "heart.slash")
-                                    }
-                                    
-                                    Button(action: {
-                                        // Compartilhar
-                                    }) {
-                                        Label("Compartilhar", systemImage: "square.and.arrow.up")
-                                    }
-                                }
+                } else if viewModel.isEmpty {
+                    VStack(spacing: 20) {
+                        Image(systemName: "heart.slash.fill")
+                            .font(.system(size: 60))
+                            .foregroundColor(.gray.opacity(0.5))
+                        
+                        Text("Nenhum favorito ainda")
+                            .font(.title2)
+                            .fontWeight(.medium)
+                            .foregroundColor(.gray)
+                        
+                        Text("Explore vendedores e adicione aos favoritos\npara encontrá-los facilmente depois")
+                            .font(.subheadline)
+                            .foregroundColor(.gray)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 40)
+                        
+                        NavigationLink(destination: BuyerHomeView()) {
+                            Text("Explorar Vendedores")
+                                .fontWeight(.medium)
+                                .padding(.horizontal, 30)
+                                .padding(.vertical, 12)
+                                .background(Color.blue)
+                                .foregroundColor(.white)
+                                .cornerRadius(10)
                         }
+                        .padding(.top, 10)
                     }
-                    .padding()
+                    .padding(.top, -50)
+                } else if let error = viewModel.errorMessage {
+                    VStack(spacing: 16) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.system(size: 50))
+                            .foregroundColor(.orange)
+                        Text(error)
+                            .font(.headline)
+                            .foregroundColor(.gray)
+                        Button("Tentar novamente") {
+                            hasLoaded = false
+                            loadFavorites()
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                } else {
+                    // Lista de favoritos
+                    ScrollView {
+                        LazyVStack(spacing: 15) {
+                            ForEach(viewModel.favoriteSellers) { seller in
+                                NavigationLink(destination: SellerDetailView(seller: seller)) {
+                                    SellerCardView(seller: seller)
+                                        .contextMenu {
+                                            Button(role: .destructive) {
+                                                viewModel.removeFromFavorites(sellerId: seller.id)
+                                            } label: {
+                                                Label("Remover dos favoritos", systemImage: "heart.slash")
+                                            }
+                                        }
+                                }
+                            }
+                        }
+                        .padding()
+                    }
                 }
             }
-        }
-        .navigationTitle("Favoritos")
-        .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showSellerDetail) {
-            if let seller = selectedSeller {
-                SellerDetailView(seller: seller)
-            }
+            .navigationTitle("Favoritos")
         }
         .onAppear {
-            viewModel.loadFavoriteSellers()
+            if !hasLoaded || authViewModel.currentUser != nil {
+                loadFavorites()
+            }
         }
+        .onChange(of: authViewModel.currentUser) { user in
+            if user != nil {
+                hasLoaded = false
+                loadFavorites()
+            }
+        }
+    }
+    
+    private func loadFavorites() {
+        guard !hasLoaded else { return }
+        hasLoaded = true
+        viewModel.loadFavoriteSellers()
     }
 }
