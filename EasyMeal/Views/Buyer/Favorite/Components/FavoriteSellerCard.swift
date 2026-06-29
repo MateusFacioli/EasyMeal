@@ -68,8 +68,8 @@ struct FavoriteSellerCard: View {
                     .buttonStyle(.plain)
                 }
                 
-                if !seller.description.isEmpty {
-                    Text(seller.description)
+                if !seller.safeDescription.isEmpty {
+                    Text(seller.safeDescription)
                         .font(.caption)
                         .foregroundColor(.gray)
                         .lineLimit(2)
@@ -77,7 +77,7 @@ struct FavoriteSellerCard: View {
                 
                 // Informações
                 HStack(spacing: 15) {
-                    if seller.rating > 0 {
+                    if seller.safeRating > 0 {
                         HStack(spacing: 2) {
                             Image(systemName: "star.fill")
                                 .font(.caption2)

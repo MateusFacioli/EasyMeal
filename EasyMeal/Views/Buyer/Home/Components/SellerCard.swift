@@ -53,15 +53,15 @@ struct SellerCard: View {
                         }
                     }
                     
-                    if !seller.description.isEmpty {
-                        Text(seller.description)
+                    if !seller.safeDescription.isEmpty {
+                        Text(seller.safeDescription)
                             .font(.caption)
                             .foregroundColor(.gray)
                             .lineLimit(2)
                     }
                     
                     // Rating
-                    if seller.rating > 0 {
+                    if seller.safeRating > 0 {
                         HStack(spacing: 2) {
                             Image(systemName: "star.fill")
                                 .font(.caption2)
@@ -71,7 +71,7 @@ struct SellerCard: View {
                                 .font(.caption2)
                                 .fontWeight(.semibold)
                             
-                            Text("(\(seller.totalReviews))")
+                            Text("(\(seller.safeTotalReviews))")
                                 .font(.caption2)
                                 .foregroundColor(.gray)
                         }

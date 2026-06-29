@@ -19,20 +19,20 @@ struct ReviewsTab: View {
             // Resumo das Avaliações
             HStack(spacing: 20) {
                 VStack(spacing: 8) {
-                    Text(String(format: "%.1f", seller.rating))
+                    Text(seller.formattedRating)
                         .font(.system(size: 48))
                         .fontWeight(.bold)
                         .foregroundColor(.orange)
                     
                     HStack(spacing: 2) {
                         ForEach(0..<5) { index in
-                            Image(systemName: index < Int(seller.rating) ? "star.fill" : "star")
+                            Image(systemName: index < Int(seller.safeRating) ? "star.fill" : "star")
                                 .font(.caption)
                                 .foregroundColor(.orange)
                         }
                     }
                     
-                    Text("\(seller.totalReviews) avaliações")
+                    Text("\(seller.safeTotalReviews) avaliações")
                         .font(.caption)
                         .foregroundColor(.gray)
                 }

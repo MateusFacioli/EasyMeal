@@ -16,7 +16,7 @@ struct ScheduleTab: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            if seller.schedules.isEmpty {
+            if seller.hasSchedules {
                 VStack(spacing: 20) {
                     Image(systemName: "calendar.badge.exclamationmark")
                         .font(.system(size: 50))
@@ -36,7 +36,7 @@ struct ScheduleTab: View {
             } else {
                 // Status de funcionamento hoje
                 let today = Calendar.current.component(.weekday, from: Date())
-                let todaySchedule = seller.schedules.first { $0.dayOfWeek == today && $0.isActive }
+                let todaySchedule = seller.safeSchedules.first { $0.dayOfWeek == today && $0.isActive }
                 
                 VStack(alignment: .leading, spacing: 12) {
                     Label {
@@ -127,7 +127,7 @@ struct ScheduleTab: View {
                     
                     VStack(spacing: 8) {
                         ForEach([1, 2, 3, 4, 5, 6, 7], id: \.self) { (day: Int) in
-                            if let schedule = seller.schedules.first(where: { $0.dayOfWeek == day }) {
+                            if let schedule = seller.safeSchedules.first(where: { $0.dayOfWeek == day }) {
                                 WeekDayRow(
                                     dayName: schedule.dayName,
                                     hours: "\(schedule.startTime) - \(schedule.endTime)",

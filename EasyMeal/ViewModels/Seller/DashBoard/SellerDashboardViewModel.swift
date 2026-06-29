@@ -98,7 +98,7 @@ class SellerDashboardViewModel: ObservableObject {
                 }
             } receiveValue: { [weak self] (seller: Seller) in
                 let today = Calendar.current.component(.weekday, from: Date())
-                self?.todaySchedules = seller.schedules.filter { $0.dayOfWeek == today && $0.isActive }
+                self?.todaySchedules = seller.safeSchedules.filter { $0.dayOfWeek == today && $0.isActive }
             }
             .store(in: &cancellables)
     }

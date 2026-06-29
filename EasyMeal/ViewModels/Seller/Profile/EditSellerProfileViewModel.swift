@@ -49,7 +49,7 @@ class EditSellerProfileViewModel: ObservableObject {
                 }
             } receiveValue: { [weak self] (seller: Seller) in
                 self?.businessName = seller.businessName
-                self?.description = seller.description
+                self?.description = seller.safeDescription
 //                self?.phone = seller.userPhone
 //                self?.address = seller.address ?? ""
                 

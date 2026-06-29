@@ -48,7 +48,7 @@ class ScheduleSetupViewModel: ObservableObject {
                     print("Error loading schedules: \(error)")
                 }
             } receiveValue: { [weak self] (seller: Seller) in
-                self?.schedules = seller.schedules
+                self?.schedules = seller.safeSchedules
             }
             .store(in: &cancellables)
     }

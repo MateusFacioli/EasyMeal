@@ -111,6 +111,23 @@ class AuthService: AuthServiceProtocol {
                                 )
                                 let buyerProfilePath = "\(userPath)/buyerProfile"
                                 return self.databaseService.save(buyerProfile, path: buyerProfilePath)
+                            } else if newUser.userType == .seller {
+                                let sellerProfile = Seller(
+                                    id: newUser.id,
+                                    userId: newUser.id,
+                                    businessName: businessName ?? newUser.name,
+                                    description: nil,
+                                    isOnline: false,
+                                    currentLocation: nil,
+                                    schedules: [],
+                                    menuId: nil,
+                                    rating: nil,
+                                    totalReviews: nil,
+                                    isAvailableNow: false,
+                                    profileImageURL: newUser.profileImageURL
+                                )
+                                let sellerProfilePath = "\(userPath)/sellerProfile"
+                                return self.databaseService.save(sellerProfile, path: sellerProfilePath)
                             }
                             return Just(()).setFailureType(to: Error.self).eraseToAnyPublisher()
                         }

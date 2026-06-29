@@ -247,4 +247,5 @@ extension Notification.Name {
     static let didLogin = Notification.Name("didLogin")
     static let didDeleteAccount = Notification.Name("didDeleteAccount")
     static let refreshBuyerProfile = Notification.Name("RefreshBuyerProfile")
+    static let sellerDidBecomeOnline = Notification.Name("sellerDidBecomeOnline")
 }

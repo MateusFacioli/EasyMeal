@@ -94,7 +94,7 @@ class FavoritesViewModel: ObservableObject {
         var allCategories = Set<String>()
         
         for seller in sellers {
-            let text = (seller.description + " " + seller.businessName).lowercased()
+            let text = (seller.safeDescription + " " + seller.businessName).lowercased()
             
             if text.contains("lanche") || text.contains("hambúrguer") || text.contains("burger") {
                 allCategories.insert("Lanches 🍔")

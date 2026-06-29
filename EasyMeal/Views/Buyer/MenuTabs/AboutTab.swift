@@ -25,9 +25,9 @@ struct AboutTab: View {
                         .foregroundColor(.blue)
                 }
                 
-                Text(seller.description.isEmpty ? "Nenhuma descrição fornecida." : seller.description)
+                Text(seller.safeDescription.isEmpty ? "Nenhuma descrição fornecida." : seller.safeDescription)
                     .font(.body)
-                    .foregroundColor(seller.description.isEmpty ? .gray : .primary)
+                    .foregroundColor(seller.safeDescription.isEmpty ? .gray : .primary)
                     .padding()
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color(.systemGray6))
@@ -118,7 +118,7 @@ struct AboutTab: View {
             }
             
             // Horário de Funcionamento (Resumo)
-            if !seller.schedules.isEmpty {
+            if !seller.hasSchedules {
                 VStack(alignment: .leading, spacing: 10) {
                     Label {
                         Text("Funcionamento")
@@ -129,7 +129,7 @@ struct AboutTab: View {
                     }
                     
                     let today = Calendar.current.component(.weekday, from: Date())
-                    if let todaySchedule = seller.schedules.first(where: { $0.dayOfWeek == today && $0.isActive }) {
+                    if let todaySchedule = seller.safeSchedules.first(where: { $0.dayOfWeek == today && $0.isActive }) {
                         HStack {
                             Image(systemName: "checkmark.circle.fill")
                                 .font(.caption)

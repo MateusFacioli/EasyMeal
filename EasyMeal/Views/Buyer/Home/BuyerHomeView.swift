@@ -36,7 +36,7 @@ struct BuyerHomeView: View {
                     longitude: location.longitude
                 ),
                 isBuyer: false,
-                rating: seller.rating,
+                rating: seller.safeRating,
                 isOnline: seller.isOnline
             )
         }
@@ -72,7 +72,7 @@ struct BuyerHomeView: View {
         // Filter by category if selected
         if let category = selectedCategory, category != "Todos" {
             sellers = sellers.filter {
-                $0.description.localizedCaseInsensitiveContains(category)
+                $0.safeDescription.localizedCaseInsensitiveContains(category)
             }
         }
 
@@ -80,7 +80,7 @@ struct BuyerHomeView: View {
         if !searchText.isEmpty {
             sellers = sellers.filter {
                 $0.businessName.localizedCaseInsensitiveContains(searchText)
-                    || $0.description.localizedCaseInsensitiveContains(
+                    || $0.safeDescription.localizedCaseInsensitiveContains(
                         searchText
                     )
             }

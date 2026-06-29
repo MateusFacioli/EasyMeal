@@ -38,7 +38,7 @@ struct SellerCardView: View {
             VStack(alignment: .leading, spacing: 5) {
                 Text(seller.businessName)
                     .font(.headline)
-                Text(seller.description)
+                Text(seller.safeDescription)
                     .font(.caption)
                     .foregroundColor(.gray)
                     .lineLimit(2)

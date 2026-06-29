@@ -59,7 +59,7 @@ class SellerAuthViewModel: ObservableObject {
     }
 
     var isPhoneValid: Bool {
-        return Validators.isValidPhone(phoneNumber.onlyNumbers())
+        return Validators.isValidPhone(phoneNumber)
     }
 
     var isPasswordValid: Bool {
@@ -71,9 +71,7 @@ class SellerAuthViewModel: ObservableObject {
     }
 
     var isFormValid: Bool {
-        let baseValid =
-            isDocumentValid && isEmailValid && isNameValid && isPhoneValid
-            && isPasswordValid && passwordsMatch
+        let baseValid = isDocumentValid && isEmailValid && isNameValid && isPhoneValid && isPasswordValid && passwordsMatch
 
         if userType == .seller {
             return baseValid && isBusinessNameValid
@@ -92,8 +90,7 @@ class SellerAuthViewModel: ObservableObject {
         if documentNumber.isEmpty {
             documentError = nil
         } else if !isDocumentValid {
-            documentError =
-                userType == .seller ? "CNPJ inválido" : "CPF inválido"
+            documentError = userType == .seller ? "CNPJ inválido" : "CPF inválido"
         } else {
             documentError = nil
         }
@@ -132,36 +129,29 @@ class SellerAuthViewModel: ObservableObject {
     }
 
     func validatePhone() {
-        var isPhoneValid: Bool {
-            return Validators.isValidPhone(phoneNumber)
+        if phoneNumber.isEmpty {
+            phoneError = nil
+            return
         }
 
-        func validatePhone() {
-            if phoneNumber.isEmpty {
-                phoneError = nil
-                return
-            }
+        let validation = Validators.validatePhone(phoneNumber)
 
-            let validation = Validators.validatePhone(phoneNumber)
-
-            if !validation.isValid {
-                phoneError = validation.error
-            } else {
-                phoneError = nil
-            }
+        if !validation.isValid {
+            phoneError = validation.error
+        } else {
+            phoneError = nil
         }
+    }
 
-        func formatPhoneNumber() {
-            phoneNumber = Validators.formatPhone(phoneNumber)
-        }
+    func formatPhoneNumber() {
+        phoneNumber = Validators.formatPhone(phoneNumber)
     }
 
     func validatePassword() {
         if password.isEmpty {
             passwordError = nil
         } else if !isPasswordValid {
-            passwordError =
-                "Mínimo \(Constants.Validation.minPasswordLength) caracteres"
+            passwordError = "Mínimo \(Constants.Validation.minPasswordLength) caracteres"
         } else {
             passwordError = nil
         }
@@ -188,7 +178,7 @@ class SellerAuthViewModel: ObservableObject {
 
         if !isFormValid {
             if !isDocumentValid {
-                errorMessage = "Documento inválido"
+                errorMessage = userType == .seller ? "CNPJ inválido" : "CPF inválido"
             } else if !isEmailValid {
                 errorMessage = "Email inválido"
             } else if !isNameValid {
@@ -196,12 +186,14 @@ class SellerAuthViewModel: ObservableObject {
             } else if userType == .seller && !isBusinessNameValid {
                 errorMessage = "Nome fantasia muito curto"
             } else if !isPhoneValid {
-                errorMessage = "Telefone inválido"
+                errorMessage = phoneError ?? "Telefone inválido"
             } else if !isPasswordValid {
-                errorMessage = "Senha muito curta"
+                errorMessage = "Senha muito curta (mínimo \(Constants.Validation.minPasswordLength) caracteres)"
             } else if !passwordsMatch {
                 errorMessage = "Senhas não conferem"
             }
+        } else {
+            errorMessage = nil
         }
     }
 
@@ -241,6 +233,8 @@ class SellerAuthViewModel: ObservableObject {
             fcmToken: nil
         )
 
+        print("📝 Enviando cadastro: \(user.email) como \(user.userType.rawValue)")
+
         authService.signUp(
             user: user,
             password: password,
@@ -250,15 +244,12 @@ class SellerAuthViewModel: ObservableObject {
         .sink { [weak self] completion in
             self?.isLoading = false
             if case .failure(let error) = completion {
-                self?.errorMessage = FirebaseErrorHandler.handle(
-                    error,
-                    context: "signUp"
-                )
+                self?.errorMessage = FirebaseErrorHandler.handle(error, context: "signUp")
                 print("❌ Erro no cadastro: \(error.localizedDescription)")
             }
         } receiveValue: { [weak self] user in
             print("✅ Cadastro bem sucedido: \(user.email)")
-            self?.successMessage = "Conta criada com sucesso! Redirecionando..."
+            self?.successMessage = "Conta criada com sucesso!"
             self?.shouldNavigateToProfile = true
 
             // Feedback háptico
@@ -272,7 +263,6 @@ class SellerAuthViewModel: ObservableObject {
 // MARK: - String Extension
 extension String {
     func onlyNumbers() -> String {
-        return self.components(separatedBy: CharacterSet.decimalDigits.inverted)
-            .joined()
+        return self.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
     }
 }

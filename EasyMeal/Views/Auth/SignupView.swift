@@ -135,6 +135,7 @@ struct SignupView: View {
                             .background(Color.gray.opacity(0.1))
                             .cornerRadius(8)
                             .onChange(of: sellerAuthVM.phoneNumber) { _ in
+                                sellerAuthVM.formatPhoneNumber()
                                 sellerAuthVM.validatePhone()
                             }
                         
