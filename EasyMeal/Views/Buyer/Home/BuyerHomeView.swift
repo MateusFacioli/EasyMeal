@@ -53,8 +53,9 @@ struct BuyerHomeView: View {
 
         // Filter only online sellers
         sellers = sellers.filter { $0.isOnline }
+        sellers = sellers.filter { $0.currentLocation != nil }
 
-        // Filter by distance within selected radius
+        // Filtrar por distância
         if let buyerLocation = viewModel.buyerLocation {
             sellers = sellers.filter {
                 if let sellerLoc = $0.currentLocation {
@@ -62,27 +63,25 @@ struct BuyerHomeView: View {
                         latitude: sellerLoc.latitude,
                         longitude: sellerLoc.longitude
                     )
-                    return sellerLocation.distance(from: buyerLocation)
-                        <= viewModel.searchRadius
+                    let distance = sellerLocation.distance(from: buyerLocation)
+                    return distance <= viewModel.searchRadius
                 }
                 return false
             }
         }
 
-        // Filter by category if selected
+        // Filtrar por categoria
         if let category = selectedCategory, category != "Todos" {
             sellers = sellers.filter {
                 $0.safeDescription.localizedCaseInsensitiveContains(category)
             }
         }
 
-        // Filter by search text
+        // Filtrar por texto de busca
         if !searchText.isEmpty {
             sellers = sellers.filter {
                 $0.businessName.localizedCaseInsensitiveContains(searchText)
-                    || $0.safeDescription.localizedCaseInsensitiveContains(
-                        searchText
-                    )
+                    || $0.safeDescription.localizedCaseInsensitiveContains(searchText)
             }
         }
 
@@ -154,6 +153,11 @@ struct BuyerHomeView: View {
                                            if !filteredSellers.isEmpty && !viewModel.isLoading {
                                                sellersList
                                                    .padding(.bottom, 80)
+                                                   .frame(
+                                                    maxWidth: 350,
+                                                    maxHeight: 250,
+                                                    alignment: .bottom
+                                                   )
                                            }
                                        }
                                        .frame(
@@ -229,26 +233,66 @@ struct BuyerHomeView: View {
     // MARK: - Sellers List Component
     @ViewBuilder
     private var sellersList: some View {
-        ScrollView {
-            LazyVStack(spacing: 12) {
-                ForEach(filteredSellers) { seller in
-                    SellerCard(seller: seller)
-                        .onTapGesture {
-                            selectedSeller = seller
-                            showSellerDetail = true
-                        }
+        if !filteredSellers.isEmpty && !viewModel.isLoading {
+            ScrollView {
+                LazyVStack(spacing: 12) {
+                    ForEach(filteredSellers) { seller in
+                        SellerCard(seller: seller)
+                            .onTapGesture {
+                                selectedSeller = seller
+                                showSellerDetail = true
+                            }
+                    }
                 }
+                .padding(.horizontal)
+                .padding(.vertical, 8)
             }
-            .padding(.horizontal)
-            .padding(.vertical, 8)
+            .frame(maxHeight: 300)
+            .background(
+                Color(.systemBackground)
+                    .opacity(0.95)
+                    .cornerRadius(20, corners: [.topLeft, .topRight])
+                    .shadow(color: .black.opacity(0.1), radius: 8, y: -2)
+            )
+        } else if viewModel.isLoading {
+            // Loading state
+            HStack {
+                Spacer()
+                ProgressView("Buscando comerciantes...")
+                Spacer()
+            }
+            .padding()
+            .background(
+                Color(.systemBackground)
+                    .opacity(0.95)
+                    .cornerRadius(20, corners: [.topLeft, .topRight])
+            )
+            .padding(.bottom, 80)
+        } else {
+            // Nenhum seller online
+            HStack {
+                Spacer()
+                VStack(spacing: 8) {
+                    Image(systemName: "storefront.fill")
+                        .font(.title)
+                        .foregroundColor(.gray)
+                    Text("Nenhum comércio online por perto")
+                        .font(.caption)
+                        .foregroundColor(.gray)
+                    Text("Aumente o raio de busca ou volte mais tarde")
+                        .font(.caption2)
+                        .foregroundColor(.gray)
+                }
+                .padding()
+                Spacer()
+            }
+            .background(
+                Color(.systemBackground)
+                    .opacity(0.95)
+                    .cornerRadius(20, corners: [.topLeft, .topRight])
+            )
+            .padding(.bottom, 80)
         }
-        .frame(maxHeight: 300)
-        .background(
-            Color(.systemBackground)
-                .opacity(0.95)
-                .cornerRadius(20, corners: [.topLeft, .topRight])
-                .shadow(color: .black.opacity(0.1), radius: 8, y: -2)
-        )
     }
 
     // MARK: - Helper Methods

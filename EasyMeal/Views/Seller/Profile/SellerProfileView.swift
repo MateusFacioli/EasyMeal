@@ -139,7 +139,7 @@ struct SellerProfileView: View {
                                 Text("Localização")
                                     .font(.headline)
                                 if let location = viewModel.seller?.currentLocation {
-                                    Text(location.address ?? "")
+                                    Text(location.address ?? "Localização salva")
                                         .font(.subheadline)
                                         .foregroundColor(.primary)
                                     if let placeName = location.placeName, !placeName.isEmpty {
@@ -147,8 +147,15 @@ struct SellerProfileView: View {
                                             .font(.caption)
                                             .foregroundColor(.gray)
                                     }
+                                    // Mostrar coordenadas
+                                    Text("Lat: \(String(format: "%.4f", location.latitude))")
+                                        .font(.caption2)
+                                        .foregroundColor(.gray)
+                                    Text("Lng: \(String(format: "%.4f", location.longitude))")
+                                        .font(.caption2)
+                                        .foregroundColor(.gray)
                                 } else {
-                                    Text("Não definida")
+                                    Text("Localização não definida")
                                         .font(.subheadline)
                                         .foregroundColor(.gray)
                                 }

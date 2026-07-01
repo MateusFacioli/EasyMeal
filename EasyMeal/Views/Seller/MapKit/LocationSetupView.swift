@@ -116,7 +116,7 @@ struct LocationSetupView: View {
                                 }
                             }) {
                                 if viewModel.isLoading {
-                                    ProgressView("Carregando... locationsetupview")
+                                    ProgressView("Carregando...") 
                                         .tint(.white)
                                 } else {
                                     Text("Salvar Localização")

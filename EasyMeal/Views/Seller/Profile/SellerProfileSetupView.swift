@@ -13,6 +13,7 @@ struct SellerProfileSetupView: View {
     @State private var showLocationSetup = false
     @State private var showScheduleSetup = false
     @State private var showMenuSetup = false
+    @State private var localDescription = ""
     
     var body: some View {
         ScrollView {
@@ -120,7 +121,7 @@ struct SellerProfileSetupView: View {
                     Text("Descrição do Negócio")
                         .font(.headline)
                     
-                    TextEditor(text: $viewModel.businessDescription)
+                    TextEditor(text: $localDescription)
                         .frame(height: 100)
                         .padding(4)
                         .background(Color.gray.opacity(0.1))
@@ -131,7 +132,7 @@ struct SellerProfileSetupView: View {
                         )
                     
                     Button("Salvar Descrição") {
-                        viewModel.updateBusinessDescription(viewModel.businessDescription)
+                        viewModel.updateDescription(localDescription)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
@@ -142,7 +143,7 @@ struct SellerProfileSetupView: View {
                 .padding(.horizontal)
                 
                 // Localização Atual
-                if let location = viewModel.currentLocation {
+                if let location = viewModel.seller?.currentLocation {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Localização Atual")
                             .font(.headline)
@@ -158,6 +159,12 @@ struct SellerProfileSetupView: View {
                                         .font(.caption)
                                         .foregroundColor(.gray)
                                 }
+                                Text("Lat: \(String(format: "%.6f", location.latitude))")
+                                    .font(.caption2)
+                                    .foregroundColor(.gray)
+                                Text("Lng: \(String(format: "%.6f", location.longitude))")
+                                    .font(.caption2)
+                                    .foregroundColor(.gray)
                             }
                             Spacer()
                         }
@@ -169,10 +176,10 @@ struct SellerProfileSetupView: View {
                 }
                 
                 // Botão Atualizar Localização
-                Button(action: viewModel.updateCurrentLocation) {
+                Button(action: { viewModel.updateOnlineStatus(true) }) {
                     HStack {
                         Image(systemName: "location.fill")
-                        Text("Atualizar Localização")
+                        Text("Ficar Online (Atualiza Localização)")
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
@@ -185,7 +192,11 @@ struct SellerProfileSetupView: View {
             }
         }
         .navigationBarTitle("", displayMode: .inline)
-        .sheet(isPresented: $showLocationSetup) {
+        .sheet(isPresented: $showLocationSetup, onDismiss: {
+            if let userId = FirebaseService.shared.currentUser?.uid {
+                viewModel.loadSellerProfile(userId: userId)
+            }
+        }) {
             LocationSetupView()
         }
         .sheet(isPresented: $showScheduleSetup) {
@@ -195,10 +206,24 @@ struct SellerProfileSetupView: View {
             MenuSetupView()
         }
         .onAppear {
-            // Carregar perfil do vendedor
             if let userId = FirebaseService.shared.currentUser?.uid {
                 viewModel.loadSellerProfile(userId: userId)
             }
+            
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                if let description = viewModel.seller?.description {
+                    localDescription = description
+                }
+            }
+        }
+        .onChange(of: viewModel.isLoading) { isLoading in
+            if !isLoading, let description = viewModel.seller?.description {
+                localDescription = description
+            }
         }
     }
+}
+
+#Preview {
+    SellerProfileSetupView()
 }

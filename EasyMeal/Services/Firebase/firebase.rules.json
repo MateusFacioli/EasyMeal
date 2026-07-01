@@ -2,9 +2,14 @@
   "rules": {
     "users": {
       "sellers": {
+        ".read": "auth != null",
         "$uid": {
-          ".read": "$uid === auth.uid",
-          ".write": "$uid === auth.uid"
+          ".read": "auth != null",
+          ".write": "$uid === auth.uid",
+          "sellerProfile": {
+            ".read": "auth != null",
+            ".write": "$uid === auth.uid"
+          }
         }
       },
       "buyers": {
@@ -16,23 +21,15 @@
     },
     "sellers": {
       ".read": "auth != null",
-      "$uid": {
-        ".read": "auth != null",
-        ".write": "$uid === auth.uid"
-      }
+      ".write": "auth != null"
     },
     "menus": {
       ".read": "auth != null",
-      "$menuId": {
-        ".write": "auth != null"
-      }
+      ".write": "auth != null"
     },
     "orders": {
       ".read": "auth != null",
-      "$orderId": {
-        ".read": "auth != null",
-        ".write": "auth != null"
-      }
+      ".write": "auth != null"
     },
     "reviews": {
       ".read": "auth != null",

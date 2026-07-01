@@ -87,7 +87,7 @@ struct EditSellerProfileView: View {
             )
             .overlay {
                 if viewModel.isLoading {
-                    ProgressView("Carregando... editsellerprofileview")
+                    ProgressView("Carregando...") 
                         .scaleEffect(1.5)
                 }
             }
