@@ -5,125 +5,235 @@
 //  Created by Mateus Rodrigues on 11/02/26.
 //
 import SwiftUI
-import Combine
+import MapKit
 
 struct SellerDetailView: View {
-    let seller: Seller
-    @Environment(\.presentationMode) var presentationMode
-    @State private var showMenu = false
-    @State private var selectedTab = 0
-    @State private var userEmail = ""
-    @State private var userPhone = ""
-    @State private var isLoadingUser = true
-    @State private var cancellables = Set<AnyCancellable>()
+    @StateObject private var viewModel: SellerDetailViewModel
+    @Environment(\.dismiss) var dismiss
+    
+    init(seller: Seller, buyerCoordinate: CLLocationCoordinate2D?) {
+        _viewModel = StateObject(wrappedValue: SellerDetailViewModel(
+            seller: seller,
+            buyerCoordinate: buyerCoordinate
+        ))
+    }
     
     var body: some View {
-        NavigationView {
-            ScrollView {
-                VStack(spacing: 0) {
-                    // Header com imagem
-                    ZStack(alignment: .bottom) {
-                        Color.blue.opacity(0.1)
-                            .frame(height: 150)
-                        
-                        VStack(spacing: 10) {
-                            if let profileImageURL = seller.profileImageURL,
-                               let url = URL(string: profileImageURL) {
-                                AsyncImage(url: url) { image in
-                                    image
-                                        .resizable()
-                                        .aspectRatio(contentMode: .fill)
-                                } placeholder: {
-                                    Image(systemName: "storefront.circle.fill")
-                                        .font(.system(size: 80))
-                                        .foregroundColor(.blue)
-                                }
-                                .frame(width: 100, height: 100)
-                                .clipShape(Circle())
-                            } else {
-                                Image(systemName: "storefront.circle.fill")
-                                    .font(.system(size: 80))
-                                    .foregroundColor(.blue)
-                            }
-                            
-                            Text(seller.businessName)
-                                .font(.title2)
-                                .fontWeight(.bold)
-                        }
-                        .padding(.bottom, 20)
+        VStack(spacing: 0) {
+            headerView
+            
+            if viewModel.isLoadingSeller {
+                loadingView
+            } else {
+                contentView
+            }
+        }
+        .onAppear { viewModel.loadData() }
+        .onDisappear { viewModel.cleanup() }
+    }
+    
+    // MARK: - Header
+    private var headerView: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(viewModel.currentSeller.businessName)
+                    .font(.headline).fontWeight(.bold)
+                Text(viewModel.currentSeller.isOnline ? "🟢 Online" : "🔴 Offline")
+                    .font(.caption2)
+                    .foregroundColor(viewModel.currentSeller.isOnline ? .green : .red)
+            }
+            Spacer()
+            Button(action: { dismiss() }) {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.title3).foregroundColor(.gray)
+            }
+        }
+        .padding()
+        .background(Color(.systemBackground))
+    }
+    
+    // MARK: - Loading
+    private var loadingView: some View {
+        VStack(spacing: 20) {
+            Spacer()
+            ProgressView().scaleEffect(1.5)
+            Text("Carregando informações...")
+                .font(.headline).foregroundColor(.gray)
+            Spacer()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+    
+    // MARK: - Content
+    private var contentView: some View {
+        ScrollView {
+            VStack(spacing: 20) {
+                sellerInfoView
+                mapSectionView
+                Spacer(minLength: 30)
+            }
+        }
+    }
+    
+    // MARK: - Seller Info
+    private var sellerInfoView: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "storefront.circle.fill")
+                .font(.system(size: 70)).foregroundColor(.blue)
+            
+            Text(viewModel.currentSeller.businessName)
+                .font(.title2).fontWeight(.bold)
+            
+            if viewModel.currentSeller.safeRating > 0 {
+                ratingView
+            }
+            
+            if !viewModel.currentSeller.safeDescription.isEmpty {
+                Text(viewModel.currentSeller.safeDescription)
+                    .font(.body).foregroundColor(.gray)
+                    .multilineTextAlignment(.center).padding(.horizontal)
+            }
+            
+            if let distance = viewModel.currentSeller.distance {
+                Label(viewModel.formatDistance(distance), systemImage: "location.fill")
+                    .font(.caption).foregroundColor(.gray)
+            }
+        }
+        .padding(.top, 8)
+    }
+    
+    private var ratingView: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "star.fill").foregroundColor(.yellow).font(.caption)
+            Text(String(format: "%.1f", viewModel.currentSeller.safeRating))
+                .font(.subheadline).fontWeight(.semibold)
+            Text("(\(viewModel.currentSeller.safeTotalReviews))")
+                .font(.caption).foregroundColor(.gray)
+        }
+    }
+    
+    // MARK: - Map Section
+    private var mapSectionView: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            routeHeaderView
+            
+            RouteMapViewRepresentable(
+                region: $viewModel.region,
+                annotations: viewModel.annotations,
+                route: viewModel.route
+            )
+            .frame(height: 250).cornerRadius(12).padding(.horizontal)
+            
+            if viewModel.isLoadingRoute {
+                routeLoadingView
+            }
+            
+            if viewModel.showRoute, let time = viewModel.travelTime, let dist = viewModel.travelDistance {
+                routeInfoView(time: time, dist: dist)
+            }
+        }
+        .padding(.top, 8)
+    }
+    
+    private var routeHeaderView: some View {
+        HStack {
+            Text("📍 Localização").font(.headline)
+            Spacer()
+            
+            if viewModel.currentBuyerCoordinate != nil {
+                Button(action: { viewModel.toggleRoute() }) {
+                    HStack(spacing: 4) {
+                        Image(systemName: viewModel.showRoute ? "xmark.circle.fill" : "map.fill")
+                        Text(viewModel.showRoute ? "Ocultar Rota" : "Traçar Rota")
                     }
-                    
-                    // Tabs
-                    HStack {
-                        TabButton(title: "Sobre", isSelected: selectedTab == 0) {
-                            selectedTab = 0
-                        }
-                        
-                        TabButton(title: "Cardápio", isSelected: selectedTab == 1) {
-                            selectedTab = 1
-                        }
-                        
-                        TabButton(title: "Horários", isSelected: selectedTab == 2) {
-                            selectedTab = 2
-                        }
-                        
-                        TabButton(title: "Avaliações", isSelected: selectedTab == 3) {
-                            selectedTab = 3
-                        }
-                    }
-                    .padding(.vertical, 10)
-                    .background(Color(.systemBackground))
-                    
-                    // Conteúdo da Tab
-                    VStack(spacing: 20) {
-                        if isLoadingUser {
-                            ProgressView("Carregando dados sellerDetailView...") 
-                            .padding()
-                        } else {
-                            if selectedTab == 0 {
-                                AboutTab(
-                                    seller: seller,
-                                    userEmail: userEmail,
-                                    userPhone: userPhone
-                                    )
-                            } else if selectedTab == 1 {
-                                MenuTab(seller: seller)
-                            } else if selectedTab == 2 {
-                                ScheduleTab(seller: seller)
-                            } else {
-                                ReviewsTab(seller: seller)
-                                    }
-                                }
-                            }
-                            .padding()
-                            }
-                        }
-                    .navigationBarTitleDisplayMode(.inline)
-                    .navigationBarItems(trailing: Button("Fechar") {
-                        presentationMode.wrappedValue.dismiss()
-                        })
-                    }
-                    .onAppear {
-                        loadUserData()
-                    }
+                    .font(.caption).fontWeight(.medium)
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .background(viewModel.showRoute ? Color.gray.opacity(0.15) : Color.blue.opacity(0.15))
+                    .foregroundColor(viewModel.showRoute ? .gray : .blue)
+                    .cornerRadius(8)
                 }
-                        
-    private func loadUserData() {
-        isLoadingUser = true
-        let db = DatabaseService()
-                            
-        db.fetch(path: "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(seller.userId)")
-            .receive(on: RunLoop.main)
-            .sink(receiveCompletion: { completion in
-                if case .failure(let error) = completion {
-                    print("Erro ao carregar dados do usuário: \(error)")
-                    isLoadingUser = false
+            }
+        }
+        .padding(.horizontal)
+    }
+    
+    private var routeLoadingView: some View {
+        HStack {
+            Spacer()
+            ProgressView("Calculando rota...").font(.caption)
+            Spacer()
+        }
+    }
+    
+    private func routeInfoView(time: String, dist: String) -> some View {
+        VStack(spacing: 12) {
+            if viewModel.liveBuyerCoordinate != nil {
+                liveIndicatorView
+            }
+            
+            HStack(spacing: 16) {
+                RouteInfoItem(icon: "arrow.triangle.turn.up.right.diamond.fill", value: dist, label: "Distância", color: .blue)
+                Divider().frame(height: 40)
+                RouteInfoItem(icon: "clock.fill", value: time, label: "Carro", color: .orange)
+                Divider().frame(height: 40)
+                RouteInfoItem(icon: "figure.walk", value: viewModel.walkingTime, label: "A pé", color: .green)
+            }
+            .padding().background(Color.gray.opacity(0.08)).cornerRadius(12)
+            
+            stepsToggleButton
+            
+            if viewModel.showSteps {
+                stepsListView
+            }
+        }
+        .padding(.horizontal)
+    }
+    
+    private var liveIndicatorView: some View {
+        HStack(spacing: 4) {
+            Circle().fill(Color.green).frame(width: 6, height: 6).blinkingEffect()
+            Text("Ao vivo").font(.caption2).foregroundColor(.green)
+        }
+    }
+    
+    private var stepsToggleButton: some View {
+        Button(action: { viewModel.showSteps.toggle() }) {
+            HStack {
+                Image(systemName: viewModel.showSteps ? "chevron.up" : "list.bullet")
+                Text(viewModel.showSteps ? "Ocultar passos" : "Ver passo a passo")
+            }
+            .font(.caption).fontWeight(.medium).foregroundColor(.blue)
+        }
+    }
+    
+    private var stepsListView: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(viewModel.routeSteps, id: \.index) { item in
+                StepRowView(
+                    index: item.index,
+                    total: item.total,
+                    step: item.step,
+                    viewModel: viewModel
+                )
+                
+                if item.index < item.total - 1 {
+                    Divider().padding(.leading, 40)
                 }
-            }, receiveValue: { (user: UserModel) in
-                                userEmail = user.email
-                                userPhone = user.phone
-                                isLoadingUser = false
-                            })
-                            .store(in: &cancellables)
-                }
-                }
+            }
+        }
+        .background(Color.gray.opacity(0.05)).cornerRadius(12)
+    }
+}
+
+
+#Preview {
+    SellerDetailView(
+        seller: Seller(
+            id: "1", userId: "1", businessName: "Lanches do Zé",
+            description: "Melhores lanches", isOnline: true,
+            currentLocation: Location(latitude: -23.5505, longitude: -46.6333, address: "Rua Augusta, 123"),
+            rating: 4.5, totalReviews: 42, isAvailableNow: true
+        ),
+        buyerCoordinate: CLLocationCoordinate2D(latitude: -23.5510, longitude: -46.6340)
+    )
+}

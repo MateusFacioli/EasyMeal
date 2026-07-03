@@ -7,256 +7,189 @@
 
 import SwiftUI
 import MapKit
-import Combine
-
-struct MapAnnotationItem: Identifiable {
-    let id = UUID()
-    let coordinate: CLLocationCoordinate2D
-}
 
 struct LocationSetupView: View {
     @StateObject private var viewModel = LocationSetupViewModel()
-    @Environment(\.presentationMode) var presentationMode
-    
-    @State private var searchQuery = ""
-    @State private var searchResults: [MKLocalSearchCompletion] = []
-    @State private var completer = MKLocalSearchCompleter()
-    @State private var isSearching = false
+    @Environment(\.dismiss) var dismiss
     
     var body: some View {
-        NavigationView {
+        VStack(spacing: 0) {
+            headerView
+            searchBarView
+            
+            if !viewModel.searchResults.isEmpty {
+                searchResultsListView
+            }
+            
+            mapView
+            
+            bottomControlsView
+        }
+        .alert("Erro", isPresented: $viewModel.showError) {
+            Button("OK") {}
+        } message: {
+            Text(viewModel.errorMessage ?? "Erro desconhecido")
+        }
+        .onAppear { viewModel.checkLocationPermission() }
+        .onChange(of: viewModel.shouldDismiss) { shouldDismiss in
+            if shouldDismiss { dismiss() }
+        }
+    }
+    
+    // MARK: - Header
+       private var headerView: some View {
+           HStack {
+               Text("Definir Localização")
+                   .font(.headline)
+                   .fontWeight(.bold)
+               
+               Spacer()
+               
+               Button(action: { dismiss() }) {
+                   Image(systemName: "xmark.circle.fill")
+                       .font(.title2)
+                       .foregroundColor(.gray)
+               }
+           }
+           .padding(.horizontal)
+           .padding(.top, 16)
+           .padding(.bottom, 8)
+           .background(Color(.systemBackground))
+       }
+    
+    // MARK: - Search Bar
+    private var searchBarView: some View {
+        HStack {
+            Image(systemName: "magnifyingglass")
+                .foregroundColor(.gray)
+            
+            TextField("Buscar endereço ou local...", text: $viewModel.searchQuery)
+                .textFieldStyle(.plain)
+            
+            if !viewModel.searchQuery.isEmpty {
+                Button(action: { viewModel.clearSearch() }) {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundColor(.gray)
+                }
+            }
+        }
+        .padding(10)
+        .background(Color(.systemGray6))
+        .cornerRadius(10)
+        .padding(.horizontal)
+        .padding(.vertical, 8)
+    }
+    
+    // MARK: - Search Results
+    private var searchResultsListView: some View {
+        List(viewModel.searchResults, id: \.self) { result in
+            Button(action: { viewModel.searchLocation(result) }) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(result.title)
+                        .font(.subheadline)
+                        .foregroundColor(.primary)
+                    if !result.subtitle.isEmpty {
+                        Text(result.subtitle)
+                            .font(.caption)
+                            .foregroundColor(.gray)
+                    }
+                }
+            }
+        }
+        .listStyle(.plain)
+        .frame(maxHeight: 180)
+    }
+    
+    // MARK: - Map
+    private var mapView: some View {
+        ZStack(alignment: .center) {
+            Map(
+                coordinateRegion: $viewModel.region,
+                showsUserLocation: true,
+                annotationItems: viewModel.mapAnnotations
+            ) { item in
+                MapAnnotation(coordinate: item.coordinate) {
+                    VStack(spacing: 0) {
+                        Image(systemName: "mappin.circle.fill")
+                            .font(.title)
+                            .foregroundColor(.red)
+                            .background(Circle().fill(.white).frame(width: 24, height: 24))
+                        Image(systemName: "arrowtriangle.down.fill")
+                            .font(.caption)
+                            .foregroundColor(.red)
+                            .offset(y: -2)
+                    }
+                }
+            }
+            
+            // Ícone central fixo (indica onde será salvo)
             VStack(spacing: 0) {
-                VStack(spacing: 0) {
-                    TextField("Buscar endereço ou local...", text: $searchQuery)
-                        .padding(10)
-                        .background(Color(.systemGray6))
-                        .cornerRadius(10)
-                        .padding(.horizontal)
-                        .padding(.top, 10)
-                    
-                    if isSearching {
-                        List {
-                            ForEach(searchResults, id: \.self) { result in
-                                VStack(alignment: .leading) {
-                                    Text(result.title)
-                                        .font(.headline)
-                                    if !result.subtitle.isEmpty {
-                                        Text(result.subtitle)
-                                            .font(.subheadline)
-                                            .foregroundColor(.gray)
-                                    }
-                                }
-                                .contentShape(Rectangle())
-                                .onTapGesture {
-                                    searchLocation(result: result)
-                                }
-                            }
-                        }
-                        .listStyle(PlainListStyle())
-                        .frame(maxHeight: 200)
-                        .padding(.horizontal)
-                    }
+                Image(systemName: "mappin.circle.fill")
+                    .font(.title)
+                    .foregroundColor(.red)
+                    .shadow(radius: 3)
+                Image(systemName: "arrowtriangle.down.fill")
+                    .font(.caption)
+                    .foregroundColor(.red)
+                    .offset(y: -3)
+            }
+        }
+        .frame(maxHeight: 450)
+    }
+    
+    // MARK: - Bottom Controls
+    private var bottomControlsView: some View {
+        VStack(spacing: 12) {
+            // Coordenadas atuais
+            if let location = viewModel.selectedLocation {
+                HStack(spacing: 8) {
+                    Image(systemName: "target")
+                        .font(.caption)
+                        .foregroundColor(.gray)
+                    Text("Lat: \(String(format: "%.6f", location.latitude))")
+                        .font(.caption).foregroundColor(.gray)
+                    Text("Lng: \(String(format: "%.6f", location.longitude))")
+                        .font(.caption).foregroundColor(.gray)
                 }
-                .background(Color.white)
-                .zIndex(1)
-                
-                ZStack {
-                    // Mapa com pinagem interativa
-                    Map(coordinateRegion: $viewModel.region,
-                        showsUserLocation: true,
-                        annotationItems: [MapAnnotationItem(coordinate: viewModel.selectedLocation?.coordinate ?? viewModel.region.center)]) { annotation in
-                        MapAnnotation(coordinate: annotation.coordinate, anchorPoint: CGPoint(x: 0.5, y: 1)) {
-                            PinView()
-                                .gesture(
-                                    DragGesture()
-                                        .onChanged { value in
-                                            let location = value.location
-                                            let mapView = MKMapView(frame: UIScreen.main.bounds)
-                                            // Convert the drag gesture location in screen coordinates to map coordinates
-                                            let coordinate = mapView.convert(location, toCoordinateFrom: mapView)
-                                            
-                                            // Since we don't have direct access to MKMapView inside the gesture,
-                                            // we need to update coordinate based on viewModel.region and drag offset.
-                                            // Instead, we calculate coordinate from the gesture translation relative to the center.
-                                            // So manually calculate coordinate change:
-                                            // We'll approximate by:
-                                            // 1 degree latitude ~ 111km, longitude varies by cos(latitude)
-                                            // We map gesture translation in points to coordinate offset by scaling factor.
-                                            // But since this is complex, a simpler approach is to convert drag translation in screen points to coordinate offsets.
-                                            // As we don't have MKMapView, we'll use a helper func to convert drag translation to coordinate offset.
-                                            // So let's implement a helper function:
-                                        }
-                                        .onEnded { value in
-                                            // Update selectedLocation's coordinate from final drag position
-                                            // We'll do the coordinate calculation below
-                                            let coordinate = coordinateFromDrag(value: value)
-                                            viewModel.selectedLocation = Location(latitude: coordinate.latitude,
-                                                                                 longitude: coordinate.longitude,
-                                                                                 address: nil,
-                                                                                 placeName: nil)
-                                            viewModel.region.center = coordinate
-                                        }
-                                )
-                        }
-                    }
-                    .ignoresSafeArea()
-                    
-                    // Controles
-                    VStack {
-                        Spacer()
-                        VStack(spacing: 15) {
-                            Text("Arraste o mapa para ajustar a localização")
-                                .font(.caption)
-                                .foregroundColor(.gray)
-                            
-                            Button(action: {
-                                viewModel.saveLocation()
-                                if !viewModel.isLoading {
-                                    presentationMode.wrappedValue.dismiss()
-                                }
-                            }) {
-                                if viewModel.isLoading {
-                                    ProgressView("Carregando...") 
-                                        .tint(.white)
-                                } else {
-                                    Text("Salvar Localização")
-                                        .fontWeight(.semibold)
-                                }
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(Color.blue)
-                            .foregroundColor(.white)
-                            .cornerRadius(10)
-                            
-                            Button("Usar Minha Localização Atual") {
-                                viewModel.useCurrentLocation()
-                                if let currentLocation = viewModel.selectedLocation {
-                                    viewModel.region.center = CLLocationCoordinate2D(latitude: currentLocation.latitude, longitude: currentLocation.longitude)
-                                }
-                            }
-                            .foregroundColor(.blue)
-                        }
-                        .padding()
-                        .background(Color.white)
-                        .cornerRadius(20, corners: [.topLeft, .topRight])
-                        .shadow(radius: 10)
+            }
+            
+            // Botão Salvar
+            Button(action: { viewModel.saveLocation() }) {
+                if viewModel.isLoading {
+                    ProgressView()
+                        .tint(.white)
+                } else {
+                    HStack {
+                        Image(systemName: "checkmark.circle.fill")
+                        Text("Salvar Localização")
+                            .fontWeight(.semibold)
                     }
                 }
             }
-            .navigationBarTitle("Definir Localização", displayMode: .inline)
-            .navigationBarItems(
-                leading: Button("Cancelar") {
-                    presentationMode.wrappedValue.dismiss()
+            .frame(maxWidth: .infinity)
+            .padding()
+            .background(Color.blue)
+            .foregroundColor(.white)
+            .cornerRadius(10)
+            
+            // Botão Usar Localização Atual
+            Button(action: { viewModel.useCurrentLocation() }) {
+                HStack {
+                    Image(systemName: "location.fill")
+                    Text("Usar Minha Localização Atual")
                 }
-            )
-            .alert(isPresented: $viewModel.showError) {
-                Alert(
-                    title: Text("Erro"),
-                    message: Text(viewModel.errorMessage ?? "Erro desconhecido"),
-                    dismissButton: .default(Text("OK"))
-                )
-            }
-            .onAppear {
-                viewModel.checkLocationPermission()
-                completer.resultTypes = .address
-                completer.region = viewModel.region
-                completer.delegate = coordinator
-            }
-            .onChange(of: searchQuery) { newValue in
-                completer.queryFragment = newValue
-            }
-            .onChange(of: completer.results) { newResults in
-                searchResults = newResults
-                isSearching = !newResults.isEmpty && !searchQuery.isEmpty
+                .foregroundColor(.blue)
             }
         }
+        .padding()
+        .background(Color(.systemBackground))
+        .cornerRadius(20, corners: [.topLeft, .topRight])
+        .shadow(color: .black.opacity(0.1), radius: 10, y: -2)
     }
-    
-    private func searchLocation(result: MKLocalSearchCompletion) {
-        let searchRequest = MKLocalSearch.Request()
-        searchRequest.naturalLanguageQuery = result.title + " " + result.subtitle
-        searchRequest.region = viewModel.region
-        
-        let search = MKLocalSearch(request: searchRequest)
-        search.start { response, error in
-            guard error == nil,
-                  let coordinate = response?.mapItems.first?.placemark.coordinate else {
-                return
-            }
-            withAnimation {
-                viewModel.region.center = coordinate
-                let newLocation = Location(latitude: coordinate.latitude,
-                                           longitude: coordinate.longitude,
-                                           address: result.subtitle.isEmpty ? nil : result.subtitle,
-                                           placeName: result.title)
-                viewModel.selectedLocation = newLocation
-                isSearching = false
-                searchQuery = ""
-            }
-        }
-    }
-    
-    private func coordinateFromDrag(value: DragGesture.Value) -> CLLocationCoordinate2D {
-        // Calculate coordinate offset based on drag translation and current region span.
-        // This is an approximation.
-        
-        let translation = value.translation
-        
-        let region = viewModel.region
-        let center = region.center
-        let span = region.span
-        
-        // Map view width and height in points (approximate)
-        let mapWidth: CGFloat = UIScreen.main.bounds.width
-        let mapHeight: CGFloat = UIScreen.main.bounds.height
-        
-        // Calculate the degrees per point
-        let degreesPerPointLat = span.latitudeDelta / Double(mapHeight)
-        let degreesPerPointLong = span.longitudeDelta / Double(mapWidth)
-        
-        let newLat = center.latitude - degreesPerPointLat * Double(translation.height)
-        let newLong = center.longitude + degreesPerPointLong * Double(translation.width)
-        
-        return CLLocationCoordinate2D(latitude: newLat, longitude: newLong)
-    }
-    
-    struct PinView: View {
-        var body: some View {
-            Image(systemName: "mappin")
-                .font(.title)
-                .foregroundColor(.red)
-                .shadow(radius: 2)
-                .background(
-                    Circle()
-                        .fill(Color.white)
-                        .frame(width: 30, height: 30)
-                        .opacity(0.75)
-                        .offset(y: 10)
-                )
-                .offset(y: -10)
-        }
-    }
-    
-    // Coordinator for MKLocalSearchCompleterDelegate
-    private var coordinator: Coordinator {
-        let coordinator = Coordinator()
-        coordinator.parent = self
-        return coordinator
-    }
-    
-    class Coordinator: NSObject, MKLocalSearchCompleterDelegate {
-        var parent: LocationSetupView?
-        
-        func completerDidUpdateResults(_ completer: MKLocalSearchCompleter) {
-            DispatchQueue.main.async {
-                self.parent?.searchResults = completer.results
-                self.parent?.isSearching = !completer.results.isEmpty && !(self.parent?.searchQuery.isEmpty ?? true)
-            }
-        }
-        
-        func completer(_ completer: MKLocalSearchCompleter, didFailWithError error: Error) {
-            // Handle error if needed
-        }
+}
+
+#Preview {
+    NavigationView {
+        LocationSetupView()
     }
 }

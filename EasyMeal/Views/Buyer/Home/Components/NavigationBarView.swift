@@ -36,6 +36,6 @@ struct NavigationBarView: View {
         }
         .padding(.horizontal)
         .padding(.vertical, 12)
-        .background(Color.green)
+        .background(AppColors.Accent.info)
     }
 }

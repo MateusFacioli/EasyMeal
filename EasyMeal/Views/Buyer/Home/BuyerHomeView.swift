@@ -24,11 +24,11 @@ struct BuyerHomeView: View {
     )
 
     // MARK: - Computed Properties
-    var mapAnnotations: [SellerAnnotation] {
-        var annotations = filteredSellers.compactMap { seller -> SellerAnnotation? in
+    var mapAnnotations: [MapAnnotationItem] {
+        var annotations = filteredSellers.compactMap { seller -> MapAnnotationItem? in
             guard let location = seller.currentLocation else { return nil }
             
-            return SellerAnnotation(
+            return MapAnnotationItem(
                 id: seller.id,
                 title: seller.businessName,
                 coordinate: CLLocationCoordinate2D(
@@ -88,9 +88,9 @@ struct BuyerHomeView: View {
         return sellers
     }
 
-    private var buyerAnnotation: SellerAnnotation {
+    private var buyerAnnotation: MapAnnotationItem {
         if let loc = viewModel.buyerLocation {
-            return SellerAnnotation(
+            return MapAnnotationItem(
                 id: "buyer_location",
                 title: "Você",
                 coordinate: loc.coordinate,
@@ -99,7 +99,7 @@ struct BuyerHomeView: View {
                 isOnline: false
             )
         }
-        return SellerAnnotation(
+        return MapAnnotationItem(
             id: "buyer_location",
             title: "Você",
             coordinate: CLLocationCoordinate2D(latitude: 0, longitude: 0),
@@ -177,7 +177,7 @@ struct BuyerHomeView: View {
         }
         .sheet(isPresented: $showSellerDetail) {
             if let seller = selectedSeller {
-                SellerDetailView(seller: seller)
+                SellerDetailView(seller: seller, buyerCoordinate: viewModel.buyerLocation?.coordinate)
             }
         }
         .onAppear {

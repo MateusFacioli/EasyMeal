@@ -72,7 +72,7 @@ struct FavoritesView: View {
                     ScrollView {
                         LazyVStack(spacing: 15) {
                             ForEach(viewModel.favoriteSellers) { seller in
-                                NavigationLink(destination: SellerDetailView(seller: seller)) {
+                                NavigationLink(destination: SellerDetailView(seller: seller, buyerCoordinate: nil)) {
                                     SellerCardView(seller: seller)
                                         .contextMenu {
                                             Button(role: .destructive) {

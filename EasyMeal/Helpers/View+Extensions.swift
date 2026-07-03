@@ -23,6 +23,25 @@ extension View {
         case .cancelled: return .red
         }
     }
+    
+    // MARK: - Efeito de piscar para "Ao vivo"
+    func blinkingEffect() -> some View {
+        self.modifier(BlinkingModifier())
+    }
+}
+
+struct BlinkingModifier: ViewModifier {
+    @State private var isVisible = true
+    
+    func body(content: Content) -> some View {
+        content
+            .opacity(isVisible ? 1 : 0.3)
+            .onAppear {
+                withAnimation(.easeInOut(duration: 0.8).repeatForever()) {
+                    isVisible = false
+                }
+            }
+    }
 }
 
 struct RoundedCorner: Shape {

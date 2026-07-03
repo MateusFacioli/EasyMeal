@@ -8,24 +8,10 @@
 import MapKit
 import SwiftUI
 
-// MARK: - Map Annotation Model
-struct SellerAnnotation: Identifiable, Equatable {
-    let id: String
-    let title: String?
-    let coordinate: CLLocationCoordinate2D
-    var isBuyer: Bool = false
-    var rating: Double = 0
-    var isOnline: Bool = false
-
-    static func == (lhs: SellerAnnotation, rhs: SellerAnnotation) -> Bool {
-        lhs.id == rhs.id
-    }
-}
-
 // MARK: - Buyer Map View
 struct BuyerMapView: View {
     @Binding var region: MKCoordinateRegion
-    let annotations: [SellerAnnotation]
+    let annotations: [MapAnnotationItem]
     let onSellerTap: (String) -> Void
 
     var body: some View {
@@ -70,7 +56,7 @@ struct BuyerMapPin: View {
 
 // MARK: - Seller Map Pin
 struct SellerMapPin: View {
-    let annotation: SellerAnnotation
+    let annotation: MapAnnotationItem
     let onTap: () -> Void
 
     var body: some View {
