@@ -91,30 +91,3 @@ struct MenuTab: View {
         }
     }
 }
-
-// MARK: - Preview
-//struct MenuTab_Previews: PreviewProvider {
-//    static var previews: some View {
-//        let mockSeller = Seller(
-//            id: "1",
-//            userId: "1",
-//            userEmail: "lanches@ze.com",
-//            userName: "Zé",
-//            userPhone: "11999999999",
-//            businessName: "Lanches do Zé",
-//            description: "Lanches",
-//            isOnline: true,
-//            currentLocation: nil,
-//            schedules: [],
-//            menuId: nil,
-//            rating: 4.5,
-//            totalReviews: 42,
-//            isAvailableNow: true,
-//            address: nil,
-//            profileImageURL: nil,
-//            createdAt: Date()
-//        )
-//        
-//        MenuTab(seller: mockSeller)
-//    }
-//}
