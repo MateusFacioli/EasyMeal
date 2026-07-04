@@ -20,6 +20,10 @@ struct OrderRow: View {
                 Text(order.customerName)
                     .font(.caption)
                     .foregroundColor(.gray)
+                
+                Text(order.createdAt.formatted(date: .omitted, time: .shortened))
+                    .font(.caption)
+                    .foregroundColor(.gray)
             }
             
             Spacer()
@@ -29,6 +33,7 @@ struct OrderRow: View {
                     .font(.subheadline)
                     .fontWeight(.semibold)
                 
+                //StatusBadge(status: order.status)
                 Text(order.status.rawValue)
                     .font(.caption2)
                     .padding(.horizontal, 8)
@@ -41,5 +46,6 @@ struct OrderRow: View {
         .padding()
         .background(Color(.systemGray6))
         .cornerRadius(10)
+        .shadow(color: .black.opacity(0.03), radius: 3)
     }
 }

@@ -20,16 +20,14 @@ struct StatusCard: View {
                 .foregroundColor(color)
             
             Text(value)
-                .font(.title3)
-                .fontWeight(.bold)
+                .font(.headline)
             
             Text(title)
                 .font(.caption)
                 .foregroundColor(.gray)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
-        .background(color.opacity(0.1))
-        .cornerRadius(10)
+        .frame(maxWidth: .infinity).padding(.vertical, 12)
+        .background(Color(.systemBackground)).cornerRadius(12)
+        .shadow(color: .black.opacity(0.05), radius: 3)
     }
 }

@@ -137,4 +137,61 @@ class SellerDashboardViewModel: ObservableObject {
             } receiveValue: { _ in }
             .store(in: &cancellables)
     }
+    
+    func updateOnlineStatus(_ online: Bool) {
+        guard let userId = FirebaseService.shared.currentUser?.uid else { return }
+        
+        let sellerProfilePath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)/sellerProfile"
+        
+        if online {
+            // Ficar online: atualizar localização E status
+            locationService.getCurrentLocation()
+                .flatMap { [weak self] location -> AnyPublisher<Void, Error> in
+                    guard let self = self else { return Fail(error: NSError()).eraseToAnyPublisher() }
+                    
+                    let userPath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)"
+                    let locationData: [String: Any] = [
+                        "currentLocation": [
+                            "latitude": location.latitude,
+                            "longitude": location.longitude,
+                            "address": location.address ?? "",
+                            "placeName": location.placeName ?? ""
+                        ]
+                    ]
+                    
+                    return self.databaseService.update(path: userPath, data: locationData)
+                }
+                .flatMap { [weak self] _ -> AnyPublisher<Void, Error> in
+                    guard let self = self else { return Fail(error: NSError()).eraseToAnyPublisher() }
+                    return self.databaseService.update(path: sellerProfilePath, data: [
+                        "isOnline": true,
+                        "isAvailableNow": true
+                    ])
+                }
+                .receive(on: DispatchQueue.main)
+                .sink { completion in
+                    if case .failure(let error) = completion {
+                        print("❌ Erro ao ficar online: \(error)")
+                    }
+                } receiveValue: { _ in
+                    print("✅ Status: Online")
+                }
+                .store(in: &cancellables)
+        } else {
+            // Ficar offline
+            databaseService.update(path: sellerProfilePath, data: [
+                "isOnline": false,
+                "isAvailableNow": false
+            ])
+            .receive(on: DispatchQueue.main)
+            .sink { completion in
+                if case .failure(let error) = completion {
+                    print("❌ Erro ao ficar offline: \(error)")
+                }
+            } receiveValue: { _ in
+                print("✅ Status: Offline")
+            }
+            .store(in: &cancellables)
+        }
+    }
 }
