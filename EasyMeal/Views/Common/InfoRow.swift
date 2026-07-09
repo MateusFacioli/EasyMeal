@@ -8,16 +8,16 @@
 import SwiftUI
 
 struct InfoRow: View {
-    let icon: String
+    let icon: String?
     let title: String
     let value: String
-    let color: Color
+    let color: Color?
     
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: icon)
+            Image(systemName: icon ?? "")
                 .font(.body)
-                .foregroundColor(color)
+                .foregroundColor(color ?? .orange)
                 .frame(width: 28)
             
             VStack(alignment: .leading, spacing: 2) {

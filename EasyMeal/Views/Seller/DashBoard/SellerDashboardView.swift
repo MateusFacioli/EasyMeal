@@ -11,20 +11,21 @@ struct SellerDashboardView: View {
     @StateObject private var viewModel = SellerDashboardViewModel()
     @EnvironmentObject var authViewModel: AuthViewModel
     @State private var showWeeklySchedule = false
+    @State private var showLocation = false
+    @State private var showMenu = false
+    @State private var showOrders = false
+    @State private var showFinancial = false
+    @State private var showReceivePayment = false
     @State private var showOnlineAlert = false
-    @State private var pendingOnlineValue = false
 
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
-                // Header com status
+                // Header
                 headerView
 
-                // Card de Status
-                statusCardsView
-
-                // Card de Resumo
-                summaryCardView
+                // Status
+                onlineStatusAction
 
                 // Pedidos Recentes
                 if !viewModel.recentOrders.isEmpty {
@@ -41,11 +42,30 @@ struct SellerDashboardView: View {
             }
             .padding(.vertical)
         }
+        .background(Color(.systemGroupedBackground))
         .navigationBarHidden(true)
         .sheet(isPresented: $showWeeklySchedule) {
             WeeklyScheduleView()
         }
-        .alert("Ficar Online?", isPresented: $showOnlineAlert) {
+        .sheet(isPresented: $showLocation) {
+            LocationSetupView()
+        }.sheet(isPresented: $showMenu) {
+            MenuSetupView()
+        }.sheet(isPresented: $showOrders) {
+            OrdersView()
+        }.sheet(isPresented: $showFinancial) {
+            FinancialView()
+        }
+        .sheet(isPresented: $showReceivePayment) {
+            GenerateQrCodeView(
+                orderId: "ORD-\(UUID().uuidString.prefix(8))",
+                customerEmail: authViewModel.currentUser?.email ?? "cliente@email.com",
+                customerId: authViewModel.currentUser?.id ?? "",
+                amount: 35.90,
+                date: Date()
+            )
+        }
+        .alert("Deseja Ficar Disponível?", isPresented: $showOnlineAlert) {
             Button("Sim, ficar online") {
                 viewModel.isOnline = true
                 viewModel.updateOnlineStatus(true)
@@ -55,9 +75,7 @@ struct SellerDashboardView: View {
                 viewModel.updateOnlineStatus(false)
             }
         } message: {
-            Text(
-                "Garanta que esteja com seus produtos organizados, na localização e horário corretos. Poderá alterar esses parâmetros antes de prosseguir e ficar disponível a todos os clientes."
-            )
+            Text("Garanta que esteja com seus produtos organizados, na localização e horário corretos.")
         }
         .onAppear {
             viewModel.loadDashboardData()
@@ -66,131 +84,126 @@ struct SellerDashboardView: View {
 
     // MARK: - Header
     private var headerView: some View {
-        VStack(spacing: 10) {
-            HStack {
-                VStack(alignment: .leading) {
-                    Text("Gerencie seu negócio")
-                        .font(.largeTitle)
-                        .fontWeight(.bold)
-                }
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Gerencie seu negócio")
+                .font(.largeTitle)
+                .fontWeight(.bold)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal)
+        .padding(.top, 8)
+    }
+
+        //MARK: Status
+    private var onlineStatusAction: some View {
+        Button(action: {
+            if viewModel.isOnline {
+                viewModel.isOnline = false
+                viewModel.updateOnlineStatus(false)
+            } else {
+                showOnlineAlert = true
             }
-            Spacer()
-            Text("Ficar Online ?")
-                .font(.subheadline).foregroundColor(.gray)
-            Toggle("", isOn: $viewModel.isOnline)
-                .toggleStyle(SwitchToggleStyle(tint: .green))
-                .labelsHidden()
-                .scaleEffect(0.8)
-                .onChange(of: viewModel.isOnline) { newValue in
-                    if newValue {
-                        showOnlineAlert = true
-                    } else {
-                        viewModel.updateOnlineStatus(false)
-                    }
+        }) {
+            HStack(spacing: 16) {
+                ZStack {
+                    Circle()
+                        .fill(viewModel.isOnline ? Color.green : Color.red)
+                        .frame(width: 56, height: 56)
+                    
+                    Image(systemName: viewModel.isOnline ? "antenna.radiowaves.left.and.right" : "antenna.radiowaves.left.and.right.slash")
+                        .font(.title2)
+                        .foregroundColor(viewModel.isOnline ? .white : .gray)
                 }
-        }
-        .padding(.horizontal)
-    }
-
-    // MARK: - Status Cards
-    private var statusCardsView: some View {
-        HStack(spacing: 15) {
-            StatusCard(
-                title: "Online",
-                value: viewModel.isOnline ? "Sim" : "Não",
-                icon: viewModel.isOnline
-                    ? "checkmark.circle.fill" : "xmark.circle.fill",
-                color: viewModel.isOnline ? .green : .red
-            )
-            StatusCard(
-                title: "Pedidos Hoje",
-                value: "\(viewModel.todayOrders)",
-                icon: "cart.fill",
-                color: .blue
-            )
-            StatusCard(
-                title: "Avaliação",
-                value: viewModel.formattedRating,
-                icon: "star.fill",
-                color: .orange
-            )
-        }
-        .padding(.horizontal)
-    }
-
-    // MARK: - Summary
-    private var summaryCardView: some View {
-        VStack(alignment: .leading, spacing: 15) {
-            Text("Resumo do Dia").font(.headline)
-            HStack {
-                SummaryItem(
-                    title: "Faturamento",
-                    value: viewModel.todayRevenue,
-                    change: viewModel.revenueChange
-                )
-                Divider().frame(height: 40)
-                SummaryItem(
-                    title: "Novos Clientes",
-                    value: "\(viewModel.newCustomers)",
-                    change: viewModel.customersChange
-                )
+                
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(viewModel.isOnline ? "Você está Online" : "Você está Offline")
+                        .font(.headline)
+                        .foregroundColor(.primary)
+                    
+                    Text(viewModel.isOnline
+                         ? "Seu negócio está visível para clientes próximos"
+                         : "Toque para ficar disponível para clientes")
+                        .font(.caption)
+                        .foregroundColor(viewModel.isOnline ? .green : .gray)
+                        .lineLimit(2)
+                }
+                
+                Spacer()
+                
+                // Indicador de status
+                Circle()
+                    .fill(viewModel.isOnline ? Color.green : Color.red)
+                    .frame(width: 12, height: 12)
+                    .overlay(
+                        Circle()
+                            .stroke(Color.white, lineWidth: 2)
+                    )
             }
             .padding()
             .background(Color(.systemBackground))
-            .cornerRadius(15)
-            .shadow(color: Color.black.opacity(0.1), radius: 5)
+            .cornerRadius(16)
+            .shadow(color: .black.opacity(0.05), radius: 8, y: 2)
         }
         .padding(.horizontal)
     }
 
     // MARK: - Recent Orders
     private var recentOrdersView: some View {
-        VStack(alignment: .leading, spacing: 15) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Pedidos Recentes").font(.headline)
+                Text("Pedidos Recentes")
+                    .font(.headline)
                 Spacer()
                 NavigationLink(destination: OrdersView()) {
-                    Text("Ver Todos").font(.caption).foregroundColor(.blue)
+                    Text("Ver Todos")
+                        .font(.caption)
+                        .foregroundColor(.blue)
                 }
             }
-            ForEach(viewModel.recentOrders.prefix(3)) { order in
-                OrderRow(order: order)
+            
+            VStack(spacing: 8) {
+                ForEach(viewModel.recentOrders.prefix(3)) { order in
+                    OrderRow(order: order)
+                }
             }
+            .padding()
+            .background(Color(.systemBackground))
+            .cornerRadius(16)
+            .shadow(color: .black.opacity(0.05), radius: 5, y: 2)
         }
         .padding(.horizontal)
     }
 
     // MARK: - Quick Actions
     private var quickActionsView: some View {
-        VStack(alignment: .leading, spacing: 15) {
-            Text("Ações Rápidas").font(.headline)
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Ações Rápidas")
+                .font(.headline)
+            
             LazyVGrid(
                 columns: [GridItem(.flexible()), GridItem(.flexible())],
-                spacing: 15
+                spacing: 12
             ) {
-                QuickActionButton(
-                    title: "Cardápio",
-                    icon: "menucard.fill",
-                    color: .blue
-                ) {}
-                QuickActionButton(
-                    title: "Agenda Semanal",
-                    icon: "calendar.badge.clock",
-                    color: .orange
-                ) {
+                QuickActionButton(title: "Cardápio", icon: "menucard.fill", color: .blue) {
+                    showMenu = true
+                }
+                QuickActionButton(title: "Agenda", icon: "calendar.badge.clock", color: .orange) {
                     showWeeklySchedule = true
                 }
-
-                QuickActionButton(
-                    title: "Localização",
-                    icon: "location.fill",
-                    color: .green
-                ) {}
-                QuickActionButton(
-                    title: "Estoque",
-                    icon: "cube.box.fill",
-                    color: .purple
-                ) {}
+                QuickActionButton(title: "Localização", icon: "location.fill", color: .green) {
+                    showLocation = true
+                }
+                QuickActionButton(title: "Pedidos", icon: "cart.fill", color: .purple) {
+                    showOrders = true
+                }
+                QuickActionButton(title: "Finanças", icon: "dollarsign.circle.fill", color: .teal) {
+                    showFinancial = true
+                }
+                QuickActionButton(title: "Clientes", icon: "person.2.fill", color: .pink) {}
+                QuickActionButton(title: "Estoque", icon: "cube.box.fill", color: .red) {}
+                QuickActionButton(title: "Receber", icon: "qrcode", color: .cyan) {
+                    showReceivePayment = true
+                }
             }
         }
         .padding(.horizontal)
@@ -198,17 +211,27 @@ struct SellerDashboardView: View {
 
     // MARK: - Today Schedules
     private var todaySchedulesView: some View {
-        VStack(alignment: .leading, spacing: 15) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Horários de Hoje").font(.headline)
+                Text("Horários de Hoje")
+                    .font(.headline)
                 Spacer()
                 Button(action: { showWeeklySchedule = true }) {
-                    Text("Ver Todos").font(.caption).foregroundColor(.blue)
+                    Text("Ver Todos")
+                        .font(.caption)
+                        .foregroundColor(.blue)
                 }
             }
-            ForEach(viewModel.todaySchedules) { schedule in
-                ScheduleRow(schedule: schedule)
+            
+            VStack(spacing: 8) {
+                ForEach(viewModel.todaySchedules) { schedule in
+                    ScheduleRow(schedule: schedule)
+                }
             }
+            .padding()
+            .background(Color(.systemBackground))
+            .cornerRadius(16)
+            .shadow(color: .black.opacity(0.05), radius: 5, y: 2)
         }
         .padding(.horizontal)
     }
