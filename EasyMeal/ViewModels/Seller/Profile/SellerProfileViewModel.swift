@@ -40,85 +40,21 @@ class SellerProfileViewModel: ObservableObject {
         isLoading = true
         print("📦 Carregando perfil do seller: \(userId)")
         
-        let userPath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)"
-        let sellerProfilePath = "\(userPath)/sellerProfile"
+        let sellerProfilePath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)/sellerProfile"
         
-        // 1. Buscar UserModel
-        databaseService.fetch(path: userPath)
-            .flatMap { [weak self] (userModel: UserModel) -> AnyPublisher<(UserModel, Seller?), Error> in
-                print("✅ UserModel carregado: \(userModel.name)")
-                
-                guard let self = self else {
-                    return Fail(error: NSError(domain: "", code: -1)).eraseToAnyPublisher()
-                }
-                
-                // 2. Buscar Seller Profile
-                return self.databaseService.fetch(path: sellerProfilePath)
-                    .map { (seller: Seller) -> (UserModel, Seller?) in
-                        print("✅ Seller profile carregado")
-                        return (userModel, seller)
-                    }
-                    .catch { error -> AnyPublisher<(UserModel, Seller?), Error> in
-                        print("⚠️ Seller profile não encontrado, criando padrão")
-                        let defaultSeller = Seller(
-                            id: userId,
-                            userId: userId,
-                            businessName: userModel.name,
-                            isOnline: false,
-                            isAvailableNow: false
-                        )
-                        return Just((userModel, defaultSeller))
-                            .setFailureType(to: Error.self)
-                            .eraseToAnyPublisher()
-                    }
-                    .eraseToAnyPublisher()
-            }
+        databaseService.fetch(path: sellerProfilePath)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 self?.isLoading = false
                 if case .failure(let error) = completion {
                     print("❌ Error loading seller profile: \(error)")
                 }
-            } receiveValue: { [weak self] (userModel, seller) in
+            } receiveValue: { [weak self] (seller: Seller) in
                 print("✅ Perfil do seller carregado")
-                self?.user = userModel
                 self?.seller = seller
-                self?.isOnline = seller?.isOnline ?? false
-                self?.loadStatistics()
-                
-                // Buscar localização
-                self?.loadCurrentLocationFromUserModel(userId: userId)
+                self?.isOnline = seller.isOnline
             }
             .store(in: &cancellables)
-    }
-
-    private func loadCurrentLocationFromUserModel(userId: String) {
-        let userPath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)"
-        let ref = Database.database().reference().child(userPath).child("currentLocation")
-        
-        ref.observeSingleEvent(of: .value) { (snapshot: DataSnapshot) in
-            if snapshot.exists(),
-               let dict = snapshot.value as? [String: Any],
-               let latitude = dict["latitude"] as? Double,
-               let longitude = dict["longitude"] as? Double {
-                
-                let location = Location(
-                    latitude: latitude,
-                    longitude: longitude,
-                    address: dict["address"] as? String,
-                    placeName: dict["placeName"] as? String
-                )
-                
-                DispatchQueue.main.async {
-                    print("📍 Localização carregada: \(location.latitude), \(location.longitude)")
-                    self.seller?.currentLocation = location
-                }
-            } else {
-                print("⚠️ Localização não encontrada no UserModel")
-            }
-        } withCancel: { (error: Error) in
-            print("❌ Erro ao buscar localização: \(error.localizedDescription)")
-        }
     }
     
     private func loadStatistics() {

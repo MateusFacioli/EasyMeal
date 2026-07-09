@@ -90,8 +90,9 @@ class SellerDashboardViewModel: ObservableObject {
     }
     
     private func loadSchedules(userId: String) {
-        databaseService.fetch(path: "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)")
-            .receive(on: RunLoop.main)
+        let sellerProfilePath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)/sellerProfile"
+        databaseService.fetch(path: sellerProfilePath)
+            .receive(on: DispatchQueue.main)
             .sink { completion in
                 if case .failure(let error) = completion {
                     print("Error loading schedules: \(error)")
