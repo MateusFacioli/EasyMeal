@@ -14,7 +14,7 @@ struct FilterView: View {
     @Binding var sortBy: SortOption
     @Environment(\.presentationMode) var presentationMode
     
-    let radiusOptions: [Double] = [500, 1000, 2000, 5000, 10000]
+    let radiusOptions: [Double] = [100, 300, 500, 1000, 1500]
     
     var body: some View {
         NavigationView {

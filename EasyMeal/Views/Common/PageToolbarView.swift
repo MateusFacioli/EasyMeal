@@ -1,0 +1,102 @@
+//
+//  PageToolbarView.swift
+//  EasyMeal
+//
+//  Created by Mateus Rodrigues on 24/08/26.
+//
+
+import SwiftUI
+
+struct PageToolbarView: View {
+    let title: String
+    var subtitle: String? = nil
+    var icon: String? = nil
+    var showShadow: Bool = true
+    var leadingAction: ToolbarAction? = nil
+    var trailingAction: ToolbarAction? = nil
+    var userType: UserType = .buyer
+    
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                // Ação à esquerda (opcional)
+                if let leading = leadingAction {
+                    ToolbarButton(action: leading)
+                }
+                
+                // Ícone (opcional)
+                if let icon = icon {
+                    Image(systemName: icon)
+                        .font(.title3)
+                        .foregroundColor(.white)
+                }
+                
+                // Título e subtítulo
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.headline)
+                        .fontWeight(.semibold)
+                        .foregroundColor(.white)
+                    
+                    if let subtitle = subtitle {
+                        Text(subtitle)
+                            .font(.caption2)
+                            .foregroundColor(.white.opacity(0.8))
+                    }
+                }
+                
+                Spacer()
+                
+                // Ação à direita (opcional)
+                if let trailing = trailingAction {
+                    ToolbarButton(action: trailing)
+                }
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 12)
+        }
+        .background(userType == .buyer ? AppColors.Gradients.splash : AppColors.Gradients.header)
+        .shadow(color: showShadow ? Color.black.opacity(0.1) : .clear,
+                radius: showShadow ? 5 : 0,
+                y: showShadow ? 2 : 0)
+    }
+}
+
+// MARK: - Preview
+#Preview {
+    VStack(spacing: 20) {
+        // Com ações
+        PageToolbarView(
+            title: "Descobrir",
+            subtitle: "Encontre comércios perto de você",
+            icon: "magnifyingglass",
+            leadingAction: ToolbarAction(
+                icon: "location.fill",
+                title: "Localização",
+                action: { print("Localização tapped") }
+            ), trailingAction: ToolbarAction(
+                icon: "slider.horizontal.3",
+                title: "Filtros",
+                action: { print("Filtros tapped") }
+            ), userType: .buyer
+        )
+        
+        // Apenas título
+        PageToolbarView(title: "Favoritos", icon: "heart.fill")
+        
+        // Com ação à direita
+        PageToolbarView(
+            title: "Dashboard",
+            subtitle: "Gerencie seu negócio",
+            icon: "house.fill",
+            trailingAction: ToolbarAction(
+                icon: "plus.circle.fill",
+                title: "Novo",
+                action: { print("Novo tapped") }
+            ), userType: .seller
+        )
+        
+        // Sem sombra
+        PageToolbarView(title: "Perfil", showShadow: false)
+    }
+}

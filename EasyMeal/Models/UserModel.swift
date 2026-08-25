@@ -8,17 +8,17 @@
 import Foundation
 
 struct UserModel: Identifiable, Codable, Equatable  {
-    var id: String = UUID().uuidString //l86NBLa2TQdAiNjawhcF61m2HOf1
-    var email: String //cli1@gmail.com
-    var name: String //Cliente 1
-    var cpf_cnpj: String //43719009840
-    var phone: String // 19971471300
-    var address: String? // rua 1, eeee
-    var userType: UserType //buyer
-    var isPhoneVerified: Bool = false //false
-    var profileImageURL: String? // -
-    var createdAt: Date = Date() // 1772591244.9124122 arrumar esse
-    var fcmToken: String? // -
+    var id: String = UUID().uuidString
+    var email: String
+    var name: String
+    var cpf_cnpj: String
+    var phone: String
+    var address: String?
+    var userType: UserType
+    var isPhoneVerified: Bool = false
+    var profileImageURL: String?
+    var createdAt: Date = Date()
+    var fcmToken: String?
     
     // Propriedades computadas
     var isSeller: Bool { return userType == .seller }

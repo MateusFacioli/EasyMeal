@@ -118,9 +118,6 @@ struct BuyerHomeView: View {
             GeometryReader { geometry in
                 VStack(spacing: 0) {
                     VStack(spacing: 0) {
-                        Rectangle()
-                            .fill(Color.clear)
-                            .frame(height: geometry.safeAreaInsets.top)
                         NavigationBarView(
                                                    onLocationTap: { viewModel.refreshLocation() },
                                                    onFilterTap: { showFilters = true }

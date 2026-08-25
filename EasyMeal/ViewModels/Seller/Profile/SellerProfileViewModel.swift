@@ -17,6 +17,9 @@ class SellerProfileViewModel: ObservableObject {
     @Published var totalSales = 0
     @Published var totalCustomers = 0
     @Published var isLoading = false
+    @Published var errorMessage: String?
+    @Published var state: SellerProfileState = .loading
+
     
     var hasSchedules: Bool {
         return seller?.hasSchedules ?? false
@@ -37,6 +40,7 @@ class SellerProfileViewModel: ObservableObject {
     }
     
     func loadSellerProfile(userId: String) {
+        state = .loading
         isLoading = true
         print("📦 Carregando perfil do seller: \(userId)")
         
@@ -48,18 +52,22 @@ class SellerProfileViewModel: ObservableObject {
                 self?.isLoading = false
                 if case .failure(let error) = completion {
                     print("❌ Error loading seller profile: \(error)")
+                    self?.state = .error(error.localizedDescription)
+                    self?.errorMessage = error.localizedDescription
                 }
             } receiveValue: { [weak self] (seller: Seller) in
-                print("✅ Perfil do seller carregado")
+                print("✅ Perfil do seller carregado: \(seller.businessName)")
                 self?.seller = seller
                 self?.isOnline = seller.isOnline
+                self?.loadStatistics()
+                self?.state = .loaded
             }
             .store(in: &cancellables)
     }
     
     private func loadStatistics() {
-        self.totalSales = 42
-        self.totalCustomers = 15
+        totalSales = 42
+        totalCustomers = 15
     }
     
     func updateOnlineStatus(_ online: Bool) {

@@ -12,30 +12,28 @@ struct NavigationBarView: View {
     let onFilterTap: () -> Void
 
     var body: some View {
-        HStack {
-            Button(action: onLocationTap) {
-                Image(systemName: "location.fill")
-                    .foregroundColor(.white)
-                    .font(.system(size: 20))
-            }
-
-            Spacer()
-
-            Text("EasyMeal")
-                .font(.headline)
-                .fontWeight(.semibold)
-                .foregroundColor(.white)
-
-            Spacer()
-
-            Button(action: onFilterTap) {
-                Image(systemName: "slider.horizontal.3")
-                    .foregroundColor(.white)
-                    .font(.system(size: 20))
-            }
-        }
-        .padding(.horizontal)
-        .padding(.vertical, 12)
-        .background(AppColors.Accent.info)
+        PageToolbarView(
+            title: "Home",
+            subtitle: "Encontre comércios perto de você",
+            icon: "magnifyingglass",
+            leadingAction: ToolbarAction(
+                icon: "location.fill",
+                title: "Localização",
+                action: onLocationTap
+            ),
+            trailingAction: ToolbarAction(
+                icon: "slider.horizontal.3",
+                title: "Filtros",
+                action: onFilterTap
+            ),
+            userType: .buyer
+        )
     }
+}
+
+#Preview {
+    NavigationBarView(
+        onLocationTap: { print("Localização") },
+        onFilterTap: { print("Filtros") }
+    )
 }

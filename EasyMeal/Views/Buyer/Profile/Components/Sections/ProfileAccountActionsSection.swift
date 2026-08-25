@@ -81,38 +81,3 @@ struct ProfileAccountActionsSection: View {
         .padding(.top, 20)
     }
 }
-
-// MARK: - Danger Button Styles
-enum DangerButtonStyle {
-    case light, veryLight
-    
-    var opacity: Double {
-        switch self {
-        case .light: return 0.08
-        case .veryLight: return 0.05
-        }
-    }
-}
-
-struct DangerButton: View {
-    let icon: String
-    let title: String
-    let style: DangerButtonStyle
-    let action: () -> Void
-    
-    var body: some View {
-        Button(action: action) {
-            HStack {
-                Image(systemName: icon)
-                Text(title)
-            }
-            .font(.subheadline)
-            .fontWeight(.medium)
-            .foregroundColor(.appDanger)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
-            .background(Color.appDanger.opacity(style.opacity))
-            .cornerRadius(12)
-        }
-    }
-}

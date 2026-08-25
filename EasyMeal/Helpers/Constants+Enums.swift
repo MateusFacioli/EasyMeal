@@ -86,3 +86,35 @@ enum UserTypeSelection {
     case buyer
     case none
 }
+
+enum SellerProfileState {
+    case loading
+    case loaded
+    case error(String)
+    case empty
+}
+
+
+enum ProfileState {
+    case loading
+    case loaded(UserModel)
+    case error(String)
+    case empty
+}
+
+enum CameraPermissionStatus {
+    case authorized
+    case denied
+    case notDetermined
+}
+
+enum DangerButtonStyle {
+    case light, veryLight
+    
+    var opacity: Double {
+        switch self {
+        case .light: return 0.08
+        case .veryLight: return 0.05
+        }
+    }
+}

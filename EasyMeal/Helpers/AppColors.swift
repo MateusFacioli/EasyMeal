@@ -73,11 +73,7 @@ struct AppColors {
         )
         
         static let splash = LinearGradient(
-            gradient: Gradient(colors: [
-                Color.orange.opacity(0.3),
-                Color.yellow.opacity(0.1),
-                Color.white
-            ]),
+            gradient: Gradient(colors: [Color.orange, Color.orange.opacity(0.7), Color.yellow.opacity(0.6)]),
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )

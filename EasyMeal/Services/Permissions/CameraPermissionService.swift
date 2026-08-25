@@ -8,12 +8,6 @@
 import Foundation
 import AVFoundation
 
-enum CameraPermissionStatus {
-    case authorized
-    case denied
-    case notDetermined
-}
-
 protocol CameraPermissionServiceProtocol {
     var currentStatus: CameraPermissionStatus { get }
     func requestPermission(completion: @escaping (Bool) -> Void)

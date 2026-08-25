@@ -191,28 +191,6 @@ struct GenerateQrCodeView: View {
     }
 }
 
-// MARK: - Info Row
-struct InfoRowView: View {
-    let icon: String
-    let title: String
-    let value: String
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: icon)
-                .foregroundColor(.blue)
-                .frame(width: 24)
-            Text(title)
-                .font(.caption)
-                .foregroundColor(.gray)
-            Spacer()
-            Text(value)
-                .font(.subheadline)
-                .fontWeight(.medium)
-        }
-    }
-}
-
 #Preview {
     GenerateQrCodeView(
         orderId: "ORD123456",

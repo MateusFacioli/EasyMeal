@@ -9,12 +9,6 @@ import Combine
 import Foundation
 import FirebaseAuth
 
-enum ProfileState {
-    case loading
-    case loaded(UserModel)
-    case error(String)
-    case empty
-}
 
 class BuyerProfileViewModel: ObservableObject {
     @Published var user: UserModel?
