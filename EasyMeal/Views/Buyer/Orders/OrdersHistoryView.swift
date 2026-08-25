@@ -34,13 +34,6 @@ struct OrdersHistoryView: View {
     
     var body: some View {
         VStack(spacing: 0) {
-            PageToolbarView(
-                title: "Pedidos",
-                subtitle: "Visualize seus pedidos",
-                icon: "clock.fill",
-                userType: .buyer
-            )
-            .padding(10)
             // Filtros
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {

@@ -15,13 +15,6 @@ struct ProfileHeaderSection: View {
     
     var body: some View {
         VStack(spacing: 0) {
-            PageToolbarView(
-                title: "Perfil",
-                subtitle: "Altere seus dados da conta",
-                icon: "person.fill",
-                userType: .buyer
-            )
-            .padding(10)
             ZStack(alignment: .bottom) {
                 VStack(spacing: 12) {
                     ProfileImageView(

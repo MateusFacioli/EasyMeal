@@ -15,15 +15,6 @@ struct FavoritesView: View {
     
     var body: some View {
         VStack(spacing: 0) {
-                PageToolbarView(
-                    title: "Favoritos",
-                    subtitle: "Seus estabelecimentos favoritos",
-                    icon: "heart.fill",
-                    showShadow: true,
-                    userType: .buyer
-                )
-                .padding(10)
-                
                 Group {
                     if viewModel.isLoading {
                         loadingView

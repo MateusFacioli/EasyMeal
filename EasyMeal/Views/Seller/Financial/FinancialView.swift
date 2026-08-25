@@ -14,10 +14,11 @@ struct FinancialView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
-                // Card de Resumo
                 summaryCardView
             }
+            .padding()
         }
+        .background(Color(.systemGroupedBackground))
     }
     
     // MARK: - Summary
@@ -31,36 +32,34 @@ struct FinancialView: View {
                     value: viewModel.todayRevenue,
                     change: viewModel.revenueChange
                 )
+                Divider().frame(height: 40)
                 SummaryItem(
                     title: "Novos Clientes",
                     value: "\(viewModel.newCustomers)",
                     change: viewModel.customersChange
-                )
-                
-                Divider()
-                    .frame(height: 40)
-                
-                StatusCard(
-                    title: "Pedidos de hoje",
-                    value: "\(viewModel.todayOrders)",
-                    icon: "cart.fill",
-                    color: .blue
-                )
-                StatusCard(
-                    title: "Receita de hoje",
-                    value: "\(viewModel.todayRevenue)",
-                    icon: "dollarsign",
-                    color: .orange
                 )
             }
             .padding()
             .background(Color(.systemBackground))
             .cornerRadius(15)
             .shadow(color: Color.black.opacity(0.1), radius: 5)
+            
+            HStack(spacing: 15) {
+                StatusCard(
+                    title: "Pedidos Hoje",
+                    value: "\(viewModel.todayOrders)",
+                    icon: "cart.fill",
+                    color: .blue
+                )
+                StatusCard(title: "Receita",
+                           value: viewModel.todayRevenue,
+                           icon: "dollarsign.circle.fill",
+                           color: .green
+                )
+            }
+            .padding(.horizontal)
         }
-        .padding(.horizontal)
     }
-
 }
 
 #Preview {

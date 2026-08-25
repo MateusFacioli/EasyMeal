@@ -21,9 +21,6 @@ struct SellerDashboardView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
-                // Header
-                headerView
-
                 // Status
                 onlineStatusAction
 
@@ -43,17 +40,19 @@ struct SellerDashboardView: View {
             .padding(.vertical)
         }
         .background(Color(.systemGroupedBackground))
-        .navigationBarHidden(true)
         .sheet(isPresented: $showWeeklySchedule) {
             WeeklyScheduleView()
         }
         .sheet(isPresented: $showLocation) {
             LocationSetupView()
-        }.sheet(isPresented: $showMenu) {
+        }
+        .sheet(isPresented: $showMenu) {
             MenuSetupView()
-        }.sheet(isPresented: $showOrders) {
+        }
+        .sheet(isPresented: $showOrders) {
             OrdersView()
-        }.sheet(isPresented: $showFinancial) {
+        }
+        .sheet(isPresented: $showFinancial) {
             FinancialView()
         }
         .sheet(isPresented: $showReceivePayment) {
@@ -80,18 +79,6 @@ struct SellerDashboardView: View {
         .onAppear {
             viewModel.loadDashboardData()
         }
-    }
-
-    // MARK: - Header
-    private var headerView: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Gerencie seu negócio")
-                .font(.largeTitle)
-                .fontWeight(.bold)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal)
-        .padding(.top, 8)
     }
 
         //MARK: Status
