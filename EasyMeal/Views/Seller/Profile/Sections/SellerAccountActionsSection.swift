@@ -16,28 +16,28 @@ struct SellerAccountActionsSection: View {
             // Botão Sair
             Button(action: onLogout) {
                 HStack {
-                    Image(systemName: "rectangle.portrait.and.arrow.right")
+                    Image(systemName: AppIcons.Navigation.logout)
                     Text("Sair da Conta")
                 }
                 .font(.subheadline).fontWeight(.medium)
-                .foregroundColor(.red)
+                .foregroundColor(AppColors.Accent.danger)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
-                .background(Color.red.opacity(0.08))
+                .background(AppColors.Background.gradientRed)
                 .cornerRadius(12)
             }
             
             // ✅ Botão Excluir Conta
             Button(action: onDeleteAccount) {
                 HStack {
-                    Image(systemName: "trash")
+                    Image(systemName: AppIcons.Business.trash)
                     Text("Excluir Conta")
                 }
                 .font(.subheadline).fontWeight(.medium)
-                .foregroundColor(.red)
+                .foregroundColor(AppColors.Accent.danger)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
-                .background(Color.red.opacity(0.05))
+                .background(AppColors.Background.gradientRed)
                 .cornerRadius(12)
             }
         }

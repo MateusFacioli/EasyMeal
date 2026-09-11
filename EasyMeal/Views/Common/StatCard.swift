@@ -25,7 +25,7 @@ struct StatCard: View {
             
             Text(title)
                 .font(.caption2)
-                .foregroundColor(.gray)
+                .foregroundColor(AppColors.Accent.disabled)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)

@@ -18,7 +18,7 @@ struct QuickActionButton: View {
             VStack(spacing: 10) {
                 Image(systemName: icon)
                     .font(.title2)
-                    .foregroundColor(.white)
+                    .foregroundColor(AppColors.Accent.white)
                     .frame(width: 44, height: 44)
                     .background(color)
                     .clipShape(Circle())
@@ -26,13 +26,13 @@ struct QuickActionButton: View {
                 Text(title)
                     .font(.caption)
                     .fontWeight(.medium)
-                    .foregroundColor(.primary)
+                    .foregroundColor(AppColors.Text.primary)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
-            .background(Color(.systemBackground))
+            .background(AppColors.Background.secondary)
             .cornerRadius(12)
-            .shadow(color: .black.opacity(0.03), radius: 3, y: 1)
+            .shadow(color: AppColors.Accent.black, radius: 3, y: 1)
         }
     }
 }

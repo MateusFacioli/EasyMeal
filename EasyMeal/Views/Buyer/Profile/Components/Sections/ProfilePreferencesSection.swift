@@ -15,11 +15,11 @@ struct ProfilePreferencesSection: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            SectionHeader(title: "Preferências", icon: "slider.horizontal.3")
+            SectionHeader(title: "Preferências", icon: AppIcons.Misc.filter)
             
             VStack(spacing: 0) {
                 PreferenceRow(
-                    icon: "location.fill",
+                    icon: AppIcons.Location.currentLocation,
                     title: "Raio de Busca",
                     value: formatRadius(searchRadius),
                     color: .appAccent
@@ -29,7 +29,7 @@ struct ProfilePreferencesSection: View {
                     .padding(.leading, 56)
                 
                 PreferenceRow(
-                    icon: "bell.fill",
+                    icon: AppIcons.Communication.bell,
                     title: "Notificações",
                     value: notificationsEnabled ? "Ativadas" : "Desativadas",
                     color: notificationsEnabled ? .appSuccess : .appTextSecondary
@@ -39,7 +39,7 @@ struct ProfilePreferencesSection: View {
                     .padding(.leading, 56)
                 
                 PreferenceRow(
-                    icon: "creditcard.fill",
+                    icon: AppIcons.Payment.creditCard,
                     title: "Pagamento",
                     value: preferredPayment ?? "Não definido",
                     color: .appWarning
@@ -47,7 +47,7 @@ struct ProfilePreferencesSection: View {
             }
             .background(Color.appCardBackground)
             .cornerRadius(16)
-            .shadow(color: AppColors.Card.shadow, radius: 8, x: 0, y: 2)
+            .shadow(color: AppColors.Accent.black, radius: 8, x: 0, y: 2)
         }
         .padding(.horizontal)
         .padding(.top, 20)

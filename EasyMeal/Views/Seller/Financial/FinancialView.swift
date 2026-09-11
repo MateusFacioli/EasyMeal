@@ -18,7 +18,7 @@ struct FinancialView: View {
             }
             .padding()
         }
-        .background(Color(.systemGroupedBackground))
+        .background(AppColors.Background.primary)
     }
     
     // MARK: - Summary
@@ -40,21 +40,21 @@ struct FinancialView: View {
                 )
             }
             .padding()
-            .background(Color(.systemBackground))
+            .background(AppColors.Background.secondary)
             .cornerRadius(15)
-            .shadow(color: Color.black.opacity(0.1), radius: 5)
+            .shadow(color: AppColors.Accent.black, radius: 5)
             
             HStack(spacing: 15) {
                 StatusCard(
                     title: "Pedidos Hoje",
                     value: "\(viewModel.todayOrders)",
-                    icon: "cart.fill",
-                    color: .blue
+                    icon: AppIcons.TabBar.orders,
+                    color: AppColors.Accent.primary
                 )
                 StatusCard(title: "Receita",
                            value: viewModel.todayRevenue,
-                           icon: "dollarsign.circle.fill",
-                           color: .green
+                           icon: AppIcons.Payment.dollar,
+                           color: AppColors.Accent.secondary
                 )
             }
             .padding(.horizontal)

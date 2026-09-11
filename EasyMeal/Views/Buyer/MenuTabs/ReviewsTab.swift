@@ -22,19 +22,19 @@ struct ReviewsTab: View {
                     Text(seller.formattedRating)
                         .font(.system(size: 48))
                         .fontWeight(.bold)
-                        .foregroundColor(.orange)
+                        .foregroundColor(AppColors.Accent.tertiary)
                     
                     HStack(spacing: 2) {
                         ForEach(0..<5) { index in
-                            Image(systemName: index < Int(seller.safeRating) ? "star.fill" : "star")
+                            Image(systemName: index < Int(seller.safeRating) ? AppIcons.Food.star : AppIcons.Food.starIcon)
                                 .font(.caption)
-                                .foregroundColor(.orange)
+                                .foregroundColor(AppColors.Accent.tertiary)
                         }
                     }
                     
                     Text("\(seller.safeTotalReviews) avaliações")
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                 }
                 .frame(maxWidth: .infinity)
                 
@@ -48,19 +48,19 @@ struct ReviewsTab: View {
                 .frame(maxWidth: .infinity)
             }
             .padding()
-            .background(Color(.systemGray6))
+            .background(AppColors.SystemGray.gray6)
             .cornerRadius(15)
             
             // Botão de Avaliar
             Button(action: { showWriteReview = true }) {
                 HStack {
-                    Image(systemName: "star.bubble.fill")
+                    Image(systemName: AppIcons.Food.starBubble)
                     Text("Escrever uma avaliação")
                 }
                 .frame(maxWidth: .infinity)
                 .padding()
-                .background(Color.blue)
-                .foregroundColor(.white)
+                .background(AppColors.Accent.primary)
+                .foregroundColor(AppColors.Accent.white)
                 .cornerRadius(10)
             }
             .padding(.vertical)
@@ -77,7 +77,7 @@ struct ReviewsTab: View {
                     Button("Melhores avaliações", action: { viewModel.sortBy = .highest })
                     Button("Piores avaliações", action: { viewModel.sortBy = .lowest })
                 } label: {
-                    Label(viewModel.sortBy.rawValue, systemImage: "arrow.up.arrow.down")
+                    Label(viewModel.sortBy.rawValue, systemImage: AppIcons.Misc.sort)
                         .font(.caption)
                 }
             }
@@ -88,17 +88,17 @@ struct ReviewsTab: View {
                     .frame(maxWidth: .infinity, minHeight: 200)
             } else if viewModel.reviews.isEmpty {
                 VStack(spacing: 20) {
-                    Image(systemName: "star.slash")
+                    Image(systemName: AppIcons.Food.starSlash)
                         .font(.system(size: 50))
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                     
                     Text("Nenhuma avaliação ainda")
                         .font(.headline)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                     
                     Text("Seja o primeiro a avaliar!")
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                 }
                 .frame(maxWidth: .infinity, minHeight: 200)
                 .padding()

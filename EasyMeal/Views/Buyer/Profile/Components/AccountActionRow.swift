@@ -24,13 +24,13 @@ struct AccountActionRow: View {
                 
                 Text(title)
                     .font(.subheadline)
-                    .foregroundColor(.primary)
+                    .foregroundColor(AppColors.Text.primary)
                 
                 Spacer()
                 
-                Image(systemName: "chevron.right")
+                Image(systemName: AppIcons.Misc.chevronRight)
                     .font(.caption)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 14)

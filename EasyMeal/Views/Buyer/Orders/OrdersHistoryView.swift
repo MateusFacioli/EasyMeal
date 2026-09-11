@@ -49,7 +49,7 @@ struct OrdersHistoryView: View {
                 .padding(.horizontal)
                 .padding(.vertical, 10)
             }
-            .background(Color(.systemBackground))
+            .background(AppColors.Background.secondary)
             
             // Lista de Pedidos
             if viewModel.isLoading {
@@ -70,9 +70,9 @@ struct OrdersHistoryView: View {
                                     Button {
                                         reorder(order)
                                     } label: {
-                                        Label("Refazer", systemImage: "arrow.clockwise")
+                                        Label("Refazer", systemImage: AppIcons.Navigation.refresh)
                                     }
-                                    .tint(.blue)
+                                    .tint(AppColors.Accent.primary)
                                 }
                             }
                     }
@@ -85,7 +85,7 @@ struct OrdersHistoryView: View {
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button(action: { viewModel.loadOrders(refresh: true) }) {
-                    Image(systemName: "arrow.clockwise")
+                    Image(systemName: AppIcons.Navigation.refresh)
                 }
             }
         }

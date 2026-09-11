@@ -9,12 +9,12 @@ import SwiftUI
 struct BuyerMapPin: View {
     var body: some View {
         VStack(spacing: 2) {
-            Image(systemName: "location.circle.fill")
+            Image(systemName: AppIcons.Location.navigate)
                 .font(.title2)
-                .foregroundColor(.blue)
+                .foregroundColor(AppColors.Accent.primary)
                 .background(
                     Circle()
-                        .fill(Color.white)
+                        .fill(AppColors.Accent.white)
                         .frame(width: 32, height: 32)
                 )
             Text("Você")
@@ -22,7 +22,7 @@ struct BuyerMapPin: View {
                 .fontWeight(.semibold)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
-                .background(Color.white)
+                .background(AppColors.Accent.white)
                 .cornerRadius(8)
                 .shadow(radius: 1)
         }

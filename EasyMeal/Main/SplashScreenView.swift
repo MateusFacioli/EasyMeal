@@ -22,8 +22,7 @@ struct SplashScreenView: View {
             // Fundo animado
             LinearGradient(
                 gradient: Gradient(colors: bgGradient ?
-                    [Color.orange.opacity(0.3), Color.yellow.opacity(0.1), Color.white] :
-                    [Color.white, Color.white, Color.white]
+                    [AppColors.Background.gradientOrange,AppColors.Background.gradientYellow, AppColors.Accent.white] : [AppColors.Accent.white, AppColors.Accent.white, AppColors.Accent.white]
                 ),
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
@@ -35,23 +34,23 @@ struct SplashScreenView: View {
                 // Logo principal com utensílios
                 ZStack {
                     // Garfo
-                    Image(systemName: "fork.knife")
+                    Image(systemName: AppIcons.Food.forkKnife)
                         .font(.system(size: 50))
-                        .foregroundColor(.orange.opacity(0.6))
+                        .foregroundColor(AppColors.Background.gradientOrange)
                         .offset(x: forkOffset)
                         .rotationEffect(.degrees(-45))
                     
                     // Faca
-                    Image(systemName: "fork.knife")
+                    Image(systemName: AppIcons.Food.forkKnife)
                         .font(.system(size: 50))
-                        .foregroundColor(.brown.opacity(0.6))
+                        .foregroundColor(AppColors.Background.gradientOrange)
                         .offset(x: knifeOffset)
                         .rotationEffect(.degrees(45))
                         .scaleEffect(x: -1, y: 1)
                     
                     // Prato
                     Circle()
-                        .stroke(Color.orange.opacity(0.3), lineWidth: 3)
+                        .stroke(AppColors.Background.gradientOrange, lineWidth: 3)
                         .frame(width: 180, height: 180)
                         .offset(y: plateOffset)
                     
@@ -61,7 +60,7 @@ struct SplashScreenView: View {
                         .scaledToFit()
                         .clipShape(Circle())
                         .frame(width: 150, height: 150)
-                        .shadow(color: Color.orange.opacity(0.3), radius: 20, y: 10)
+                        .shadow(color: AppColors.Background.gradientOrange, radius: 20, y: 10)
                         .scaleEffect(scale)
                         .rotationEffect(.degrees(rotation))
                 }
@@ -70,33 +69,33 @@ struct SplashScreenView: View {
                     // Título
                     Text("EasyMeal")
                         .font(.system(size: 42, weight: .bold, design: .rounded))
-                        .foregroundColor(.orange)
+                        .foregroundColor(AppColors.Accent.tertiary)
                         .opacity(opacity)
                     
                     // Slogan
                     Text("Conectando sabores,\n aproximando pessoas")
                         .font(.title3.weight(.medium))
                         .multilineTextAlignment(.center)
-                        .foregroundColor(.brown.opacity(0.8))
+                        .foregroundColor(AppColors.Background.gradientOrange)
                         .opacity(sloganOpacity)
                     
                     // Ícone de ponte/conexão
                     HStack(spacing: 8) {
-                        Image(systemName: "person.fill")
+                        Image(systemName: AppIcons.TabBar.profile)
                             .font(.caption)
-                        Image(systemName: "arrow.left.arrow.right")
+                        Image(systemName: AppIcons.Misc.arrowLeftRight)
                             .font(.caption)
-                            .foregroundColor(.orange)
-                        Image(systemName: "storefront.fill")
+                            .foregroundColor(AppColors.Accent.tertiary)
+                        Image(systemName: AppIcons.Business.store)
                             .font(.caption)
                     }
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
                     .opacity(sloganOpacity)
                     
                     // Loading
                     ProgressView()
                         .scaleEffect(1.2)
-                        .tint(.orange)
+                        .tint(AppColors.Accent.tertiary)
                         .padding(.top, 10)
                         .opacity(sloganOpacity)
                 }

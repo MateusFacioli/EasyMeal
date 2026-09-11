@@ -29,7 +29,7 @@ struct ProfileHeaderSection: View {
                     if isUploadingImage {
                         ProgressView("Enviando foto...")
                             .font(.caption2)
-                            .foregroundColor(.white)
+                            .foregroundColor(AppColors.Accent.white)
                     }
                     
                     UserInfoView(user: user)
@@ -70,7 +70,7 @@ private struct AddressView: View {
     
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: "mappin.circle.fill")
+            Image(systemName: AppIcons.Location.pin)
                 .font(.caption2)
                 .foregroundColor(.appAccent)
             Text(address)

@@ -16,7 +16,7 @@ struct InfoDetailRow: View {
         HStack {
             Text(title)
                 .font(.subheadline)
-                .foregroundColor(.gray)
+                .foregroundColor(AppColors.Accent.disabled)
             
             Spacer()
             

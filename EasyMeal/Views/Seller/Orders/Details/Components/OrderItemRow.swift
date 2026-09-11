@@ -17,7 +17,7 @@ struct OrderItemRow: View {
                     .font(.subheadline)
                 Text("\(item.quantity)x \(item.formattedPrice)")
                     .font(.caption)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
             }
             
             Spacer()

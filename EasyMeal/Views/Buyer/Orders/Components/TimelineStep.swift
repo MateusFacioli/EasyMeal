@@ -17,14 +17,14 @@ struct TimelineStep: View {
         VStack(spacing: 4) {
             Image(systemName: icon)
                 .font(.caption)
-                .foregroundColor(isCompleted ? .green : .gray)
+                .foregroundColor(isCompleted ? AppColors.Accent.secondary : AppColors.Accent.disabled)
                 .frame(width: 20, height: 20)
-                .background(isCurrent ? Color.green.opacity(0.2) : Color.clear)
+                .background(isCurrent ? AppColors.Background.gradientGreen : AppColors.Accent.noColor)
                 .clipShape(Circle())
             
             Text(label)
                 .font(.caption2)
-                .foregroundColor(isCompleted ? .green : .gray)
+                .foregroundColor(isCompleted ? AppColors.Accent.secondary : AppColors.Accent.disabled)
         }
         .frame(width: 60)
     }

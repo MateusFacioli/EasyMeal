@@ -15,10 +15,10 @@ struct DayScheduleCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Image(systemName: "calendar").foregroundColor(.blue)
+                Image(systemName: AppIcons.Business.calendar).foregroundColor(AppColors.Accent.primary)
                 Text(dayName).font(.headline)
                 Spacer()
-                Text("\(schedules.count) horário(s)").font(.caption).foregroundColor(.gray)
+                Text("\(schedules.count) horário(s)").font(.caption).foregroundColor(AppColors.Accent.disabled)
             }
             
             ForEach(schedules) { schedule in
@@ -26,8 +26,8 @@ struct DayScheduleCard: View {
             }
         }
         .padding()
-        .background(Color(.systemBackground))
+        .background(AppColors.Background.secondary)
         .cornerRadius(16)
-        .shadow(color: .black.opacity(0.05), radius: 5, y: 2)
+        .shadow(color: AppColors.Accent.black, radius: 5, y: 2)
     }
 }

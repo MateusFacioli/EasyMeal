@@ -12,26 +12,26 @@ struct EmptyFavoritesView: View {
     
     var body: some View {
         VStack(spacing: 20) {
-            Image(systemName: "heart.slash")
+            Image(systemName: AppIcons.Food.heartSlash)
                 .font(.system(size: 60))
-                .foregroundColor(.gray)
+                .foregroundColor(AppColors.Accent.disabled)
             
             if searchText.isEmpty {
                 VStack(spacing: 10) {
                     Text("Nenhum favorito ainda")
                         .font(.headline)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                     
                     Text("Adicione comerciantes aos favoritos para vê-los aqui")
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 40)
                 }
             } else {
                 Text("Nenhum resultado para '\(searchText)'")
                     .font(.headline)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
             }
             
             NavigationLink(destination: BuyerHomeView()) {
@@ -39,8 +39,8 @@ struct EmptyFavoritesView: View {
                     .fontWeight(.semibold)
                     .padding(.horizontal, 30)
                     .padding(.vertical, 12)
-                    .background(Color.blue)
-                    .foregroundColor(.white)
+                    .background(AppColors.Accent.primary)
+                    .foregroundColor(AppColors.Accent.white)
                     .cornerRadius(10)
             }
         }

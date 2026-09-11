@@ -38,28 +38,28 @@ struct AddScheduleSheetView: View {
                 Section("Localização") {
                     Button(action: { showLocationPicker = true }) {
                         HStack {
-                            Image(systemName: "mappin.circle.fill").foregroundColor(.red)
+                            Image(systemName: AppIcons.Location.pin).foregroundColor(AppColors.Accent.danger)
                             if let loc = viewModel.selectedLocation {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(loc.placeName ?? "Local selecionado")
                                         .font(.subheadline)
-                                        .foregroundColor(.primary)
+                                        .foregroundColor(AppColors.Background.secondary)
                                     if let addr = loc.address, !addr.isEmpty {
                                         Text(addr)
                                             .font(.caption)
-                                            .foregroundColor(.gray)
+                                            .foregroundColor(AppColors.Accent.disabled)
                                             .lineLimit(1)
                                     }
                                     Text("Lat: \(String(format: "%.4f", loc.latitude)), Lng: \(String(format: "%.4f", loc.longitude))")
                                         .font(.caption2)
-                                        .foregroundColor(.gray)
+                                        .foregroundColor(AppColors.Accent.disabled)
                                 }
                             } else {
                                 Text("Selecionar localização")
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(AppColors.Accent.disabled)
                             }
                             Spacer()
-                            Image(systemName: "chevron.right").foregroundColor(.gray)
+                            Image(systemName: AppIcons.Misc.chevronRight).foregroundColor(AppColors.Accent.disabled)
                         }
                     }
                     
@@ -74,14 +74,14 @@ struct AddScheduleSheetView: View {
                     }) {
                         HStack {
                             Spacer()
-                            Label("Adicionar Horário", systemImage: "plus.circle.fill")
+                            Label("Adicionar Horário", systemImage: AppIcons.Misc.add)
                                 .fontWeight(.semibold)
                             Spacer()
                         }
                     }
                     .disabled(viewModel.selectedLocation == nil)
-                    .listRowBackground(viewModel.selectedLocation != nil ? Color.blue : Color.gray)
-                    .foregroundColor(.white)
+                    .listRowBackground(viewModel.selectedLocation != nil ? AppColors.Accent.primary : AppColors.Accent.disabled)
+                    .foregroundColor(AppColors.Accent.white)
                 }
             }
             .navigationTitle("Novo Horário")

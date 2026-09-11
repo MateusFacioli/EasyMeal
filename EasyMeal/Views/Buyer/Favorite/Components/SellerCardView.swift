@@ -19,19 +19,19 @@ struct SellerCardView: View {
                     image.resizable()
                         .aspectRatio(contentMode: .fill)
                 } placeholder: {
-                    Image(systemName: "storefront.fill")
+                    Image(systemName: AppIcons.Business.store)
                         .font(.title)
-                        .foregroundColor(.blue)
+                        .foregroundColor(AppColors.Accent.primary)
                 }
                 .frame(width: 60, height: 60)
                 .clipShape(Circle())
             } else {
                 Circle()
-                    .fill(Color.blue.opacity(0.1))
+                    .fill(AppColors.Background.gradientBlue)
                     .frame(width: 60, height: 60)
                     .overlay(
-                        Image(systemName: "storefront.fill")
-                            .foregroundColor(.blue)
+                        Image(systemName: AppIcons.Business.store)
+                            .foregroundColor(AppColors.Accent.primary)
                     )
             }
             
@@ -40,36 +40,35 @@ struct SellerCardView: View {
                     .font(.headline)
                 Text(seller.safeDescription)
                     .font(.caption)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
                     .lineLimit(2)
                 
                 HStack(spacing: 5) {
-                    Image(systemName: "star.fill")
+                    Image(systemName: AppIcons.Food.star)
                         .font(.caption2)
-                        .foregroundColor(.yellow)
+                        .foregroundColor(AppColors.Accent.warning)
                     Text(seller.formattedRating)
                         .font(.caption)
                         .fontWeight(.medium)
                     
                     Text("•")
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                     
                     Text(seller.isOnline ? "Online" : "Offline")
                         .font(.caption)
-                        .foregroundColor(seller.isOnline ? .green : .gray)
+                        .foregroundColor(seller.isOnline ? AppColors.Accent.secondary : AppColors.Accent.disabled)
                 }
             }
             
             Spacer()
             
-            Image(systemName: "heart.fill")
-                .foregroundColor(.red)
+            Image(systemName: AppIcons.TabBar.favorites)
                 .font(.title3)
         }
         .padding()
-        .background(Color(.systemBackground))
+        .background(AppColors.Background.secondary)
         .cornerRadius(15)
-        .shadow(color: Color.black.opacity(0.05), radius: 5, x: 0, y: 2)
+        .shadow(color: AppColors.Accent.black, radius: 5, x: 0, y: 2)
     }
 }

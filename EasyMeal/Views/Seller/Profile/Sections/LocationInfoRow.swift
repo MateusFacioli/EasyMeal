@@ -14,23 +14,23 @@ struct LocationInfoRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top) {
-                Image(systemName: "mappin.circle")
-                    .foregroundColor(.blue).font(.title3).frame(width: 30)
+                Image(systemName: AppIcons.Location.pin)
+                    .foregroundColor(AppColors.Accent.primary).font(.title3).frame(width: 30)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Localização").font(.headline)
                     if let location = location {
                         Text(location.address ?? "Localização salva")
-                            .font(.subheadline).foregroundColor(.primary)
+                            .font(.subheadline).foregroundColor(AppColors.Text.primary)
                         if let placeName = location.placeName, !placeName.isEmpty {
-                            Text(placeName).font(.caption).foregroundColor(.gray)
+                            Text(placeName).font(.caption).foregroundColor(AppColors.Accent.disabled)
                         }
                         Text("Lat: \(String(format: "%.4f", location.latitude))")
-                            .font(.caption2).foregroundColor(.gray)
+                            .font(.caption2).foregroundColor(AppColors.Accent.disabled)
                         Text("Lng: \(String(format: "%.4f", location.longitude))")
-                            .font(.caption2).foregroundColor(.gray)
+                            .font(.caption2).foregroundColor(AppColors.Accent.disabled)
                     } else {
                         Text("Localização não definida")
-                            .font(.subheadline).foregroundColor(.orange)
+                            .font(.subheadline).foregroundColor(AppColors.Accent.tertiary)
                     }
                 }
                 Spacer()
@@ -38,7 +38,7 @@ struct LocationInfoRow: View {
             
             Button(action: action) {
                 Text("Alterar Localização")
-                    .font(.caption).foregroundColor(.blue).underline()
+                    .font(.caption).foregroundColor(AppColors.Accent.primary).underline()
             }
             .padding(.leading, 35)
         }

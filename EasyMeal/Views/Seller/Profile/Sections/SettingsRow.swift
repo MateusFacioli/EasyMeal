@@ -17,9 +17,9 @@ struct SettingsRow: View {
         Button(action: action) {
             HStack(spacing: 14) {
                 Image(systemName: icon).foregroundColor(color).font(.body).frame(width: 28)
-                Text(title).font(.subheadline).foregroundColor(.primary)
+                Text(title).font(.subheadline).foregroundColor(AppColors.Text.primary)
                 Spacer()
-                Image(systemName: "chevron.right").font(.caption).foregroundColor(.gray)
+                Image(systemName: AppIcons.Misc.chevronRight).font(.caption).foregroundColor(AppColors.Accent.disabled)
             }
             .padding(.horizontal, 16).padding(.vertical, 14)
         }

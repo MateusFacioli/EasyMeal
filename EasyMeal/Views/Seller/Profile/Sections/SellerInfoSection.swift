@@ -16,11 +16,11 @@ struct SellerInfoSection: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 15) {
-            SectionHeader(title: "Informações do Negócio", icon: "building.2.fill")
+            SectionHeader(title: "Informações do Negócio", icon: AppIcons.Document.cnpj)
             
             VStack(spacing: 0) {
                 InfoCardRow(
-                    icon: "text.alignleft",
+                    icon: AppIcons.Misc.textAlign,
                     title: "Descrição",
                     value: seller?.safeDescription ?? "Adicione uma descrição",
                     action: onEditProfile
@@ -36,7 +36,7 @@ struct SellerInfoSection: View {
                 Divider().padding(.leading, 56)
                 
                 InfoCardRow(
-                    icon: "calendar.badge.clock",
+                    icon: AppIcons.Business.schedule,
                     title: "Horários",
                     value: (seller?.hasSchedules ?? false) ? "Horários configurados" : "Não configurados",
                     action: onScheduleSetup
@@ -45,15 +45,15 @@ struct SellerInfoSection: View {
                 Divider().padding(.leading, 56)
                 
                 InfoCardRow(
-                    icon: "menucard.fill",
+                    icon: AppIcons.Business.menu,
                     title: "Cardápio",
                     value: (seller?.hasMenu ?? false) ? "Cardápio ativo" : "Não configurado",
                     action: { }
                 )
             }
-            .background(Color(.systemBackground))
+            .background(AppColors.Background.primary)
             .cornerRadius(16)
-            .shadow(color: AppColors.Card.shadow, radius: 8, y: 2)
+            .shadow(color: AppColors.Accent.black, radius: 8, y: 2)
         }
         .padding(.horizontal)
         .padding(.top, 20)

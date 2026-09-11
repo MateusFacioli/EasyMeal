@@ -42,13 +42,13 @@ struct SellerDetailView: View {
             }
             Spacer()
             Button(action: { dismiss() }) {
-                Image(systemName: "xmark.circle.fill")
+                Image(systemName: AppIcons.Navigation.close)
                     .font(.title3)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
             }
         }
         .padding()
-        .background(Color(.systemBackground))
+        .background(AppColors.Background.primary)
     }
     
     // MARK: - Loading
@@ -58,7 +58,7 @@ struct SellerDetailView: View {
             ProgressView().scaleEffect(1.5)
             Text("Carregando informações...")
                 .font(.headline)
-                .foregroundColor(.gray)
+                .foregroundColor(AppColors.Accent.disabled)
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -78,9 +78,9 @@ struct SellerDetailView: View {
     // MARK: - Seller Info
     private var sellerInfoView: some View {
         VStack(spacing: 12) {
-            Image(systemName: "storefront.circle.fill")
+            Image(systemName: AppIcons.Business.storeCircle)
                 .font(.system(size: 70))
-                .foregroundColor(.blue)
+                .foregroundColor(AppColors.Accent.primary)
             HStack(spacing: 12) {
                 Text(viewModel.currentSeller.businessName)
                     .font(.title2)
@@ -88,7 +88,7 @@ struct SellerDetailView: View {
                 
                 Text(viewModel.currentSeller.isOnline ? "🟢 Online" : "🔴 Offline")
                     .font(.caption)
-                    .foregroundColor(viewModel.currentSeller.isOnline ? .green : .red)
+                    .foregroundColor(viewModel.currentSeller.isOnline ? AppColors.Accent.secondary : AppColors.Accent.danger)
             }
             
             if viewModel.currentSeller.safeRating > 0 {
@@ -98,15 +98,15 @@ struct SellerDetailView: View {
             if !viewModel.currentSeller.safeDescription.isEmpty {
                 Text(viewModel.currentSeller.safeDescription)
                     .font(.body)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal)
             }
             
             if let distance = viewModel.currentSeller.distance {
-                Label(viewModel.formatDistance(distance), systemImage: "location.fill")
+                Label(viewModel.formatDistance(distance), systemImage: AppIcons.Location.currentLocation)
                     .font(.caption)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
             }
         }
         .padding(.top, 8)
@@ -114,15 +114,15 @@ struct SellerDetailView: View {
     
     private var ratingView: some View {
         HStack(spacing: 4) {
-            Image(systemName: "star.fill")
-                .foregroundColor(.yellow)
+            Image(systemName: AppIcons.Food.star)
+                .foregroundColor(AppColors.Accent.warning)
                 .font(.caption)
             Text(String(format: "%.1f", viewModel.currentSeller.safeRating))
                 .font(.subheadline)
                 .fontWeight(.semibold)
             Text("(\(viewModel.currentSeller.safeTotalReviews))")
                 .font(.caption)
-                .foregroundColor(.gray)
+                .foregroundColor(AppColors.Accent.disabled)
         }
     }
     
@@ -160,15 +160,15 @@ struct SellerDetailView: View {
             if viewModel.currentBuyerCoordinate != nil {
                 Button(action: { viewModel.toggleRoute() }) {
                     HStack(spacing: 4) {
-                        Image(systemName: viewModel.showRoute ? "xmark.circle.fill" : "map.fill")
+                        Image(systemName: viewModel.showRoute ? AppIcons.Navigation.close : AppIcons.Location.route)
                         Text(viewModel.showRoute ? "Ocultar Rota" : "Traçar Rota")
                     }
                     .font(.caption)
                     .fontWeight(.medium)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
-                    .background(viewModel.showRoute ? Color.gray.opacity(0.15) : Color.blue.opacity(0.15))
-                    .foregroundColor(viewModel.showRoute ? .gray : .blue)
+                    .background(viewModel.showRoute ? AppColors.Background.gradientGray : AppColors.Background.gradientBlue)
+                    .foregroundColor(viewModel.showRoute ? AppColors.Accent.disabled : AppColors.Accent.primary)
                     .cornerRadius(8)
                 }
             }
@@ -192,16 +192,16 @@ struct SellerDetailView: View {
             }
             
             HStack(spacing: 16) {
-                RouteInfoItem(icon: "arrow.triangle.turn.up.right.diamond.fill", value: dist, label: "Distância", color: .blue)
+                RouteInfoItem(icon: AppIcons.Location.distance, value: dist, label: "Distância", color: AppColors.Accent.primary)
                 Divider()
                     .frame(height: 40)
-                RouteInfoItem(icon: "clock.fill", value: time, label: "Carro", color: .orange)
+                RouteInfoItem(icon: AppIcons.TabBar.clock, value: time, label: "Carro", color: AppColors.Accent.tertiary)
                 Divider()
                     .frame(height: 40)
-                RouteInfoItem(icon: "figure.walk", value: viewModel.walkingTime, label: "A pé", color: .green)
+                RouteInfoItem(icon: AppIcons.Navigation.walk, value: viewModel.walkingTime, label: "A pé", color: AppColors.Accent.secondary)
             }
             .padding()
-            .background(Color.gray.opacity(0.08))
+            .background(AppColors.Background.gradientGray)
             .cornerRadius(12)
             
             stepsToggleButton
@@ -216,24 +216,24 @@ struct SellerDetailView: View {
     private var liveIndicatorView: some View {
         HStack(spacing: 4) {
             Circle()
-                .fill(Color.green)
+                .fill(AppColors.Accent.secondary)
                 .frame(width: 6, height: 6)
                 .blinkingEffect()
             Text("Ao vivo")
                 .font(.caption2)
-                .foregroundColor(.green)
+                .foregroundColor(AppColors.Accent.secondary)
         }
     }
     
     private var stepsToggleButton: some View {
         Button(action: { viewModel.showSteps.toggle() }) {
             HStack {
-                Image(systemName: viewModel.showSteps ? "chevron.up" : "list.bullet")
+                Image(systemName: viewModel.showSteps ? AppIcons.Misc.chevronUp : AppIcons.Misc.listBullet)
                 Text(viewModel.showSteps ? "Ocultar passos" : "Ver passo a passo")
             }
             .font(.caption)
             .fontWeight(.medium)
-            .foregroundColor(.blue)
+            .foregroundColor(AppColors.Accent.primary)
         }
     }
     
@@ -252,7 +252,7 @@ struct SellerDetailView: View {
                 }
             }
         }
-        .background(Color.gray.opacity(0.05))
+        .background(AppColors.Background.gradientGray)
         .cornerRadius(12)
     }
 }

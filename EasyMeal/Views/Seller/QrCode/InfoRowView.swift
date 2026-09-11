@@ -15,11 +15,11 @@ struct InfoRowView: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
-                .foregroundColor(.blue)
+                .foregroundColor(AppColors.Accent.primary)
                 .frame(width: 24)
             Text(title)
                 .font(.caption)
-                .foregroundColor(.gray)
+                .foregroundColor(AppColors.Accent.disabled)
             Spacer()
             Text(value)
                 .font(.subheadline)

@@ -17,13 +17,13 @@ struct InfoRow: View {
         HStack(spacing: 14) {
             Image(systemName: icon ?? "")
                 .font(.body)
-                .foregroundColor(color ?? .orange)
+                .foregroundColor(color ?? AppColors.Accent.tertiary)
                 .frame(width: 28)
             
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.caption)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
                 Text(value)
                     .font(.subheadline)
                     .fontWeight(.medium)

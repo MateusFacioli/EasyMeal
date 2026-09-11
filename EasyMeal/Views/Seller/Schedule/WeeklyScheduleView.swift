@@ -35,11 +35,11 @@ struct WeeklyScheduleView: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     HStack(spacing: 16) {
                         Button(action: { showMap = true }) {
-                            Image(systemName: "map.fill").foregroundColor(.blue)
+                            Image(systemName: AppIcons.Location.route).foregroundColor(AppColors.Accent.primary)
                         }
                         Button(action: { viewModel.showAddSheet = true }) {
-                            Image(systemName: "plus.circle.fill")
-                                .font(.title3).foregroundColor(.blue)
+                            Image(systemName: AppIcons.Misc.add)
+                                .font(.title3).foregroundColor(AppColors.Accent.primary)
                         }
                     }
                 }
@@ -58,20 +58,20 @@ struct WeeklyScheduleView: View {
     private var emptyStateView: some View {
         VStack(spacing: 20) {
             Spacer()
-            Image(systemName: "calendar.badge.plus")
-                .font(.system(size: 60)).foregroundColor(.gray.opacity(0.5))
+            Image(systemName: AppIcons.Business.calendarPlus)
+                .font(.system(size: 60)).foregroundColor(AppColors.Background.gradientGray)
             Text("Nenhum horário cadastrado")
                 .font(.title3).fontWeight(.medium)
             Text("Adicione seus horários de atendimento\npara que os clientes saibam onde encontrar você")
-                .font(.subheadline).foregroundColor(.gray)
+                .font(.subheadline).foregroundColor(AppColors.Accent.disabled)
                 .multilineTextAlignment(.center).padding(.horizontal, 40)
             Button(action: { viewModel.showAddSheet = true }) {
                 HStack {
-                    Image(systemName: "plus.circle.fill")
+                    Image(systemName: AppIcons.Misc.add)
                     Text("Adicionar Horário")
                 }
                 .fontWeight(.medium).padding(.horizontal, 30).padding(.vertical, 12)
-                .background(Color.blue).foregroundColor(.white).cornerRadius(10)
+                .background(AppColors.Accent.primary).foregroundColor(AppColors.Accent.white).cornerRadius(10)
             }
             Spacer()
         }
@@ -99,16 +99,16 @@ struct WeeklyScheduleView: View {
             VStack {
                 if viewModel.allMapAnnotations.isEmpty {
                     Text("Nenhuma localização cadastrada")
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                 } else {
                     Map(coordinateRegion: .constant(mapRegion), annotationItems: viewModel.allMapAnnotations) { item in
                         MapAnnotation(coordinate: item.coordinate) {
                             VStack(spacing: 2) {
-                                Image(systemName: "mappin.circle.fill")
-                                    .font(.title2).foregroundColor(.orange)
+                                Image(systemName: AppIcons.Location.pin)
+                                    .font(.title2).foregroundColor(AppColors.Accent.tertiary)
                                 Text(item.title ?? "")
                                     .font(.caption2).padding(4)
-                                    .background(.white).cornerRadius(4)
+                                    .background(AppColors.Accent.white).cornerRadius(4)
                                     .shadow(radius: 1)
                             }
                         }

@@ -20,9 +20,9 @@ struct SignupView: View {
                 // Header
                 HStack {
                     Button(action: { dismiss() }) {
-                        Image(systemName: "chevron.left")
+                        Image(systemName: AppIcons.Navigation.back)
                             .font(.title2)
-                            .foregroundColor(.primary)
+                            .foregroundColor(AppColors.Text.primary)
                     }
                     Spacer()
                     Text(sellerAuthVM.userType == .seller ? "Cadastro Comerciante" : "Cadastro Cliente")
@@ -37,12 +37,12 @@ struct SignupView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text(sellerAuthVM.userType == .seller ? "CNPJ" : "CPF")
                             .font(.caption)
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                         
                         TextField(sellerAuthVM.documentPlaceholder, text: $sellerAuthVM.documentNumber)
                             .keyboardType(.numberPad)
                             .padding()
-                            .background(Color.gray.opacity(0.1))
+                            .background(AppColors.Background.gradientGray)
                             .cornerRadius(8)
                             .onChange(of: sellerAuthVM.documentNumber) { _ in
                                 sellerAuthVM.formatDocumentNumber()
@@ -52,7 +52,7 @@ struct SignupView: View {
                         if let error = sellerAuthVM.documentError {
                             Text(error)
                                 .font(.caption2)
-                                .foregroundColor(.red)
+                                .foregroundColor(AppColors.Accent.danger)
                         }
                     }
                     
@@ -60,13 +60,13 @@ struct SignupView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text("Email")
                             .font(.caption)
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                         
                         TextField("seu@email.com", text: $sellerAuthVM.email)
                             .keyboardType(.emailAddress)
                             .autocapitalization(.none)
                             .padding()
-                            .background(Color.gray.opacity(0.1))
+                            .background(AppColors.Background.gradientGray)
                             .cornerRadius(8)
                             .onChange(of: sellerAuthVM.email) { _ in
                                 sellerAuthVM.validateEmail()
@@ -75,7 +75,7 @@ struct SignupView: View {
                         if let error = sellerAuthVM.emailError {
                             Text(error)
                                 .font(.caption2)
-                                .foregroundColor(.red)
+                                .foregroundColor(AppColors.Accent.danger)
                         }
                     }
                     
@@ -83,11 +83,11 @@ struct SignupView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text(sellerAuthVM.userType == .seller ? "Razão Social" : "Nome Completo")
                             .font(.caption)
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                         
                         TextField(sellerAuthVM.userType == .seller ? "Nome da Empresa" : "Seu nome completo", text: $sellerAuthVM.name)
                             .padding()
-                            .background(Color.gray.opacity(0.1))
+                            .background(AppColors.Background.gradientGray)
                             .cornerRadius(8)
                             .onChange(of: sellerAuthVM.name) { _ in
                                 sellerAuthVM.validateName()
@@ -96,7 +96,7 @@ struct SignupView: View {
                         if let error = sellerAuthVM.nameError {
                             Text(error)
                                 .font(.caption2)
-                                .foregroundColor(.red)
+                                .foregroundColor(AppColors.Accent.danger)
                         }
                     }
                     
@@ -105,11 +105,11 @@ struct SignupView: View {
                         VStack(alignment: .leading, spacing: 5) {
                             Text("Nome Fantasia")
                                 .font(.caption)
-                                .foregroundColor(.gray)
+                                .foregroundColor(AppColors.Accent.disabled)
                             
                             TextField("Ex: Lanches do Zé", text: $sellerAuthVM.businessName)
                                 .padding()
-                                .background(Color.gray.opacity(0.1))
+                                .background(AppColors.Background.gradientGray)
                                 .cornerRadius(8)
                                 .onChange(of: sellerAuthVM.businessName) { _ in
                                     sellerAuthVM.validateBusinessName()
@@ -118,7 +118,7 @@ struct SignupView: View {
                             if let error = sellerAuthVM.businessNameError {
                                 Text(error)
                                     .font(.caption2)
-                                    .foregroundColor(.red)
+                                    .foregroundColor(AppColors.Accent.danger)
                             }
                         }
                     }
@@ -127,12 +127,12 @@ struct SignupView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text("Telefone")
                             .font(.caption)
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                         
                         TextField("(11) 99999-9999", text: $sellerAuthVM.phoneNumber)
                             .keyboardType(.phonePad)
                             .padding()
-                            .background(Color.gray.opacity(0.1))
+                            .background(AppColors.Background.gradientGray)
                             .cornerRadius(8)
                             .onChange(of: sellerAuthVM.phoneNumber) { _ in
                                 sellerAuthVM.formatPhoneNumber()
@@ -142,7 +142,7 @@ struct SignupView: View {
                         if let error = sellerAuthVM.phoneError {
                             Text(error)
                                 .font(.caption2)
-                                .foregroundColor(.red)
+                                .foregroundColor(AppColors.Accent.danger)
                         }
                     }
                     
@@ -150,11 +150,11 @@ struct SignupView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text("Endereço (opcional)")
                             .font(.caption)
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                         
                         TextField("Rua, número, bairro", text: $sellerAuthVM.address)
                             .padding()
-                            .background(Color.gray.opacity(0.1))
+                            .background(AppColors.Background.gradientGray)
                             .cornerRadius(8)
                     }
                     
@@ -162,11 +162,11 @@ struct SignupView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text("Senha")
                             .font(.caption)
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                         
                         SecureField("Mínimo 6 caracteres", text: $sellerAuthVM.password)
                             .padding()
-                            .background(Color.gray.opacity(0.1))
+                            .background(AppColors.Background.gradientGray)
                             .cornerRadius(8)
                             .onChange(of: sellerAuthVM.password) { _ in
                                 sellerAuthVM.validatePassword()
@@ -175,7 +175,7 @@ struct SignupView: View {
                         if let error = sellerAuthVM.passwordError {
                             Text(error)
                                 .font(.caption2)
-                                .foregroundColor(.red)
+                                .foregroundColor(AppColors.Accent.danger)
                         }
                     }
                     
@@ -183,11 +183,11 @@ struct SignupView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text("Confirmar Senha")
                             .font(.caption)
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                         
                         SecureField("Digite a senha novamente", text: $sellerAuthVM.confirmPassword)
                             .padding()
-                            .background(Color.gray.opacity(0.1))
+                            .background(AppColors.Background.gradientGray)
                             .cornerRadius(8)
                             .onChange(of: sellerAuthVM.confirmPassword) { _ in
                                 sellerAuthVM.validateConfirmPassword()
@@ -196,7 +196,7 @@ struct SignupView: View {
                         if let error = sellerAuthVM.confirmPasswordError {
                             Text(error)
                                 .font(.caption2)
-                                .foregroundColor(.red)
+                                .foregroundColor(AppColors.Accent.danger)
                         }
                     }
                 }
@@ -214,7 +214,7 @@ struct SignupView: View {
                 }) {
                     if sellerAuthVM.isLoading {
                         ProgressView()
-                            .tint(.white)
+                            .tint(AppColors.Accent.white)
                     } else {
                         Text("Cadastrar")
                             .fontWeight(.semibold)
@@ -222,8 +222,8 @@ struct SignupView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding()
-                .background(sellerAuthVM.isFormValid ? Color.blue : Color.gray)
-                .foregroundColor(.white)
+                .background(sellerAuthVM.isFormValid ? AppColors.Accent.primary : AppColors.Accent.disabled)
+                .foregroundColor(AppColors.Accent.white)
                 .cornerRadius(10)
                 .padding(.horizontal)
                 .disabled(!sellerAuthVM.isFormValid || sellerAuthVM.isLoading)
@@ -232,7 +232,7 @@ struct SignupView: View {
                 if let error = sellerAuthVM.errorMessage {
                     Text(error)
                         .font(.caption)
-                        .foregroundColor(.red)
+                        .foregroundColor(AppColors.Accent.danger)
                         .padding(.horizontal)
                         .multilineTextAlignment(.center)
                 }
@@ -240,7 +240,7 @@ struct SignupView: View {
                 if let success = sellerAuthVM.successMessage {
                     Text(success)
                         .font(.caption)
-                        .foregroundColor(.green)
+                        .foregroundColor(AppColors.Accent.secondary)
                         .padding(.horizontal)
                         .multilineTextAlignment(.center)
                 }

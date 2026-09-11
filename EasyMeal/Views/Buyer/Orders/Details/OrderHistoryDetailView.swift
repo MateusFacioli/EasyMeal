@@ -25,11 +25,11 @@ struct OrderHistoryDetailView: View {
                         
                         Text("Pedido #\(order.id.prefix(8))")
                             .font(.caption)
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                         
                         Text(order.createdAt, style: .date)
                             .font(.caption)
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                     }
                     .padding(.top)
                     
@@ -40,13 +40,13 @@ struct OrderHistoryDetailView: View {
                             .padding(.horizontal, 16)
                             .padding(.vertical, 8)
                             .background(statusColor(for: order.status))
-                            .foregroundColor(.white)
+                            .foregroundColor(AppColors.Accent.white)
                             .cornerRadius(20)
                         
                         if order.status == .delivered {
                             Text("Entregue em \(order.createdAt, style: .date)")
                                 .font(.caption)
-                                .foregroundColor(.gray)
+                                .foregroundColor(AppColors.Accent.disabled)
                         }
                     }
                     
@@ -70,7 +70,7 @@ struct OrderHistoryDetailView: View {
                         }
                     }
                     .padding()
-                    .background(Color(.systemGray6))
+                    .background(AppColors.SystemGray.gray6)
                     .cornerRadius(15)
                     .padding(.horizontal)
                     
@@ -87,7 +87,7 @@ struct OrderHistoryDetailView: View {
                         }
                     }
                     .padding()
-                    .background(Color(.systemGray6))
+                    .background(AppColors.SystemGray.gray6)
                     .cornerRadius(15)
                     .padding(.horizontal)
                     
@@ -98,8 +98,8 @@ struct OrderHistoryDetailView: View {
                                 .fontWeight(.semibold)
                                 .frame(maxWidth: .infinity)
                                 .padding()
-                                .background(Color.orange)
-                                .foregroundColor(.white)
+                                .background(AppColors.Accent.tertiary)
+                                .foregroundColor(AppColors.Accent.white)
                                 .cornerRadius(10)
                         }
                         .padding(.horizontal)
@@ -111,8 +111,8 @@ struct OrderHistoryDetailView: View {
                                 .fontWeight(.semibold)
                                 .frame(maxWidth: .infinity)
                                 .padding()
-                                .background(Color.blue)
-                                .foregroundColor(.white)
+                                .background(AppColors.Accent.primary)
+                                .foregroundColor(AppColors.Accent.white)
                                 .cornerRadius(10)
                         }
                         .padding(.horizontal)

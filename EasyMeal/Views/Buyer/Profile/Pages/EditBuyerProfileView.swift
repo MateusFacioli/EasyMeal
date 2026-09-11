@@ -20,7 +20,7 @@ struct EditBuyerProfileView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Nome Completo")
                             .font(.caption)
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                         
                         TextField("Seu nome completo", text: $viewModel.fullName)
                             .textContentType(.name)
@@ -31,14 +31,14 @@ struct EditBuyerProfileView: View {
                         if let error = viewModel.nameError {
                             Text(error)
                                 .font(.caption2)
-                                .foregroundColor(.red)
+                                .foregroundColor(AppColors.Accent.danger)
                         }
                     }
                     
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Telefone")
                             .font(.caption)
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                         
                         TextField("(11) 99999-9999", text: $viewModel.phone)
                             .keyboardType(.phonePad)
@@ -50,14 +50,14 @@ struct EditBuyerProfileView: View {
                         if let error = viewModel.phoneError {
                             Text(error)
                                 .font(.caption2)
-                                .foregroundColor(.red)
+                                .foregroundColor(AppColors.Accent.danger)
                         }
                     }
                     
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Endereço")
                             .font(.caption)
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                         
                         TextField("Rua, número, bairro, cidade", text: $viewModel.address)
                             .textContentType(.fullStreetAddress)
@@ -66,10 +66,10 @@ struct EditBuyerProfileView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Email")
                             .font(.caption)
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                         
                         Text(viewModel.email)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(AppColors.Text.secondary)
                             .font(.subheadline)
                     }
                     
@@ -82,20 +82,20 @@ struct EditBuyerProfileView: View {
                 // MARK: - Seção Preferências
                 Section {
                     HStack {
-                        Image(systemName: "location.fill")
-                            .foregroundColor(.blue)
+                        Image(systemName: AppIcons.Location.currentLocation)
+                            .foregroundColor(AppColors.Accent.primary)
                         Picker("Raio de Busca", selection: $viewModel.searchRadius) {
+                            Text("100 metros").tag(100.0)
+                            Text("300 metros").tag(300.0)
                             Text("500 metros").tag(500.0)
                             Text("1 km").tag(1000.0)
-                            Text("2 km").tag(2000.0)
-                            Text("5 km").tag(5000.0)
-                            Text("10 km").tag(10000.0)
+                            Text("1.5 km").tag(1500.0)
                         }
                     }
                     
                     HStack {
-                        Image(systemName: "creditcard.fill")
-                            .foregroundColor(.green)
+                        Image(systemName: AppIcons.Payment.creditCard)
+                            .foregroundColor(AppColors.Accent.secondary)
                         Picker("Pagamento Preferido", selection: $viewModel.preferredPayment) {
                             Text("PIX").tag("PIX")
                             Text("Cartão de Crédito").tag("Cartão")
@@ -111,24 +111,24 @@ struct EditBuyerProfileView: View {
                 Section {
                     Toggle(isOn: $viewModel.newSellersNotification) {
                         HStack {
-                            Image(systemName: "storefront.fill")
-                                .foregroundColor(.orange)
+                            Image(systemName: AppIcons.Business.store)
+                                .foregroundColor(AppColors.Accent.tertiary)
                             Text("Novos Comerciantes")
                         }
                     }
                     
                     Toggle(isOn: $viewModel.offersNotification) {
                         HStack {
-                            Image(systemName: "tag.fill")
-                                .foregroundColor(.purple)
+                            Image(systemName: AppIcons.Misc.tag)
+                                .foregroundColor(AppColors.Accent.prepared)
                             Text("Ofertas Especiais")
                         }
                     }
                     
                     Toggle(isOn: $viewModel.orderUpdatesNotification) {
                         HStack {
-                            Image(systemName: "clock.fill")
-                                .foregroundColor(.blue)
+                            Image(systemName: AppIcons.TabBar.clock)
+                                .foregroundColor(AppColors.Accent.primary)
                             Text("Atualizações de Pedidos")
                         }
                     }
@@ -142,10 +142,10 @@ struct EditBuyerProfileView: View {
                 if let error = viewModel.errorMessage {
                     Section {
                         HStack {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundColor(.red)
+                            Image(systemName: AppIcons.Status.warning)
+                                .foregroundColor(AppColors.Accent.danger)
                             Text(error)
-                                .foregroundColor(.red)
+                                .foregroundColor(AppColors.Accent.danger)
                                 .font(.caption)
                         }
                     }

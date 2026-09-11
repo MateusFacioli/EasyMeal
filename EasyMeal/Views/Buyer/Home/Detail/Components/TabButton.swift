@@ -19,10 +19,10 @@ struct TabButton: View {
                 Text(title)
                     .font(.subheadline)
                     .fontWeight(isSelected ? .semibold : .regular)
-                    .foregroundColor(isSelected ? .blue : .gray)
+                    .foregroundColor(isSelected ? AppColors.Accent.primary : AppColors.Accent.disabled)
                 
                 Rectangle()
-                    .fill(isSelected ? Color.blue : Color.clear)
+                    .fill(isSelected ? AppColors.Accent.primary : AppColors.Accent.noColor)
                     .frame(height: 2)
             }
         }

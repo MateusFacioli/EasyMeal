@@ -13,40 +13,40 @@ struct OrderTimeline: View {
     var body: some View {
         HStack(spacing: 0) {
             TimelineStep(
-                icon: "cart",
+                icon: AppIcons.TabBar.ordersIcon,
                 label: "Pedido",
                 isCompleted: true,
                 isCurrent: status == .pending
             )
             
             Rectangle()
-                .fill(status.rawValue != "Pendente" ? Color.green : Color.gray)
+                .fill(status.rawValue != "Pendente" ? AppColors.Accent.secondary : AppColors.Accent.disabled)
                 .frame(height: 2)
             
             TimelineStep(
-                icon: "checkmark.circle",
+                icon: AppIcons.Navigation.checkmarkCircle,
                 label: "Confirmado",
                 isCompleted: status.rawValue != "Pendente",
                 isCurrent: status == .confirmed
             )
             
             Rectangle()
-                .fill(status.rawValue == "Preparando" || status.rawValue == "Pronto" || status.rawValue == "Entregue" ? Color.green : Color.gray)
+                .fill(status.rawValue == "Preparando" || status.rawValue == "Pronto" || status.rawValue == "Entregue" ? AppColors.Accent.secondary : AppColors.Accent.disabled)
                 .frame(height: 2)
             
             TimelineStep(
-                icon: "timer",
+                icon: AppIcons.Misc.timer,
                 label: "Preparando",
                 isCompleted: status.rawValue == "Preparando" || status.rawValue == "Pronto" || status.rawValue == "Entregue",
                 isCurrent: status == .preparing
             )
             
             Rectangle()
-                .fill(status.rawValue == "Pronto" || status.rawValue == "Entregue" ? Color.green : Color.gray)
+                .fill(status.rawValue == "Pronto" || status.rawValue == "Entregue" ? AppColors.Accent.secondary : AppColors.Accent.disabled)
                 .frame(height: 2)
             
             TimelineStep(
-                icon: "checkmark",
+                icon: AppIcons.Navigation.checkmarkIcon,
                 label: "Concluído",
                 isCompleted: status.rawValue == "Pronto" || status.rawValue == "Entregue",
                 isCurrent: status == .ready || status == .delivered

@@ -21,20 +21,20 @@ struct SellerCard: View {
                             .resizable()
                             .aspectRatio(contentMode: .fill)
                     } placeholder: {
-                        Image(systemName: "storefront.circle.fill")
+                        Image(systemName: AppIcons.Business.storeCircle)
                             .resizable()
                             .aspectRatio(contentMode: .fit)
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                     }
                     .frame(width: 60, height: 60)
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                 } else {
-                    Image(systemName: "storefront.circle.fill")
+                    Image(systemName: AppIcons.Business.storeCircle)
                         .resizable()
                         .aspectRatio(contentMode: .fit)
                         .frame(width: 60, height: 60)
-                        .foregroundColor(.blue)
-                        .background(Color.blue.opacity(0.1))
+                        .foregroundColor(AppColors.Accent.primary)
+                        .background(AppColors.Background.gradientBlue)
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
                 
@@ -48,7 +48,7 @@ struct SellerCard: View {
                         
                         if seller.isOnline {
                             Circle()
-                                .fill(Color.green)
+                                .fill(AppColors.Accent.secondary)
                                 .frame(width: 8, height: 8)
                         }
                     }
@@ -56,16 +56,16 @@ struct SellerCard: View {
                     if !seller.safeDescription.isEmpty {
                         Text(seller.safeDescription)
                             .font(.caption)
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                             .lineLimit(2)
                     }
                     
                     // Rating
                     if seller.safeRating > 0 {
                         HStack(spacing: 2) {
-                            Image(systemName: "star.fill")
+                            Image(systemName: AppIcons.Food.star)
                                 .font(.caption2)
-                                .foregroundColor(.orange)
+                                .foregroundColor(AppColors.Accent.tertiary)
                             
                             Text(seller.formattedRating)
                                 .font(.caption2)
@@ -73,7 +73,7 @@ struct SellerCard: View {
                             
                             Text("(\(seller.safeTotalReviews))")
                                 .font(.caption2)
-                                .foregroundColor(.gray)
+                                .foregroundColor(AppColors.Accent.disabled)
                         }
                     }
                 }
@@ -84,9 +84,9 @@ struct SellerCard: View {
                 Label {
                     Text(seller.isAvailableNow ? "Aberto agora" : "Fechado")
                         .font(.caption2)
-                        .foregroundColor(seller.isAvailableNow ? .green : .red)
+                        .foregroundColor(seller.isAvailableNow ? AppColors.Accent.secondary : AppColors.Accent.danger)
                 } icon: {
-                    Image(systemName: "clock.fill")
+                    Image(systemName: AppIcons.TabBar.clock)
                         .font(.caption2)
                 }
                 
@@ -96,17 +96,17 @@ struct SellerCard: View {
                     Label {
                         Text(String(format: "%.1f km", distance))
                             .font(.caption2)
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                     } icon: {
-                        Image(systemName: "location.fill")
+                        Image(systemName: AppIcons.Location.currentLocation)
                             .font(.caption2)
                     }
                 }
             }
         }
         .padding()
-        .background(Color(.systemBackground))
+        .background(AppColors.Background.secondary)
         .cornerRadius(15)
-        .shadow(color: Color.black.opacity(0.05), radius: 5)
+        .shadow(color: AppColors.Accent.black, radius: 5)
     }
 }

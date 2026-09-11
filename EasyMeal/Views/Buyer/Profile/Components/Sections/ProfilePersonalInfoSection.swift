@@ -12,11 +12,11 @@ struct ProfilePersonalInfoSection: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            SectionHeader(title: "Informações Pessoais", icon: "person.text.rectangle.fill")
+            SectionHeader(title: "Informações Pessoais", icon: AppIcons.Document.cpf)
             
             VStack(spacing: 0) {
                 InfoRow(
-                    icon: "doc.text.fill",
+                    icon: AppIcons.Document.document,
                     title: "CPF",
                     value: Validators.obfuscateCPF(user.cpf_cnpj),
                     color: .appAccent
@@ -26,7 +26,7 @@ struct ProfilePersonalInfoSection: View {
                     .padding(.leading, 56)
                 
                 InfoRow(
-                    icon: "phone.fill",
+                    icon: AppIcons.Communication.phone,
                     title: "Telefone",
                     value: Validators.formatCellphone(user.phone),
                     color: .appSuccess
@@ -37,7 +37,7 @@ struct ProfilePersonalInfoSection: View {
                         .padding(.leading, 56)
                     
                     InfoRow(
-                        icon: "house.fill",
+                        icon: AppIcons.TabBar.dashboard,
                         title: "Endereço",
                         value: address,
                         color: .appWarning
@@ -48,15 +48,15 @@ struct ProfilePersonalInfoSection: View {
                     .padding(.leading, 56)
                 
                 InfoRow(
-                    icon: "calendar",
+                    icon: AppIcons.Document.calendar,
                     title: "Membro desde",
                     value: user.createdAt.formatted(date: .abbreviated, time: .omitted),
-                    color: .purple
+                    color: AppColors.Accent.prepared
                 )
             }
             .background(Color.appCardBackground)
             .cornerRadius(16)
-            .shadow(color: AppColors.Card.shadow, radius: 8, x: 0, y: 2)
+            .shadow(color: AppColors.Accent.black, radius: 8, x: 0, y: 2)
         }
         .padding(.horizontal)
         .padding(.top, 20)

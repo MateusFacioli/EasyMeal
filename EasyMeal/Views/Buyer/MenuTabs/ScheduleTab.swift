@@ -18,17 +18,17 @@ struct ScheduleTab: View {
         VStack(alignment: .leading, spacing: 20) {
             if seller.hasSchedules {
                 VStack(spacing: 20) {
-                    Image(systemName: "calendar.badge.exclamationmark")
+                    Image(systemName: AppIcons.Document.calendar)
                         .font(.system(size: 50))
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                     
                     Text("Horários não configurados")
                         .font(.headline)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                     
                     Text("Este comerciante ainda não definiu seus horários de atendimento")
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                         .multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity, minHeight: 300)
@@ -43,8 +43,8 @@ struct ScheduleTab: View {
                         Text("Funcionamento Hoje")
                             .font(.headline)
                     } icon: {
-                        Image(systemName: "calendar")
-                            .foregroundColor(.blue)
+                        Image(systemName: AppIcons.Document.calendarIcon)
+                            .foregroundColor(AppColors.Accent.primary)
                     }
                     
                     if let schedule = todaySchedule {
@@ -52,13 +52,13 @@ struct ScheduleTab: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack {
                                     Circle()
-                                        .fill(Color.green)
+                                        .fill(AppColors.Accent.secondary)
                                         .frame(width: 8, height: 8)
                                     
                                     Text("Aberto")
                                         .font(.subheadline)
                                         .fontWeight(.medium)
-                                        .foregroundColor(.green)
+                                        .foregroundColor(AppColors.Accent.secondary)
                                 }
                                 
                                 Text("\(schedule.startTime, style: .time) - \(schedule.endTime, style: .time)")
@@ -66,50 +66,50 @@ struct ScheduleTab: View {
                                     .fontWeight(.bold)
                                 
                                 if let address = schedule.location.address {
-                                    Label(address, systemImage: "location.fill")
+                                    Label(address, systemImage: AppIcons.Location.currentLocation)
                                         .font(.caption)
-                                        .foregroundColor(.gray)
+                                        .foregroundColor(AppColors.Accent.disabled)
                                 }
                             }
                             
                             Spacer()
                             
                             if schedule.isActive {
-                                Image(systemName: "checkmark.seal.fill")
+                                Image(systemName: AppIcons.Misc.seal)
                                     .font(.largeTitle)
-                                    .foregroundColor(.green.opacity(0.3))
+                                    .foregroundColor(AppColors.Background.gradientGreen)
                             }
                         }
                         .padding()
-                        .background(Color.green.opacity(0.1))
+                        .background(AppColors.Background.gradientGreen)
                         .cornerRadius(15)
                     } else {
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack {
                                     Circle()
-                                        .fill(Color.red)
+                                        .fill(AppColors.Accent.danger)
                                         .frame(width: 8, height: 8)
                                     
                                     Text("Fechado hoje")
                                         .font(.subheadline)
                                         .fontWeight(.medium)
-                                        .foregroundColor(.red)
+                                        .foregroundColor(AppColors.Accent.danger)
                                 }
                                 
                                 Text("Não há atendimento hoje")
                                     .font(.body)
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(AppColors.Accent.disabled)
                             }
                             
                             Spacer()
                             
-                            Image(systemName: "xmark.seal.fill")
+                            Image(systemName: AppIcons.Misc.xmarkSeal)
                                 .font(.largeTitle)
-                                .foregroundColor(.red.opacity(0.3))
+                                .foregroundColor(AppColors.Background.gradientRed)
                         }
                         .padding()
-                        .background(Color.red.opacity(0.1))
+                        .background(AppColors.Background.gradientRed)
                         .cornerRadius(15)
                     }
                 }
@@ -121,8 +121,8 @@ struct ScheduleTab: View {
                         Text("Horários da Semana")
                             .font(.headline)
                     } icon: {
-                        Image(systemName: "calendar.badge.clock")
-                            .foregroundColor(.blue)
+                        Image(systemName: AppIcons.Business.schedule)
+                            .foregroundColor(AppColors.Accent.primary)
                     }
                     
                     VStack(spacing: 8) {
@@ -155,13 +155,13 @@ struct ScheduleTab: View {
                         addToCalendar()
                     }) {
                         HStack {
-                            Image(systemName: "calendar.badge.plus")
+                            Image(systemName: AppIcons.Business.calendarPlus)
                             Text("Adicionar horários ao calendário")
                         }
                         .frame(maxWidth: .infinity)
                         .padding()
-                        .background(Color.blue)
-                        .foregroundColor(.white)
+                        .background(AppColors.Accent.primary)
+                        .foregroundColor(AppColors.Accent.white)
                         .cornerRadius(10)
                     }
                     
@@ -170,13 +170,13 @@ struct ScheduleTab: View {
                             openMaps(location: location)
                         }) {
                             HStack {
-                                Image(systemName: "map.fill")
+                                Image(systemName: AppIcons.Location.route)
                                 Text("Ver localização no mapa")
                             }
                             .frame(maxWidth: .infinity)
                             .padding()
-                            .background(Color.green)
-                            .foregroundColor(.white)
+                            .background(AppColors.Accent.secondary)
+                            .foregroundColor(AppColors.Accent.white)
                             .cornerRadius(10)
                         }
                     }

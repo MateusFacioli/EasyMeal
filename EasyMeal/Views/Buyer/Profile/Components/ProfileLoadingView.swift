@@ -41,7 +41,7 @@ struct ProfileLoadingView: View {
                     .padding(.horizontal, 24)
                     .padding(.vertical, 10)
                     .background(Color.appAccent)
-                    .foregroundColor(.white)
+                    .foregroundColor(AppColors.Accent.white)
                     .cornerRadius(8)
             }
             .padding(.top, 8)

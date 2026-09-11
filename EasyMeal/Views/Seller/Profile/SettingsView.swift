@@ -4,7 +4,7 @@
 //
 //  Created by Mateus Rodrigues on 11/02/26.
 //
-
+//MARK: MATT REMOVER
 import SwiftUI
 import Combine
 
@@ -39,12 +39,12 @@ struct SettingsView: View {
                     Button("Limpar Cache") {
                         // Implementar limpeza de cache
                     }
-                    .foregroundColor(.blue)
+                    .foregroundColor(AppColors.Accent.primary)
                     
                     Button("Exportar Dados") {
                         // Implementar exportação
                     }
-                    .foregroundColor(.blue)
+                    .foregroundColor(AppColors.Accent.primary)
                 }
             }
             .navigationTitle("Configurações")

@@ -13,7 +13,7 @@ struct ProfileRecentOrdersSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                SectionHeader(title: "Pedidos Recentes", icon: "clock.fill")
+                SectionHeader(title: "Pedidos Recentes", icon: AppIcons.TabBar.clock)
                 
                 Spacer()
                 
@@ -21,7 +21,7 @@ struct ProfileRecentOrdersSection: View {
                     HStack(spacing: 4) {
                         Text("Ver todos")
                             .font(.caption)
-                        Image(systemName: "chevron.right")
+                        Image(systemName: AppIcons.Misc.chevronRight)
                             .font(.caption2)
                     }
                     .foregroundColor(.appAccent)

@@ -22,17 +22,17 @@ struct MenuTab: View {
                     .frame(maxWidth: .infinity, minHeight: 200)
             } else if viewModel.menuItems.isEmpty {
                 VStack(spacing: 20) {
-                    Image(systemName: "menucard")
+                    Image(systemName: AppIcons.Business.menuIcon)
                         .font(.system(size: 50))
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                     
                     Text("Cardápio não disponível")
                         .font(.headline)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                     
                     Text("Este comerciante ainda não cadastrou seu cardápio")
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                         .multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity, minHeight: 200)

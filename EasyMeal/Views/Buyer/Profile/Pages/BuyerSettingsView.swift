@@ -4,7 +4,7 @@
 //
 //  Created by Mateus Rodrigues on 11/02/26.
 //
-
+//MARK: MATT REMOVER
 import SwiftUI
 
 struct BuyerSettingsView: View {
@@ -39,19 +39,19 @@ struct BuyerSettingsView: View {
                     Button("Limpar Cache") {
                         clearCache()
                     }
-                    .foregroundColor(.blue)
+                    .foregroundColor(AppColors.Accent.primary)
                     
                     Button("Exportar Meus Dados") {
                         exportData()
                     }
-                    .foregroundColor(.blue)
+                    .foregroundColor(AppColors.Accent.primary)
                 }
                 
                 Section {
                     HStack {
-                        Image(systemName: "info.circle")
+                        Image(systemName: AppIcons.Status.info)
                         Text("Versão 1.0.0")
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                     }
                 }
             }

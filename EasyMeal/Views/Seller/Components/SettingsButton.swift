@@ -26,9 +26,9 @@ struct SettingsButton: View {
                 
                 Spacer()
                 
-                Image(systemName: "chevron.right")
+                Image(systemName: AppIcons.Misc.chevronRight)
                     .font(.caption)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
             }
             .padding(.vertical, 10)
         }

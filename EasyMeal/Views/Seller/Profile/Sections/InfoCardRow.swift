@@ -17,13 +17,13 @@ struct InfoCardRow: View {
         Button(action: action) {
             HStack(spacing: 14) {
                 Image(systemName: icon)
-                    .foregroundColor(.blue).font(.body).frame(width: 28)
+                    .foregroundColor(AppColors.Accent.primary).font(.body).frame(width: 28)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.subheadline)
-                    Text(value).font(.caption).foregroundColor(.gray)
+                    Text(value).font(.caption).foregroundColor(AppColors.Accent.disabled)
                 }
                 Spacer()
-                Image(systemName: "chevron.right").font(.caption).foregroundColor(.gray)
+                Image(systemName: AppIcons.Misc.chevronRight).font(.caption).foregroundColor(AppColors.Accent.disabled)
             }
             .padding(.horizontal, 16).padding(.vertical, 12)
         }

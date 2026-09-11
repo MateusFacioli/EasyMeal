@@ -31,10 +31,10 @@ struct SellerProfileHeaderSection: View {
                 }
                 
                 Button(action: onEditTap) {
-                    Image(systemName: "pencil.circle.fill")
+                    Image(systemName: AppIcons.Navigation.edit)
                         .font(.title2)
-                        .foregroundColor(.white)
-                        .background(Circle().fill(Color.blue))
+                        .foregroundColor(AppColors.Accent.white)
+                        .background(Circle().fill(AppColors.Accent.primary))
                 }
             }
             
@@ -42,7 +42,7 @@ struct SellerProfileHeaderSection: View {
                 Text(seller?.businessName ?? user?.name ?? "Seu Negócio")
                     .font(.title2).fontWeight(.bold)
                 Text(user?.email ?? "email@exemplo.com")
-                    .font(.caption).foregroundColor(.gray)
+                    .font(.caption).foregroundColor(AppColors.Accent.disabled)
             }
             
             if let rating = seller?.rating, rating > 0 {
@@ -57,29 +57,29 @@ struct SellerProfileHeaderSection: View {
     }
     
     private var defaultAvatar: some View {
-        Image(systemName: "storefront.circle.fill")
+        Image(systemName: AppIcons.Business.storeCircle)
             .resizable()
             .aspectRatio(contentMode: .fill)
             .frame(width: 100, height: 100)
-            .foregroundColor(.blue)
-            .background(Circle().fill(Color.blue.opacity(0.1)))
+            .foregroundColor(AppColors.Accent.primary)
+            .background(Circle().fill(AppColors.Background.gradientBlue))
     }
     
     private var ratingBadge: some View {
         HStack(spacing: 5) {
-            Image(systemName: "star.fill").font(.caption).foregroundColor(.orange)
+            Image(systemName: AppIcons.Food.star).font(.caption).foregroundColor(AppColors.Accent.tertiary)
             Text(seller?.formattedRating ?? "0.0")
                 .font(.caption).fontWeight(.semibold)
             Text("(\(seller?.totalReviews ?? 0) avaliações)")
-                .font(.caption2).foregroundColor(.gray)
+                .font(.caption2).foregroundColor(AppColors.Accent.disabled)
         }
     }
     
     private var onlineStatusToggle: some View {
         VStack(spacing: 8) {
             HStack {
-                Image(systemName: isOnline ? "checkmark.circle.fill" : "xmark.circle.fill")
-                    .foregroundColor(isOnline ? .green : .red)
+                Image(systemName: isOnline ? AppIcons.Navigation.checkmark : AppIcons.Navigation.close)
+                    .foregroundColor(isOnline ? AppColors.Accent.secondary : AppColors.Accent.danger)
                 Text("Status do Negócio").font(.headline)
                 Spacer()
                 Toggle("", isOn: $isOnline)
@@ -93,10 +93,10 @@ struct SellerProfileHeaderSection: View {
                  ? "Seu negócio está visível para clientes próximos"
                  : "Seu negócio não está visível para clientes")
                 .font(.caption)
-                .foregroundColor(isOnline ? .green : .red)
+                .foregroundColor(isOnline ? AppColors.Accent.secondary : AppColors.Accent.danger)
         }
         .padding()
-        .background(Color(.systemBackground))
+        .background(AppColors.Background.primary)
         .cornerRadius(12)
     }
 }

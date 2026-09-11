@@ -30,11 +30,11 @@ struct RecentOrderCard: View {
                 
                 Text("Pedido #\(order.id.suffix(6))")
                     .font(.caption)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
                 
                 Text(order.createdAt.formatted(date: .abbreviated, time: .shortened))
                     .font(.caption2)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
             }
             
             Spacer()
@@ -55,8 +55,8 @@ struct RecentOrderCard: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(Color(.systemBackground))
+        .background(AppColors.Background.secondary)
         .cornerRadius(12)
-        .shadow(color: .black.opacity(0.04), radius: 4, x: 0, y: 2)
+        .shadow(color: AppColors.Accent.black, radius: 4, x: 0, y: 2)
     }
 }

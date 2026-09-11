@@ -24,18 +24,18 @@ struct CategoryChip: View {
                     .font(.caption2)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
-                    .background(isSelected ? Color.white : Color.gray.opacity(0.2))
-                    .foregroundColor(isSelected ? .blue : .gray)
+                    .background(isSelected ? AppColors.Accent.white : AppColors.Background.gradientGray)
+                    .foregroundColor(isSelected ? AppColors.Accent.primary : AppColors.Accent.disabled)
                     .cornerRadius(10)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(isSelected ? Color.blue : Color(.systemGray6))
-            .foregroundColor(isSelected ? .white : .primary)
+            .background(isSelected ? AppColors.Accent.primary :AppColors.SystemGray.gray6)
+            .foregroundColor(isSelected ? AppColors.Accent.white : AppColors.Text.primary)
             .cornerRadius(20)
             .overlay(
                 RoundedRectangle(cornerRadius: 20)
-                    .stroke(isSelected ? Color.blue : Color.clear, lineWidth: 1)
+                    .stroke(isSelected ? AppColors.Accent.primary : AppColors.Accent.noColor, lineWidth: 1)
             )
         }
     }

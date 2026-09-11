@@ -47,24 +47,24 @@ struct OrdersView: View {
                 .padding(.horizontal)
                 .padding(.vertical, 10)
             }
-            .background(Color(.systemBackground))
+            .background(AppColors.Background.primary)
             
             // Lista de Pedidos
             if filteredOrders.isEmpty {
                 VStack(spacing: 20) {
-                    Image(systemName: "cart.badge.plus")
+                    Image(systemName: AppIcons.Business.cartPlus.description)
                         .font(.system(size: 60))
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                     
                     Text("Nenhum pedido encontrado")
                         .font(.headline)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                     
                     if selectedFilter != .all {
                         Button("Mostrar Todos") {
                             selectedFilter = .all
                         }
-                        .foregroundColor(.blue)
+                        .foregroundColor(AppColors.Accent.primary)
                     }
                 }
                 .frame(maxHeight: .infinity)
@@ -81,34 +81,34 @@ struct OrdersView: View {
                                     Button {
                                         confirmOrder(order)
                                     } label: {
-                                        Label("Confirmar", systemImage: "checkmark.circle")
+                                        Label("Confirmar", systemImage: AppIcons.Navigation.checkmarkCircle)
                                     }
-                                    .tint(.green)
+                                    .tint(AppColors.Accent.secondary)
                                     
                                     Button {
                                         cancelOrder(order)
                                     } label: {
-                                        Label("Cancelar", systemImage: "xmark.circle")
+                                        Label("Cancelar", systemImage: AppIcons.Navigation.closeIcon)
                                     }
-                                    .tint(.red)
+                                    .tint(AppColors.Accent.danger)
                                 }
                                 
                                 if order.status == .confirmed {
                                     Button {
                                         startPreparing(order)
                                     } label: {
-                                        Label("Preparar", systemImage: "timer")
+                                        Label("Preparar", systemImage: AppIcons.Misc.timer)
                                     }
-                                    .tint(.orange)
+                                    .tint(AppColors.Accent.tertiary)
                                 }
                                 
                                 if order.status == .preparing {
                                     Button {
                                         markAsReady(order)
                                     } label: {
-                                        Label("Pronto", systemImage: "checkmark")
+                                        Label("Pronto", systemImage: AppIcons.Navigation.checkmarkIcon)
                                     }
-                                    .tint(.blue)
+                                    .tint(AppColors.Accent.primary)
                                 }
                             }
                     }
@@ -122,18 +122,18 @@ struct OrdersView: View {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Menu {
                     Button(action: { viewModel.loadOrders(refresh: true) }) {
-                        Label("Atualizar", systemImage: "arrow.clockwise")
+                        Label("Atualizar", systemImage: AppIcons.Navigation.refresh)
                     }
                     
                     Button(action: {}) {
-                        Label("Relatório", systemImage: "chart.bar.doc.horizontal")
+                        Label("Relatório", systemImage: AppIcons.Business.chart)
                     }
                     
                     Button(action: {}) {
-                        Label("Filtrar por Data", systemImage: "calendar")
+                        Label("Filtrar por Data", systemImage: AppIcons.Business.calendar)
                     }
                 } label: {
-                    Image(systemName: "ellipsis.circle")
+                    Image(systemName: AppIcons.Navigation.menuIcon)
                 }
             }
         }

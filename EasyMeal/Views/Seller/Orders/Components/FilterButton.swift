@@ -25,15 +25,15 @@ struct FilterButton: View {
                     .font(.caption2)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2)
-                    .background(isSelected ? Color.blue : Color.gray.opacity(0.3))
-                    .foregroundColor(isSelected ? .white : .primary)
+                    .background(isSelected ? AppColors.Accent.primary : AppColors.Background.gradientGray)
+                    .foregroundColor(isSelected ? AppColors.Accent.white : .primary)
                     .cornerRadius(10)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(isSelected ? Color.blue.opacity(0.1) : Color(.systemGray6))
+            .background(isSelected ? AppColors.Background.gradientBlue : Color(.systemGray6))
             .cornerRadius(15)
         }
-        .foregroundColor(isSelected ? .blue : .primary)
+        .foregroundColor(isSelected ? AppColors.Accent.primary : .primary)
     }
 }

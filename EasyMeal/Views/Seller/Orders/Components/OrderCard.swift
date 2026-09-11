@@ -21,7 +21,7 @@ struct OrderCard: View {
                     
                     Text(order.customerName)
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                 }
                 
                 Spacer()
@@ -32,7 +32,7 @@ struct OrderCard: View {
                     
                     Text(order.createdAt, style: .time)
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                 }
             }
             
@@ -43,27 +43,27 @@ struct OrderCard: View {
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(statusColor(for: order.status))
-                    .foregroundColor(.white)
+                    .foregroundColor(AppColors.Accent.white)
                     .cornerRadius(4)
                 
                 Spacer()
                 
                 Text("\(order.items.count) itens")
                     .font(.caption)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
             }
             
             // Itens
             if let firstItem = order.items.first {
                 Text("• \(firstItem.name)")
                     .font(.caption)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
                     .lineLimit(1)
                 
                 if order.items.count > 1 {
                     Text("+ \(order.items.count - 1) mais")
                         .font(.caption2)
-                        .foregroundColor(.blue)
+                        .foregroundColor(AppColors.Accent.primary)
                 }
             }
             
@@ -75,21 +75,21 @@ struct OrderCard: View {
                     Text(paymentMethod)
                         .font(.caption)
                 }
-                .foregroundColor(.gray)
+                .foregroundColor(AppColors.Accent.disabled)
             }
         }
         .padding()
-        .background(Color(.systemBackground))
+        .background(AppColors.Background.secondary)
         .cornerRadius(12)
-        .shadow(color: Color.black.opacity(0.05), radius: 5)
+        .shadow(color: AppColors.Accent.black, radius: 5)
     }
     
     private func paymentIcon(for method: String) -> String {
         switch method.lowercased() {
-        case "pix": return "qrcode"
-        case "cartão": return "creditcard"
-        case "dinheiro": return "banknote"
-        default: return "creditcard"
+        case "pix": return AppIcons.Business.qrCode
+        case "cartão": return AppIcons.Payment.creditCardIcon
+        case "dinheiro": return AppIcons.Payment.moneyIcon
+        default: return AppIcons.Payment.creditCardIcon
         }
     }
 }

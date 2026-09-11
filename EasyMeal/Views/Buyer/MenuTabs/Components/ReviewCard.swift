@@ -16,12 +16,12 @@ struct ReviewCard: View {
             HStack {
                 // Avatar
                 Circle()
-                    .fill(Color.blue.opacity(0.2))
+                    .fill(AppColors.Background.gradientBlue)
                     .frame(width: 40, height: 40)
                     .overlay(
                         Text(review.userName.prefix(1))
                             .font(.headline)
-                            .foregroundColor(.blue)
+                            .foregroundColor(AppColors.Accent.primary)
                     )
                 
                 VStack(alignment: .leading, spacing: 4) {
@@ -31,7 +31,7 @@ struct ReviewCard: View {
                     
                     Text(review.date, style: .date)
                         .font(.caption2)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                 }
                 
                 Spacer()
@@ -39,9 +39,9 @@ struct ReviewCard: View {
                 // Rating
                 HStack(spacing: 2) {
                     ForEach(0..<5) { index in
-                        Image(systemName: index < review.rating ? "star.fill" : "star")
+                        Image(systemName: index < review.rating ? AppIcons.Food.star : AppIcons.Food.starIcon)
                             .font(.caption2)
-                            .foregroundColor(.orange)
+                            .foregroundColor(AppColors.Accent.tertiary)
                     }
                 }
             }
@@ -62,7 +62,7 @@ struct ReviewCard: View {
                                         .resizable()
                                         .aspectRatio(contentMode: .fill)
                                 } placeholder: {
-                                    Color.gray.opacity(0.2)
+                                    AppColors.Background.gradientGray
                                 }
                                 .frame(width: 80, height: 80)
                                 .cornerRadius(8)
@@ -78,24 +78,24 @@ struct ReviewCard: View {
                     Divider()
                     
                     HStack {
-                        Image(systemName: "arrow.turn.right.down")
+                        Image(systemName: AppIcons.Misc.arrowTurnRight)
                             .font(.caption2)
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                         
                         Text("Resposta do comerciante")
                             .font(.caption)
-                            .foregroundColor(.blue)
+                            .foregroundColor(AppColors.Accent.primary)
                         
                         Spacer()
                         
                         Text(reply.date, style: .date)
                             .font(.caption2)
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                     }
                     
                     Text(reply.comment)
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                         .padding(.leading, 20)
                 }
             }
@@ -104,19 +104,19 @@ struct ReviewCard: View {
             HStack {
                 Button(action: {}) {
                     HStack {
-                        Image(systemName: "hand.thumbsup")
+                        Image(systemName: AppIcons.Misc.thumbsUp)
                         Text("Útil")
                     }
                     .font(.caption)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
                 }
                 
                 Button(action: {}) {
                     HStack {
-                        Image(systemName: "flag")
+                        Image(systemName: AppIcons.Misc.flag)
                     }
                     .font(.caption)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
                 }
                 .padding(.leading)
                 
@@ -125,13 +125,13 @@ struct ReviewCard: View {
                 if review.helpfulCount > 0 {
                     Text("\(review.helpfulCount) pessoas acharam útil")
                         .font(.caption2)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                 }
             }
         }
         .padding()
-        .background(Color(.systemBackground))
+        .background(AppColors.Background.secondary)
         .cornerRadius(15)
-        .shadow(color: Color.black.opacity(0.05), radius: 5)
+        .shadow(color: AppColors.Accent.black, radius: 5)
     }
 }

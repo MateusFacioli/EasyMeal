@@ -18,28 +18,28 @@ struct InfoCard: View {
             HStack {
                 Image(systemName: icon)
                     .font(.title2)
-                    .foregroundColor(.blue)
+                    .foregroundColor(AppColors.Accent.primary)
                     .frame(width: 30)
                 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.subheadline)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                     
                     Text(value)
                         .font(.body)
-                        .foregroundColor(.primary)
+                        .foregroundColor(AppColors.Text.primary)
                         .lineLimit(2)
                 }
                 
                 Spacer()
                 
-                Image(systemName: "chevron.right")
+                Image(systemName: AppIcons.Misc.chevronRight)
                     .font(.caption)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
             }
             .padding()
-            .background(Color(.systemGray6))
+            .background(AppColors.SystemGray.gray6)
             .cornerRadius(10)
         }
     }

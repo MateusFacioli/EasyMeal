@@ -19,7 +19,7 @@ struct OrderHistoryCard: View {
                     
                     Text("Pedido #\(order.id.prefix(8))")
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                 }
                 
                 Spacer()
@@ -30,7 +30,7 @@ struct OrderHistoryCard: View {
                     
                     Text(order.createdAt, style: .date)
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                 }
             }
             
@@ -42,14 +42,14 @@ struct OrderHistoryCard: View {
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(statusColor(for: order.status))
-                        .foregroundColor(.white)
+                        .foregroundColor(AppColors.Accent.white)
                         .cornerRadius(4)
                     
                     Spacer()
                     
                     if order.status == .delivered {
-                        Image(systemName: "checkmark.circle.fill")
-                            .foregroundColor(.green)
+                        Image(systemName: AppIcons.Navigation.checkmark)
+                            .foregroundColor(AppColors.Accent.secondary)
                     }
                 }
                 
@@ -62,12 +62,12 @@ struct OrderHistoryCard: View {
                 HStack {
                     Text("• \(firstItem.name)")
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                     
                     if order.items.count > 1 {
                         Text("+ \(order.items.count - 1) mais")
                             .font(.caption2)
-                            .foregroundColor(.blue)
+                            .foregroundColor(AppColors.Accent.primary)
                     }
                     
                     Spacer()
@@ -79,16 +79,16 @@ struct OrderHistoryCard: View {
                         .font(.caption2)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(Color.blue.opacity(0.1))
-                        .foregroundColor(.blue)
+                        .background(AppColors.Background.gradientBlue)
+                        .foregroundColor(AppColors.Accent.primary)
                         .cornerRadius(4)
                     }
                 }
             }
         }
         .padding()
-        .background(Color(.systemBackground))
+        .background(AppColors.Background.secondary)
         .cornerRadius(12)
-        .shadow(color: Color.black.opacity(0.05), radius: 5)
+        .shadow(color: AppColors.Accent.black, radius: 5)
     }
 }

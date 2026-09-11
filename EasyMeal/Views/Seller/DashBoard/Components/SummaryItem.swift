@@ -16,7 +16,7 @@ struct SummaryItem: View {
         VStack(alignment: .center, spacing: 5) {
             Text(title)
                 .font(.caption)
-                .foregroundColor(.gray)
+                .foregroundColor(AppColors.Accent.disabled)
             
             Text(value)
                 .font(.title2)
@@ -25,7 +25,7 @@ struct SummaryItem: View {
             if let change = change {
                 Text(change)
                     .font(.caption2)
-                    .foregroundColor(change.hasPrefix("+") ? .green : .red)
+                    .foregroundColor(change.hasPrefix("+") ? AppColors.Accent.secondary : AppColors.Accent.danger)
             }
         }
         .frame(maxWidth: .infinity)

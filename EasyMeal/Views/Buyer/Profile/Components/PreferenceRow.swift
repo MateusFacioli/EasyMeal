@@ -27,12 +27,12 @@ struct PreferenceRow: View {
             
             Text(value)
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundColor(AppColors.Text.secondary)
                 .fontWeight(.medium)
             
-            Image(systemName: "chevron.right")
+            Image(systemName: AppIcons.Misc.chevronRight)
                 .font(.caption)
-                .foregroundColor(.gray)
+                .foregroundColor(AppColors.Accent.disabled)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)

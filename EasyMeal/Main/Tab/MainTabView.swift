@@ -29,10 +29,10 @@ struct MainTabView: View {
                         .scaleEffect(1.5)
                     Text("Carregando seu perfil...")
                         .font(.headline)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                     Text("Isso pode levar alguns segundos")
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                 }
                 .onAppear {
                     if !hasAttemptedLoad {

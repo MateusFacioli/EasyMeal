@@ -26,7 +26,7 @@ struct PhoneVerificationView: View {
                      , text: $phoneNumber)
                 .keyboardType(.phonePad)
                 .padding()
-                .background(Color.gray.opacity(0.1))
+                .background(AppColors.Background.gradientGray)
                 .cornerRadius(10)
                 .disabled(isCodeSent)
                 .opacity(isCodeSent ? 0.5 : 1.0)
@@ -35,18 +35,18 @@ struct PhoneVerificationView: View {
                 TextField("Código SMS", text: $verificationCode)
                     .keyboardType(.numberPad)
                     .padding()
-                    .background(Color.gray.opacity(0.1))
+                    .background(AppColors.Background.gradientGray)
                     .cornerRadius(10)
             }
             
             if let error = errorMessage {
                 Text(error)
-                    .foregroundColor(.red)
+                    .foregroundColor(AppColors.Accent.danger)
                     .font(.caption)
             }
             if let success = successMessage {
                 Text(success)
-                    .foregroundColor(.green)
+                    .foregroundColor(AppColors.Accent.secondary)
                     .font(.caption)
             }
             
@@ -61,8 +61,8 @@ struct PhoneVerificationView: View {
                 .disabled(phoneNumber.trimmingCharacters(in: .whitespaces).isEmpty || isLoading)
                 .frame(maxWidth: .infinity)
                 .padding()
-                .background((!phoneNumber.isEmpty && !isLoading) ? Color.blue : Color.gray)
-                .foregroundColor(.white)
+                .background((!phoneNumber.isEmpty && !isLoading) ? AppColors.Accent.primary : AppColors.Accent.disabled)
+                .foregroundColor(AppColors.Accent.white)
                 .cornerRadius(10)
             } else {
                 Button("Verificar Código") {
@@ -71,8 +71,8 @@ struct PhoneVerificationView: View {
                 .disabled(verificationCode.trimmingCharacters(in: .whitespaces).count != 6 || isLoading)
                 .frame(maxWidth: .infinity)
                 .padding()
-                .background((verificationCode.count == 6 && !isLoading) ? Color.green : Color.gray)
-                .foregroundColor(.white)
+                .background((verificationCode.count == 6 && !isLoading) ? AppColors.Accent.secondary : AppColors.Accent.disabled)
+                .foregroundColor(AppColors.Accent.white)
                 .cornerRadius(10)
             }
             

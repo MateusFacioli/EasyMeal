@@ -15,14 +15,14 @@ struct NavigationBarView: View {
         PageToolbarView(
             title: "Home",
             subtitle: "Encontre comércios perto de você",
-            icon: "magnifyingglass",
+            icon: AppIcons.TabBar.discover,
             leadingAction: ToolbarAction(
-                icon: "location.fill",
+                icon: AppIcons.Location.currentLocation,
                 title: "Localização",
                 action: onLocationTap
             ),
             trailingAction: ToolbarAction(
-                icon: "slider.horizontal.3",
+                icon: AppIcons.Misc.filter,
                 title: "Filtros",
                 action: onFilterTap
             ),

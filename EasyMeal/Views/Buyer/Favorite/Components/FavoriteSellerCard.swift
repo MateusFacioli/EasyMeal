@@ -24,31 +24,31 @@ struct FavoriteSellerCard: View {
                             .resizable()
                             .aspectRatio(contentMode: .fill)
                     } placeholder: {
-                        Image(systemName: "storefront.circle.fill")
+                        Image(systemName: AppIcons.Business.storeCircle)
                             .resizable()
                             .aspectRatio(contentMode: .fit)
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                     }
                     .frame(width: 80, height: 80)
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                 } else {
-                    Image(systemName: "storefront.circle.fill")
+                    Image(systemName: AppIcons.Business.storeCircle)
                         .resizable()
                         .aspectRatio(contentMode: .fit)
                         .frame(width: 80, height: 80)
-                        .foregroundColor(.blue)
-                        .background(Color.blue.opacity(0.1))
+                        .foregroundColor(AppColors.Accent.primary)
+                        .background(AppColors.Background.gradientBlue)
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
                 
                 // Status Online
                 if seller.isOnline {
                     Circle()
-                        .fill(Color.green)
+                        .fill(AppColors.Accent.secondary)
                         .frame(width: 12, height: 12)
                         .overlay(
                             Circle()
-                                .stroke(Color.white, lineWidth: 2)
+                                .stroke(AppColors.Accent.white, lineWidth: 2)
                         )
                 }
             }
@@ -62,8 +62,7 @@ struct FavoriteSellerCard: View {
                     Spacer()
                     
                     Button(action: { showingRemoveAlert = true }) {
-                        Image(systemName: "heart.fill")
-                            .foregroundColor(.red)
+                        Image(systemName: AppIcons.TabBar.favorites)
                     }
                     .buttonStyle(.plain)
                 }
@@ -71,7 +70,7 @@ struct FavoriteSellerCard: View {
                 if !seller.safeDescription.isEmpty {
                     Text(seller.safeDescription)
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                         .lineLimit(2)
                 }
                 
@@ -79,9 +78,9 @@ struct FavoriteSellerCard: View {
                 HStack(spacing: 15) {
                     if seller.safeRating > 0 {
                         HStack(spacing: 2) {
-                            Image(systemName: "star.fill")
+                            Image(systemName: AppIcons.Food.star)
                                 .font(.caption2)
-                                .foregroundColor(.orange)
+                                .foregroundColor(AppColors.Accent.tertiary)
                             
                             Text(seller.formattedRating)
                                 .font(.caption2)
@@ -91,33 +90,33 @@ struct FavoriteSellerCard: View {
                     
                     if let distance = seller.distance {
                         HStack(spacing: 2) {
-                            Image(systemName: "location.fill")
+                            Image(systemName: AppIcons.Location.currentLocation)
                                 .font(.caption2)
-                                .foregroundColor(.gray)
+                                .foregroundColor(AppColors.Accent.disabled)
                             
                             Text(String(format: "%.1f km", distance))
                                 .font(.caption2)
-                                .foregroundColor(.gray)
+                                .foregroundColor(AppColors.Accent.disabled)
                         }
                     }
                 }
                 
                 // Status de Disponibilidade
                 HStack {
-                    Image(systemName: seller.isAvailableNow ? "checkmark.circle.fill" : "xmark.circle.fill")
+                    Image(systemName: seller.isAvailableNow ? AppIcons.Navigation.checkmark : AppIcons.Navigation.close)
                         .font(.caption2)
-                        .foregroundColor(seller.isAvailableNow ? .green : .red)
+                        .foregroundColor(seller.isAvailableNow ? AppColors.Accent.secondary : AppColors.Accent.danger)
                     
                     Text(seller.isAvailableNow ? "Disponível agora" : "Indisponível")
                         .font(.caption2)
-                        .foregroundColor(seller.isAvailableNow ? .green : .red)
+                        .foregroundColor(seller.isAvailableNow ? AppColors.Accent.secondary : AppColors.Accent.danger)
                 }
             }
         }
         .padding()
-        .background(Color(.systemBackground))
+        .background(AppColors.Background.secondary)
         .cornerRadius(15)
-        .shadow(color: Color.black.opacity(0.05), radius: 5)
+        .shadow(color: AppColors.Accent.black, radius: 5)
         .alert("Remover dos Favoritos", isPresented: $showingRemoveAlert) {
             Button("Cancelar", role: .cancel) { }
             Button("Remover", role: .destructive) {

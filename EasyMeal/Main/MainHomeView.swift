@@ -28,17 +28,14 @@ struct MainHomeView: View {
                         .scaledToFit()
                         .clipShape(Circle())
                         .frame(width: 160, height: 160)
-                        .shadow(color: Color.accentColor.opacity(0.16), radius: 12, y: 8)
-//                        .font(.system(size: 60))
-//                        .foregroundColor(.blue)
-                    
+                        .shadow(color: AppColors.Accent.primary.opacity(0.16), radius: 12, y: 8)
                     Text("EasyMeal")
                         .font(.largeTitle)
                         .fontWeight(.bold)
                     
                     Text("Conectando comerciantes e clientes")
                         .font(.subheadline)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                 }
                 .padding(.top, 50)
                 
@@ -54,10 +51,10 @@ struct MainHomeView: View {
                             navigateToSignup = true
                         }) {
                             UserTypeCard(
-                                icon: "storefront.fill",
+                                icon: AppIcons.Business.store,
                                 title: "Sou Comerciante",
                                 subtitle: "Vendo alimentos ou bebidas",
-                                color: .blue
+                                color: AppColors.Accent.primary
                             )
                         }
                         
@@ -66,10 +63,10 @@ struct MainHomeView: View {
                             navigateToSignup = true
                         }) {
                             UserTypeCard(
-                                icon: "person.fill",
+                                icon: AppIcons.TabBar.profile,
                                 title: "Sou Cliente",
                                 subtitle: "Quero comprar alimentos",
-                                color: .green
+                                color: AppColors.Accent.tertiary
                             )
                         }
                     }
@@ -80,7 +77,7 @@ struct MainHomeView: View {
                 
                 NavigationLink(destination: LoginView().environmentObject(authViewModel)) {
                     Text("Já tem uma conta? Entre aqui")
-                        .foregroundColor(.blue)
+                        .foregroundColor(AppColors.Accent.primary)
                 }
                 .padding(.bottom, 30)
             }

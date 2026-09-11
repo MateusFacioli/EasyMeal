@@ -14,14 +14,14 @@ struct BuyerTabView: View {
         TabView(selection: $selectedTab) {
             BuyerHomeView()
                 .tabItem {
-                    Label("Descobrir", systemImage: "magnifyingglass")
+                    Label("Descobrir", systemImage: AppIcons.TabBar.discover)
                 }
                 .tag(0)
             VStack(spacing: 0) {
                 PageToolbarView(
                     title: "Favoritos",
                     subtitle: "Seus estabelecimentos favoritos",
-                    icon: "heart.fill",
+                    icon: AppIcons.TabBar.favorites,
                     showShadow: true,
                     userType: .buyer
                 )
@@ -29,38 +29,38 @@ struct BuyerTabView: View {
                 FavoritesView()
             }
                 .tabItem {
-                    Label("Favoritos", systemImage: "heart.fill")
+                    Label("Favoritos", systemImage: AppIcons.TabBar.favorites)
                 }
                 .tag(1)
             VStack(spacing: 0) {
             PageToolbarView(
                 title: "Pedidos",
                 subtitle: "Visualize seus pedidos",
-                icon: "clock.fill",
+                icon: AppIcons.TabBar.clock,
                 userType: .buyer
             )
             .padding(10)
             OrdersHistoryView()
             }
                 .tabItem {
-                    Label("Pedidos", systemImage: "clock.fill")
+                    Label("Pedidos", systemImage: AppIcons.TabBar.clock)
                 }
                 .tag(2)
             VStack(spacing: 0) {
             PageToolbarView(
                 title: "Perfil",
                 subtitle: "Altere seus dados da conta",
-                icon: "person.fill",
+                icon: AppIcons.TabBar.profile,
                 userType: .buyer
             )
             .padding(10)
             BuyerProfileView()
             }
                 .tabItem {
-                    Label("Perfil", systemImage: "person.fill")
+                    Label("Perfil", systemImage: AppIcons.TabBar.profile)
                 }
                 .tag(3)
         }
-        .accentColor(.green)
+        .accentColor(AppColors.Accent.secondary)
     }
 }

@@ -14,7 +14,7 @@ struct RouteInfoItem: View {
         VStack(spacing: 4) {
             Image(systemName: icon).foregroundColor(color).font(.subheadline)
             Text(value).font(.caption).fontWeight(.semibold)
-            Text(label).font(.caption2).foregroundColor(.gray)
+            Text(label).font(.caption2).foregroundColor(AppColors.Accent.disabled)
         }
         .frame(maxWidth: .infinity)
     }

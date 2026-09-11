@@ -21,16 +21,16 @@ struct AboutTab: View {
                     Text("Sobre o Negócio")
                         .font(.headline)
                 } icon: {
-                    Image(systemName: "info.circle.fill")
-                        .foregroundColor(.blue)
+                    Image(systemName: AppIcons.Status.info)
+                        .foregroundColor(AppColors.Accent.primary)
                 }
                 
                 Text(seller.safeDescription.isEmpty ? "Nenhuma descrição fornecida." : seller.safeDescription)
                     .font(.body)
-                    .foregroundColor(seller.safeDescription.isEmpty ? .gray : .primary)
+                    .foregroundColor(seller.safeDescription.isEmpty ? AppColors.Accent.disabled : AppColors.Text.primary)
                     .padding()
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(.systemGray6))
+                    .background(AppColors.SystemGray.gray6)
                     .cornerRadius(10)
             }
             
@@ -40,8 +40,8 @@ struct AboutTab: View {
                     Text("Endereço")
                         .font(.headline)
                 } icon: {
-                    Image(systemName: "location.fill")
-                        .foregroundColor(.red)
+                    Image(systemName: AppIcons.Location.currentLocation)
+                        .foregroundColor(AppColors.Accent.danger)
                 }
                 
                 if let location = seller.currentLocation, let address = location.address, !address.isEmpty {
@@ -49,15 +49,15 @@ struct AboutTab: View {
                         .font(.body)
                         .padding()
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color(.systemGray6))
+                        .background(AppColors.SystemGray.gray6)
                         .cornerRadius(10)
                 } else {
                     Text("Endereço não informado")
                         .font(.body)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                         .padding()
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color(.systemGray6))
+                        .background(AppColors.SystemGray.gray6)
                         .cornerRadius(10)
                 }
             }
@@ -68,14 +68,14 @@ struct AboutTab: View {
                     Text("Contato")
                         .font(.headline)
                 } icon: {
-                    Image(systemName: "phone.fill")
-                        .foregroundColor(.green)
+                    Image(systemName: AppIcons.Communication.phone)
+                        .foregroundColor(AppColors.Accent.secondary)
                 }
                 
                 HStack {
-                    Image(systemName: "envelope.fill")
+                    Image(systemName: AppIcons.Communication.email)
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                         .frame(width: 20)
                     
                     Text(userEmail)
@@ -86,18 +86,18 @@ struct AboutTab: View {
                     Button(action: {
                         sendEmail()
                     }) {
-                        Image(systemName: "paperplane.fill")
-                            .foregroundColor(.blue)
+                        Image(systemName: AppIcons.Communication.paper)
+                            .foregroundColor(AppColors.Accent.primary)
                     }
                 }
                 .padding()
-                .background(Color(.systemGray6))
+                .background(AppColors.SystemGray.gray6)
                 .cornerRadius(10)
                 
                 HStack {
-                    Image(systemName: "phone.fill")
+                    Image(systemName: AppIcons.Communication.phone)
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                         .frame(width: 20)
                     
                     Text(userPhone.formattedPhoneNumber)
@@ -108,12 +108,12 @@ struct AboutTab: View {
                     Button(action: {
                         makePhoneCall()
                     }) {
-                        Image(systemName: "phone.circle.fill")
-                            .foregroundColor(.green)
+                        Image(systemName: AppIcons.Communication.phoneCircle)
+                            .foregroundColor(AppColors.Accent.secondary)
                     }
                 }
                 .padding()
-                .background(Color(.systemGray6))
+                .background(AppColors.SystemGray.gray6)
                 .cornerRadius(10)
             }
             
@@ -124,21 +124,21 @@ struct AboutTab: View {
                         Text("Funcionamento")
                             .font(.headline)
                     } icon: {
-                        Image(systemName: "clock.fill")
-                            .foregroundColor(.orange)
+                        Image(systemName: AppIcons.TabBar.clock)
+                            .foregroundColor(AppColors.Accent.tertiary)
                     }
                     
                     let today = Calendar.current.component(.weekday, from: Date())
                     if let todaySchedule = seller.safeSchedules.first(where: { $0.dayOfWeek == today && $0.isActive }) {
                         HStack {
-                            Image(systemName: "checkmark.circle.fill")
+                            Image(systemName: AppIcons.Navigation.checkmark)
                                 .font(.caption)
-                                .foregroundColor(.green)
+                                .foregroundColor(AppColors.Accent.secondary)
                             
                             Text("Aberto hoje")
                                 .font(.subheadline)
                                 .fontWeight(.medium)
-                                .foregroundColor(.green)
+                                .foregroundColor(AppColors.Accent.secondary)
                             
                             Spacer()
                             
@@ -146,27 +146,27 @@ struct AboutTab: View {
                                 .font(.subheadline)
                         }
                         .padding()
-                        .background(Color.green.opacity(0.1))
+                        .background(AppColors.Background.gradientGreen)
                         .cornerRadius(10)
                     } else {
                         HStack {
-                            Image(systemName: "xmark.circle.fill")
+                            Image(systemName: AppIcons.Navigation.close)
                                 .font(.caption)
-                                .foregroundColor(.red)
+                                .foregroundColor(AppColors.Accent.danger)
                             
                             Text("Fechado hoje")
                                 .font(.subheadline)
                                 .fontWeight(.medium)
-                                .foregroundColor(.red)
+                                .foregroundColor(AppColors.Accent.danger)
                             
                             Spacer()
                             
                             Text("Ver horários completos")
                                 .font(.caption)
-                                .foregroundColor(.blue)
+                                .foregroundColor(AppColors.Accent.primary)
                         }
                         .padding()
-                        .background(Color.red.opacity(0.1))
+                        .background(AppColors.Background.gradientRed)
                         .cornerRadius(10)
                     }
                 }
@@ -179,14 +179,14 @@ struct AboutTab: View {
                         Text("Distância")
                             .font(.headline)
                     } icon: {
-                        Image(systemName: "figure.walk")
-                            .foregroundColor(.purple)
+                        Image(systemName: AppIcons.Navigation.walk)
+                            .foregroundColor(AppColors.Accent.prepared)
                     }
                     
                     HStack {
-                        Image(systemName: "location.fill")
+                        Image(systemName: AppIcons.Location.currentLocation)
                             .font(.caption)
-                            .foregroundColor(.purple)
+                            .foregroundColor(AppColors.Accent.prepared)
                         
                         Text(String(format: "Aproximadamente %.1f km de você", distance))
                             .font(.body)
@@ -200,13 +200,13 @@ struct AboutTab: View {
                                 .font(.caption)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 6)
-                                .background(Color.blue)
-                                .foregroundColor(.white)
+                                .background(AppColors.Accent.primary)
+                                .foregroundColor(AppColors.Accent.white)
                                 .cornerRadius(8)
                         }
                     }
                     .padding()
-                    .background(Color.purple.opacity(0.1))
+                    .background(AppColors.Background.gradientPurple)
                     .cornerRadius(10)
                 }
             }

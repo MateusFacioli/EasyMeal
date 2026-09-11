@@ -12,33 +12,33 @@ struct EmptyOrdersView: View {
     
     var body: some View {
         VStack(spacing: 20) {
-            Image(systemName: "cart")
+            Image(systemName: AppIcons.TabBar.ordersIcon)
                 .font(.system(size: 60))
-                .foregroundColor(.gray)
+                .foregroundColor(AppColors.Accent.disabled)
             
             switch filter {
             case .all:
                 VStack(spacing: 10) {
                     Text("Nenhum pedido ainda")
                         .font(.headline)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                     
                     Text("Faça seu primeiro pedido!")
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                 }
             case .pending:
                 Text("Nenhum pedido em andamento")
                     .font(.headline)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
             case .completed:
                 Text("Nenhum pedido concluído")
                     .font(.headline)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
             case .cancelled:
                 Text("Nenhum pedido cancelado")
                     .font(.headline)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
             }
             
             NavigationLink(destination: BuyerHomeView()) {
@@ -46,8 +46,8 @@ struct EmptyOrdersView: View {
                     .fontWeight(.semibold)
                     .padding(.horizontal, 30)
                     .padding(.vertical, 12)
-                    .background(Color.blue)
-                    .foregroundColor(.white)
+                    .background(AppColors.Accent.primary)
+                    .foregroundColor(AppColors.Accent.white)
                     .cornerRadius(10)
             }
         }

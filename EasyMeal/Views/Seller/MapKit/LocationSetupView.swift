@@ -46,35 +46,35 @@ struct LocationSetupView: View {
                Spacer()
                
                Button(action: { dismiss() }) {
-                   Image(systemName: "xmark.circle.fill")
+                   Image(systemName: AppIcons.Navigation.close)
                        .font(.title2)
-                       .foregroundColor(.gray)
+                       .foregroundColor(AppColors.Accent.disabled)
                }
            }
            .padding(.horizontal)
            .padding(.top, 16)
            .padding(.bottom, 8)
-           .background(Color(.systemBackground))
+           .background(AppColors.Background.secondary)
        }
     
     // MARK: - Search Bar
     private var searchBarView: some View {
         HStack {
-            Image(systemName: "magnifyingglass")
-                .foregroundColor(.gray)
+            Image(systemName: AppIcons.TabBar.discover)
+                .foregroundColor(AppColors.Accent.disabled)
             
             TextField("Buscar endereço ou local...", text: $viewModel.searchQuery)
                 .textFieldStyle(.plain)
             
             if !viewModel.searchQuery.isEmpty {
                 Button(action: { viewModel.clearSearch() }) {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundColor(.gray)
+                    Image(systemName: AppIcons.Navigation.close)
+                        .foregroundColor(AppColors.Accent.disabled)
                 }
             }
         }
         .padding(10)
-        .background(Color(.systemGray6))
+        .background(AppColors.SystemGray.gray6)
         .cornerRadius(10)
         .padding(.horizontal)
         .padding(.vertical, 8)
@@ -87,11 +87,11 @@ struct LocationSetupView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(result.title)
                         .font(.subheadline)
-                        .foregroundColor(.primary)
+                        .foregroundColor(AppColors.Text.primary)
                     if !result.subtitle.isEmpty {
                         Text(result.subtitle)
                             .font(.caption)
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                     }
                 }
             }
@@ -110,13 +110,13 @@ struct LocationSetupView: View {
             ) { item in
                 MapAnnotation(coordinate: item.coordinate) {
                     VStack(spacing: 0) {
-                        Image(systemName: "mappin.circle.fill")
+                        Image(systemName: AppIcons.Location.pin)
                             .font(.title)
-                            .foregroundColor(.red)
-                            .background(Circle().fill(.white).frame(width: 24, height: 24))
-                        Image(systemName: "arrowtriangle.down.fill")
+                            .foregroundColor(AppColors.Accent.danger)
+                            .background(Circle().fill(AppColors.Accent.white).frame(width: 24, height: 24))
+                        Image(systemName: AppIcons.Misc.arrowTriangle)
                             .font(.caption)
-                            .foregroundColor(.red)
+                            .foregroundColor(AppColors.Accent.danger)
                             .offset(y: -2)
                     }
                 }
@@ -124,13 +124,13 @@ struct LocationSetupView: View {
             
             // Ícone central fixo (indica onde será salvo)
             VStack(spacing: 0) {
-                Image(systemName: "mappin.circle.fill")
+                Image(systemName: AppIcons.Location.pin)
                     .font(.title)
-                    .foregroundColor(.red)
+                    .foregroundColor(AppColors.Accent.danger)
                     .shadow(radius: 3)
-                Image(systemName: "arrowtriangle.down.fill")
+                Image(systemName: AppIcons.Misc.arrowTriangle)
                     .font(.caption)
-                    .foregroundColor(.red)
+                    .foregroundColor(AppColors.Accent.danger)
                     .offset(y: -3)
             }
         }
@@ -143,13 +143,13 @@ struct LocationSetupView: View {
             // Coordenadas atuais
             if let location = viewModel.selectedLocation {
                 HStack(spacing: 8) {
-                    Image(systemName: "target")
+                    Image(systemName: AppIcons.Location.target)
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                     Text("Lat: \(String(format: "%.6f", location.latitude))")
-                        .font(.caption).foregroundColor(.gray)
+                        .font(.caption).foregroundColor(AppColors.Accent.disabled)
                     Text("Lng: \(String(format: "%.6f", location.longitude))")
-                        .font(.caption).foregroundColor(.gray)
+                        .font(.caption).foregroundColor(AppColors.Accent.disabled)
                 }
             }
             
@@ -157,10 +157,10 @@ struct LocationSetupView: View {
             Button(action: { viewModel.saveLocation() }) {
                 if viewModel.isLoading {
                     ProgressView()
-                        .tint(.white)
+                        .tint(AppColors.Accent.white)
                 } else {
                     HStack {
-                        Image(systemName: "checkmark.circle.fill")
+                        Image(systemName: AppIcons.Navigation.checkmark)
                         Text("Salvar Localização")
                             .fontWeight(.semibold)
                     }
@@ -168,23 +168,23 @@ struct LocationSetupView: View {
             }
             .frame(maxWidth: .infinity)
             .padding()
-            .background(Color.blue)
-            .foregroundColor(.white)
+            .background(AppColors.Accent.primary)
+            .foregroundColor(AppColors.Accent.white)
             .cornerRadius(10)
             
             // Botão Usar Localização Atual
             Button(action: { viewModel.useCurrentLocation() }) {
                 HStack {
-                    Image(systemName: "location.fill")
+                    Image(systemName: AppIcons.Location.currentLocation)
                     Text("Usar Minha Localização Atual")
                 }
-                .foregroundColor(.blue)
+                .foregroundColor(AppColors.Accent.primary)
             }
         }
         .padding()
-        .background(Color(.systemBackground))
+        .background(AppColors.Background.secondary)
         .cornerRadius(20, corners: [.topLeft, .topRight])
-        .shadow(color: .black.opacity(0.1), radius: 10, y: -2)
+        .shadow(color: AppColors.Accent.black, radius: 10, y: -2)
     }
 }
 

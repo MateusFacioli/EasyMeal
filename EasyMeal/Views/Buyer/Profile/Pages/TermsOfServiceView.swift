@@ -17,7 +17,7 @@ struct TermsOfServiceView: View {
                 
                 Text("Última atualização: 10/02/2024")
                     .font(.caption)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
                 
                 VStack(alignment: .leading, spacing: 15) {
                     Text("1. Aceitação dos Termos")

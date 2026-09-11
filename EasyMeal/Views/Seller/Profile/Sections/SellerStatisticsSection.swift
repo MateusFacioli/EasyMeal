@@ -14,12 +14,12 @@ struct SellerStatisticsSection: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(title: "Estatísticas", icon: "chart.bar.fill")
+            SectionHeader(title: "Estatísticas", icon: AppIcons.Business.chartBar)
             
             HStack(spacing: 12) {
-                StatCard(title: "Vendas", value: "\(totalSales)", icon: "cart.fill", color: .green)
-                StatCard(title: "Avaliações", value: "\(totalReviews)", icon: "star.fill", color: .orange)
-                StatCard(title: "Clientes", value: "\(totalCustomers)", icon: "person.2.fill", color: .blue)
+                StatCard(title: "Vendas", value: "\(totalSales)", icon: AppIcons.TabBar.orders, color: AppColors.Accent.secondary)
+                StatCard(title: "Avaliações", value: "\(totalReviews)", icon: AppIcons.Food.star, color: AppColors.Accent.tertiary)
+                StatCard(title: "Clientes", value: "\(totalCustomers)", icon: AppIcons.Business.clients, color: AppColors.Accent.primary)
             }
         }
         .padding(.horizontal)

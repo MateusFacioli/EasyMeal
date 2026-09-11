@@ -13,7 +13,7 @@ struct ProfileErrorView: View {
     
     var body: some View {
         VStack(spacing: 20) {
-            Image(systemName: "person.crop.circle.badge.exclamationmark")
+            Image(systemName: AppIcons.Misc.personCrop)
                 .font(.system(size: 60))
                 .foregroundColor(.appTextSecondary.opacity(0.5))
             
@@ -30,14 +30,14 @@ struct ProfileErrorView: View {
             
             Button(action: onRetry) {
                 HStack {
-                    Image(systemName: "arrow.clockwise")
+                    Image(systemName: AppIcons.Navigation.refresh)
                     Text("Tentar novamente")
                 }
                 .font(.subheadline)
                 .padding(.horizontal, 24)
                 .padding(.vertical, 12)
                 .background(Color.appAccent)
-                .foregroundColor(.white)
+                .foregroundColor(AppColors.Accent.white)
                 .cornerRadius(10)
             }
         }

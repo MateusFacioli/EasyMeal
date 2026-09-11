@@ -28,11 +28,11 @@ struct EditSellerProfileView: View {
                                     .frame(width: 100, height: 100)
                                     .clipShape(Circle())
                             } else {
-                                Image(systemName: "storefront.circle.fill")
+                                Image(systemName: AppIcons.Business.storeCircle)
                                     .resizable()
                                     .aspectRatio(contentMode: .fit)
                                     .frame(width: 100, height: 100)
-                                    .foregroundColor(.blue)
+                                    .foregroundColor(AppColors.Accent.primary)
                             }
                             
                             PhotosPicker(selection: $selectedPhoto,

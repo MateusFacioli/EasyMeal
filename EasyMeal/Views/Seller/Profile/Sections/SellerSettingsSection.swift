@@ -13,20 +13,20 @@ struct SellerSettingsSection: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(title: "Configurações", icon: "gearshape.fill")
+            SectionHeader(title: "Configurações", icon: AppIcons.Navigation.settings)
             
             VStack(spacing: 0) {
-                SettingsRow(icon: "person.crop.circle.fill", title: "Editar Perfil", color: .blue, action: onEditProfile)
+                SettingsRow(icon: AppIcons.Business.personCircle, title: "Editar Perfil", color: AppColors.Accent.primary, action: onEditProfile)
                 Divider().padding(.leading, 56)
-                SettingsRow(icon: "bell.fill", title: "Notificações", color: .orange, action: onSettings)
+                SettingsRow(icon: AppIcons.Communication.bell, title: "Notificações", color: AppColors.Accent.tertiary, action: onSettings)
                 Divider().padding(.leading, 56)
-                SettingsRow(icon: "creditcard.fill", title: "Pagamentos", color: .green, action: {})
+                SettingsRow(icon: AppIcons.Payment.creditCard, title: "Pagamentos", color: AppColors.Accent.secondary, action: {})
                 Divider().padding(.leading, 56)
-                SettingsRow(icon: "questionmark.circle.fill", title: "Ajuda e Suporte", color: .purple, action: {})
+                SettingsRow(icon: AppIcons.Status.question, title: "Ajuda e Suporte", color: AppColors.Accent.prepared, action: {})
             }
-            .background(Color(.systemBackground))
+            .background(AppColors.Background.primary)
             .cornerRadius(16)
-            .shadow(color: AppColors.Card.shadow, radius: 8, y: 2)
+            .shadow(color: AppColors.Accent.black, radius: 8, y: 2)
         }
         .padding(.horizontal)
         .padding(.top, 20)

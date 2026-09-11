@@ -102,26 +102,26 @@ struct SellerProfileView: View {
         ToolbarItem(placement: .navigationBarTrailing) {
             Menu {
                 Button(action: { showEditProfile = true }) {
-                    Label("Editar Perfil", systemImage: "pencil")
+                    Label("Editar Perfil", systemImage: AppIcons.Navigation.editIcon)
                 }
                 Button(action: { showSettings = true }) {
-                    Label("Configurações", systemImage: "gearshape")
+                    Label("Configurações", systemImage: AppIcons.Navigation.settingsIcon)
                 }
                 Divider()
                 Button(action: {
                     hasLoaded = false
                     loadProfile()
                 }) {
-                    Label("Atualizar", systemImage: "arrow.clockwise")
+                    Label("Atualizar", systemImage: AppIcons.Navigation.refresh)
                 }
                 Divider()
                 Button(role: .destructive, action: { showLogoutAlert = true }) {
-                    Label("Sair", systemImage: "rectangle.portrait.and.arrow.right")
+                    Label("Sair", systemImage: AppIcons.Navigation.logout)
                 }
             } label: {
-                Image(systemName: "ellipsis.circle.fill")
+                Image(systemName: AppIcons.Navigation.menu)
                     .font(.title3)
-                    .foregroundColor(.primary)
+                    .foregroundColor(AppColors.Text.primary)
             }
         }
     }

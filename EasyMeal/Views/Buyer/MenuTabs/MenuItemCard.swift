@@ -20,18 +20,18 @@ struct MenuItemCard: View {
                         .resizable()
                         .aspectRatio(contentMode: .fill)
                 } placeholder: {
-                    Color.gray.opacity(0.2)
+                    AppColors.Background.gradientGray
                 }
                 .frame(width: 80, height: 80)
                 .cornerRadius(10)
             } else {
                 Rectangle()
-                    .fill(Color.gray.opacity(0.2))
+                    .fill(AppColors.Background.gradientGray)
                     .frame(width: 80, height: 80)
                     .cornerRadius(10)
                     .overlay(
-                        Image(systemName: "photo")
-                            .foregroundColor(.gray)
+                        Image(systemName: AppIcons.Communication.photoIcon)
+                            .foregroundColor(AppColors.Accent.disabled)
                     )
             }
             
@@ -42,14 +42,14 @@ struct MenuItemCard: View {
                 
                 Text(item.description)
                     .font(.caption)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
                     .lineLimit(2)
                 
                 HStack {
                     Text(item.formattedPrice)
                         .font(.subheadline)
                         .fontWeight(.bold)
-                        .foregroundColor(.green)
+                        .foregroundColor(AppColors.Accent.secondary)
                     
                     Spacer()
                     
@@ -57,8 +57,8 @@ struct MenuItemCard: View {
                         .font(.caption2)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 2)
-                        .background(Color.orange.opacity(0.1))
-                        .foregroundColor(.orange)
+                        .background(AppColors.Background.gradientOrange)
+                        .foregroundColor(AppColors.Accent.tertiary)
                         .cornerRadius(4)
                 }
             }
@@ -66,22 +66,22 @@ struct MenuItemCard: View {
             Spacer()
             
             if item.isAvailable {
-                Image(systemName: "chevron.right")
+                Image(systemName: AppIcons.Misc.chevronRight)
                     .font(.caption)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
             } else {
                 Text("Indisponível")
                     .font(.caption2)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
-                    .background(Color.red.opacity(0.1))
-                    .foregroundColor(.red)
+                    .background(AppColors.Background.gradientRed)
+                    .foregroundColor(AppColors.Accent.danger)
                     .cornerRadius(4)
             }
         }
         .padding()
-        .background(Color(.systemBackground))
+        .background(AppColors.Background.secondary)
         .cornerRadius(15)
-        .shadow(color: Color.black.opacity(0.05), radius: 5)
+        .shadow(color: AppColors.Accent.black, radius: 5)
     }
 }

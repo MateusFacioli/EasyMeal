@@ -16,11 +16,11 @@ struct ProfileAccountActionsSection: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            SectionHeader(title: "Conta", icon: "person.crop.circle.fill")
+            SectionHeader(title: "Conta", icon: AppIcons.Business.personCircle)
             
             VStack(spacing: 0) {
                 AccountActionRow(
-                    icon: "pencil.circle.fill",
+                    icon: AppIcons.Navigation.edit,
                     title: "Editar Perfil",
                     color: .appAccent,
                     action: onEditProfile
@@ -30,9 +30,9 @@ struct ProfileAccountActionsSection: View {
                     .padding(.leading, 56)
                 
                 AccountActionRow(
-                    icon: "gearshape.fill",
+                    icon: AppIcons.Navigation.settings,
                     title: "Configurações",
-                    color: .gray,
+                    color: AppColors.Accent.disabled,
                     action: onSettings
                 )
                 
@@ -40,9 +40,9 @@ struct ProfileAccountActionsSection: View {
                     .padding(.leading, 56)
                 
                 AccountActionRow(
-                    icon: "questionmark.circle.fill",
+                    icon: AppIcons.Status.question,
                     title: "Ajuda e Suporte",
-                    color: .purple,
+                    color: AppColors.Accent.prepared,
                     action: { /* Implementar */ }
                 )
                 
@@ -50,26 +50,26 @@ struct ProfileAccountActionsSection: View {
                     .padding(.leading, 56)
                 
                 AccountActionRow(
-                    icon: "info.circle.fill",
+                    icon: AppIcons.Status.info,
                     title: "Sobre o EasyMeal",
-                    color: .appSuccess,
+                    color: AppColors.Accent.secondary,
                     action: { /* Implementar */ }
                 )
             }
             .background(Color.appCardBackground)
             .cornerRadius(16)
-            .shadow(color: AppColors.Card.shadow, radius: 8, x: 0, y: 2)
+            .shadow(color: AppColors.Accent.black, radius: 8, x: 0, y: 2)
             
             VStack(spacing: 12) {
                 DangerButton(
-                    icon: "rectangle.portrait.and.arrow.right",
+                    icon: AppIcons.Navigation.logout,
                     title: "Sair da Conta",
                     style: .light,
                     action: onLogout
                 )
                 
                 DangerButton(
-                    icon: "trash",
+                    icon: AppIcons.Business.trash,
                     title: "Excluir Conta",
                     style: .veryLight,
                     action: onDeleteAccount

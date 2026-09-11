@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-
+//MARK: MATT REMOVER MOCK
 struct SellerDashboardView: View {
     @StateObject private var viewModel = SellerDashboardViewModel()
     @EnvironmentObject var authViewModel: AuthViewModel
@@ -39,7 +39,7 @@ struct SellerDashboardView: View {
             }
             .padding(.vertical)
         }
-        .background(Color(.systemGroupedBackground))
+        .background(AppColors.Background.primary)
         .sheet(isPresented: $showWeeklySchedule) {
             WeeklyScheduleView()
         }
@@ -94,24 +94,24 @@ struct SellerDashboardView: View {
             HStack(spacing: 16) {
                 ZStack {
                     Circle()
-                        .fill(viewModel.isOnline ? Color.green : Color.red)
+                        .fill(viewModel.isOnline ? AppColors.Accent.secondary : AppColors.Accent.danger)
                         .frame(width: 56, height: 56)
                     
-                    Image(systemName: viewModel.isOnline ? "antenna.radiowaves.left.and.right" : "antenna.radiowaves.left.and.right.slash")
+                    Image(systemName: viewModel.isOnline ? AppIcons.Status.online : AppIcons.Status.offline)
                         .font(.title2)
-                        .foregroundColor(viewModel.isOnline ? .white : .gray)
+                        .foregroundColor(viewModel.isOnline ? AppColors.Accent.white : AppColors.Accent.disabled)
                 }
                 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(viewModel.isOnline ? "Você está Online" : "Você está Offline")
                         .font(.headline)
-                        .foregroundColor(.primary)
+                        .foregroundColor(AppColors.Text.primary)
                     
                     Text(viewModel.isOnline
                          ? "Seu negócio está visível para clientes próximos"
                          : "Toque para ficar disponível para clientes")
                         .font(.caption)
-                        .foregroundColor(viewModel.isOnline ? .green : .gray)
+                        .foregroundColor(viewModel.isOnline ? AppColors.Accent.secondary : AppColors.Accent.disabled)
                         .lineLimit(2)
                 }
                 
@@ -119,17 +119,17 @@ struct SellerDashboardView: View {
                 
                 // Indicador de status
                 Circle()
-                    .fill(viewModel.isOnline ? Color.green : Color.red)
+                    .fill(viewModel.isOnline ? AppColors.Accent.secondary : AppColors.Accent.danger)
                     .frame(width: 12, height: 12)
                     .overlay(
                         Circle()
-                            .stroke(Color.white, lineWidth: 2)
+                            .stroke(AppColors.Accent.white, lineWidth: 2)
                     )
             }
             .padding()
-            .background(Color(.systemBackground))
+            .background(AppColors.Background.secondary)
             .cornerRadius(16)
-            .shadow(color: .black.opacity(0.05), radius: 8, y: 2)
+            .shadow(color: AppColors.Accent.black, radius: 8, y: 2)
         }
         .padding(.horizontal)
     }
@@ -144,7 +144,7 @@ struct SellerDashboardView: View {
                 NavigationLink(destination: OrdersView()) {
                     Text("Ver Todos")
                         .font(.caption)
-                        .foregroundColor(.blue)
+                        .foregroundColor(AppColors.Accent.primary)
                 }
             }
             
@@ -154,9 +154,9 @@ struct SellerDashboardView: View {
                 }
             }
             .padding()
-            .background(Color(.systemBackground))
+            .background(AppColors.Background.secondary)
             .cornerRadius(16)
-            .shadow(color: .black.opacity(0.05), radius: 5, y: 2)
+            .shadow(color: AppColors.Accent.black, radius: 5, y: 2)
         }
         .padding(.horizontal)
     }
@@ -171,24 +171,24 @@ struct SellerDashboardView: View {
                 columns: [GridItem(.flexible()), GridItem(.flexible())],
                 spacing: 12
             ) {
-                QuickActionButton(title: "Cardápio", icon: "menucard.fill", color: .blue) {
+                QuickActionButton(title: "Cardápio", icon: AppIcons.Business.menu, color: AppColors.Accent.primary) {
                     showMenu = true
                 }
-                QuickActionButton(title: "Agenda", icon: "calendar.badge.clock", color: .orange) {
+                QuickActionButton(title: "Agenda", icon: AppIcons.Business.schedule, color: AppColors.Accent.tertiary) {
                     showWeeklySchedule = true
                 }
-                QuickActionButton(title: "Localização", icon: "location.fill", color: .green) {
+                QuickActionButton(title: "Localização", icon: AppIcons.Location.currentLocation, color: AppColors.Accent.secondary) {
                     showLocation = true
                 }
-                QuickActionButton(title: "Pedidos", icon: "cart.fill", color: .purple) {
+                QuickActionButton(title: "Pedidos", icon: AppIcons.TabBar.orders, color: AppColors.Accent.prepared) {
                     showOrders = true
                 }
-                QuickActionButton(title: "Finanças", icon: "dollarsign.circle.fill", color: .teal) {
+                QuickActionButton(title: "Finanças", icon: AppIcons.Payment.dollar, color: AppColors.Accent.warning) {
                     showFinancial = true
                 }
-                QuickActionButton(title: "Clientes", icon: "person.2.fill", color: .pink) {}
-                QuickActionButton(title: "Estoque", icon: "cube.box.fill", color: .red) {}
-                QuickActionButton(title: "Receber", icon: "qrcode", color: .cyan) {
+                QuickActionButton(title: "Clientes", icon: AppIcons.Business.clients, color: AppColors.Accent.disabled) {}
+                QuickActionButton(title: "Estoque", icon: AppIcons.Business.inventory, color: AppColors.Accent.danger) {}
+                QuickActionButton(title: "Receber", icon: AppIcons.Business.qrCode, color: AppColors.Accent.info) {
                     showReceivePayment = true
                 }
             }
@@ -206,7 +206,7 @@ struct SellerDashboardView: View {
                 Button(action: { showWeeklySchedule = true }) {
                     Text("Ver Todos")
                         .font(.caption)
-                        .foregroundColor(.blue)
+                        .foregroundColor(AppColors.Accent.primary)
                 }
             }
             
@@ -216,9 +216,9 @@ struct SellerDashboardView: View {
                 }
             }
             .padding()
-            .background(Color(.systemBackground))
+            .background(AppColors.Background.secondary)
             .cornerRadius(16)
-            .shadow(color: .black.opacity(0.05), radius: 5, y: 2)
+            .shadow(color: AppColors.Accent.black, radius: 5, y: 2)
         }
         .padding(.horizontal)
     }

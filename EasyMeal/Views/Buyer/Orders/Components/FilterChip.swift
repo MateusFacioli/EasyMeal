@@ -25,15 +25,15 @@ struct FilterChip: View {
                         .font(.caption2)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(isSelected ? Color.white : Color.blue)
-                        .foregroundColor(isSelected ? .blue : .white)
+                        .background(isSelected ? AppColors.Accent.white : AppColors.Accent.primary)
+                        .foregroundColor(isSelected ? AppColors.Accent.primary : AppColors.Accent.white)
                         .cornerRadius(10)
                 }
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(isSelected ? Color.blue : Color(.systemGray6))
-            .foregroundColor(isSelected ? .white : .primary)
+            .background(isSelected ? AppColors.Accent.primary : AppColors.SystemGray.gray6)
+            .foregroundColor(isSelected ? AppColors.Accent.white : AppColors.Text.primary)
             .cornerRadius(20)
         }
     }

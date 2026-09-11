@@ -55,10 +55,10 @@ struct RouteMapViewRepresentable: UIViewRepresentable {
             
             if annotation.title == "Você" {
                 pin?.markerTintColor = .systemBlue
-                pin?.glyphImage = UIImage(systemName: "person.fill")
+                pin?.glyphImage = UIImage(systemName: AppIcons.TabBar.profile)
             } else {
                 pin?.markerTintColor = .systemOrange
-                pin?.glyphImage = UIImage(systemName: "fork.knife")
+                pin?.glyphImage = UIImage(systemName: AppIcons.Food.forkKnife)
             }
             
             return pin

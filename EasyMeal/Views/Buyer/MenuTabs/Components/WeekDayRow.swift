@@ -21,7 +21,7 @@ struct WeekDayRow: View {
                 HStack {
                     if isToday {
                         Circle()
-                            .fill(Color.blue)
+                            .fill(AppColors.Accent.primary)
                             .frame(width: 6, height: 6)
                     }
                     
@@ -33,7 +33,7 @@ struct WeekDayRow: View {
                 
                 Text(hours)
                     .font(.subheadline)
-                    .foregroundColor(isActive ? .primary : .gray)
+                    .foregroundColor(isActive ? AppColors.Text.primary : AppColors.Accent.disabled)
                 
                 Spacer()
                 
@@ -42,8 +42,8 @@ struct WeekDayRow: View {
                         .font(.caption)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 2)
-                        .background(Color.gray.opacity(0.2))
-                        .foregroundColor(.gray)
+                        .background(AppColors.Background.gradientGray)
+                        .foregroundColor(AppColors.Accent.disabled)
                         .cornerRadius(4)
                 }
             }
@@ -53,14 +53,14 @@ struct WeekDayRow: View {
                     Spacer()
                     Text(address)
                         .font(.caption2)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                         .padding(.leading, 100)
                 }
             }
         }
         .padding(.vertical, 8)
         .padding(.horizontal, 12)
-        .background(isToday ? Color.blue.opacity(0.05) : Color.clear)
+        .background(isToday ? AppColors.Background.gradientBlue : AppColors.Accent.noColor)
         .cornerRadius(8)
     }
 }

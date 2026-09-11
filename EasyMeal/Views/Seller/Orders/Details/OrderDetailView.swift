@@ -26,7 +26,7 @@ struct OrderDetailView: View {
                         
                         Text(order.createdAt, style: .date)
                             .font(.caption)
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                     }
                     .padding(.top)
                     
@@ -37,7 +37,7 @@ struct OrderDetailView: View {
                             .padding(.horizontal, 16)
                             .padding(.vertical, 8)
                             .background(statusColor(for: order.status))
-                            .foregroundColor(.white)
+                            .foregroundColor(AppColors.Accent.white)
                             .cornerRadius(20)
                         
                         Spacer()
@@ -53,15 +53,15 @@ struct OrderDetailView: View {
                         Text("Informações do Cliente")
                             .font(.headline)
                         
-                        InfoRow(icon: "person.fill", title: "Estabelecimento",  value: order.customerName, color: .blue)
-                        InfoRow(icon: "phone.fill", title: "Contato", value: order.customerPhone, color: .yellow)
+                        InfoRow(icon: AppIcons.TabBar.profile, title: "Estabelecimento",  value: order.customerName, color: AppColors.Accent.primary)
+                        InfoRow(icon: AppIcons.Communication.phone, title: "Contato", value: order.customerPhone, color: AppColors.Accent.warning)
                         
                         if let notes = order.notes {
-                            InfoRow(icon: "note.text", title: "Notas", value: notes, color: .green)
+                            InfoRow(icon: AppIcons.Communication.note, title: "Notas", value: notes, color: AppColors.Accent.secondary)
                         }
                     }
                     .padding()
-                    .background(Color(.systemGray6))
+                    .background(AppColors.SystemGray.gray6)
                     .cornerRadius(15)
                     .padding(.horizontal)
                     
@@ -85,7 +85,7 @@ struct OrderDetailView: View {
                         }
                     }
                     .padding()
-                    .background(Color(.systemGray6))
+                    .background(AppColors.SystemGray.gray6)
                     .cornerRadius(15)
                     .padding(.horizontal)
                     
@@ -97,8 +97,8 @@ struct OrderDetailView: View {
                                     .fontWeight(.semibold)
                                     .frame(maxWidth: .infinity)
                                     .padding()
-                                    .background(Color.green)
-                                    .foregroundColor(.white)
+                                    .background(AppColors.Accent.secondary)
+                                    .foregroundColor(AppColors.Accent.white)
                                     .cornerRadius(10)
                             }
                             
@@ -107,8 +107,8 @@ struct OrderDetailView: View {
                                     .fontWeight(.semibold)
                                     .frame(maxWidth: .infinity)
                                     .padding()
-                                    .background(Color.red)
-                                    .foregroundColor(.white)
+                                    .background(AppColors.Accent.danger)
+                                    .foregroundColor(AppColors.Accent.white)
                                     .cornerRadius(10)
                             }
                         }

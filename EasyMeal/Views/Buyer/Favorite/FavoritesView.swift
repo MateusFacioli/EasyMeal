@@ -50,7 +50,7 @@ struct FavoritesView: View {
                 .scaleEffect(1.2)
             Text("Buscando seus vendedores favoritos")
                 .font(.caption)
-                .foregroundColor(.gray)
+                .foregroundColor(AppColors.Accent.disabled)
             Spacer()
         }
     }
@@ -60,18 +60,18 @@ struct FavoritesView: View {
         VStack(spacing: 20) {
             Spacer()
             
-            Image(systemName: "heart.slash.fill")
+            Image(systemName: AppIcons.Food.heartSlashFill)
                 .font(.system(size: 60))
-                .foregroundColor(.gray.opacity(0.5))
+                .foregroundColor(AppColors.Background.gradientGray)
             
             Text("Nenhum favorito ainda")
                 .font(.title2)
                 .fontWeight(.medium)
-                .foregroundColor(.gray)
+                .foregroundColor(AppColors.Accent.disabled)
             
             Text("Explore vendedores e adicione aos favoritos\npara encontrá-los facilmente depois")
                 .font(.subheadline)
-                .foregroundColor(.gray)
+                .foregroundColor(AppColors.Accent.disabled)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 40)
             
@@ -80,8 +80,8 @@ struct FavoritesView: View {
                     .fontWeight(.medium)
                     .padding(.horizontal, 30)
                     .padding(.vertical, 12)
-                    .background(Color.blue)
-                    .foregroundColor(.white)
+                    .background(AppColors.Accent.primary)
+                    .foregroundColor(AppColors.Accent.white)
                     .cornerRadius(10)
             }
             .padding(.top, 10)
@@ -94,12 +94,12 @@ struct FavoritesView: View {
     private func errorView(error: String) -> some View {
         VStack(spacing: 16) {
             Spacer()
-            Image(systemName: "exclamationmark.triangle.fill")
+            Image(systemName: AppIcons.Status.warning)
                 .font(.system(size: 50))
-                .foregroundColor(.orange)
+                .foregroundColor(AppColors.Accent.tertiary)
             Text(error)
                 .font(.headline)
-                .foregroundColor(.gray)
+                .foregroundColor(AppColors.Accent.disabled)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
             Button("Tentar novamente") {
@@ -122,7 +122,7 @@ struct FavoritesView: View {
                                 Button(role: .destructive) {
                                     viewModel.removeFromFavorites(sellerId: seller.id)
                                 } label: {
-                                    Label("Remover dos favoritos", systemImage: "heart.slash")
+                                    Label("Remover dos favoritos", systemImage: AppIcons.Food.heartSlash)
                                 }
                             }
                     }

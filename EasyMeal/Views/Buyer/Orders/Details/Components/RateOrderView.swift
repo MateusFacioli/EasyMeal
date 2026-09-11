@@ -22,7 +22,7 @@ struct RateOrderView: View {
                     HStack {
                         ForEach(1...5, id: \.self) { star in
                             Image(systemName: star <= rating ? "star.fill" : "star")
-                                .foregroundColor(.orange)
+                                .foregroundColor(AppColors.Accent.tertiary)
                                 .font(.title2)
                                 .onTapGesture {
                                     rating = star

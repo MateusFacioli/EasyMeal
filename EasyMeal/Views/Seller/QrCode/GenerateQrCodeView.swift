@@ -43,7 +43,7 @@ struct GenerateQrCodeView: View {
                 }
             }
         }
-        .background(Color(.systemGroupedBackground))
+        .background(AppColors.Background.primary)
         .onAppear { viewModel.generate() }
     }
 
@@ -55,9 +55,9 @@ struct GenerateQrCodeView: View {
                 .fontWeight(.bold)
             Spacer()
             Button(action: { dismiss() }) {
-                Image(systemName: "xmark.circle.fill")
+                Image(systemName: AppIcons.Navigation.close)
                     .font(.title2)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
             }
         }
         .padding(.horizontal)
@@ -68,28 +68,28 @@ struct GenerateQrCodeView: View {
     private var orderInfoSection: some View {
         VStack(spacing: 8) {
             InfoRowView(
-                icon: "person.fill",
+                icon: AppIcons.TabBar.profile,
                 title: "Cliente",
                 value: viewModel.maskedEmail
             )
             InfoRowView(
-                icon: "number",
+                icon: AppIcons.Misc.number,
                 title: "Pedido",
                 value: viewModel.shortOrderId
             )
             InfoRowView(
-                icon: "dollarsign.circle.fill",
+                icon: AppIcons.Payment.dollar,
                 title: "Valor",
                 value: viewModel.formattedAmount
             )
             InfoRowView(
-                icon: "calendar",
+                icon: AppIcons.Document.calendarIcon,
                 title: "Data",
                 value: viewModel.formattedDate
             )
         }
         .padding()
-        .background(Color(.systemBackground))
+        .background(AppColors.Background.secondary)
         .cornerRadius(12)
         .padding(.horizontal)
     }
@@ -98,7 +98,7 @@ struct GenerateQrCodeView: View {
     private var qrCodeSection: some View {
         VStack(spacing: 16) {
             Text("Apresente este QR Code ao cliente")
-                .font(.subheadline).foregroundColor(.gray)
+                .font(.subheadline).foregroundColor(AppColors.Accent.disabled)
 
             if let image = viewModel.qrCodeImage {
                 Image(uiImage: image)
@@ -107,12 +107,12 @@ struct GenerateQrCodeView: View {
                     .scaledToFit()
                     .frame(width: 250, height: 250)
                     .padding()
-                    .background(Color.white)
+                    .background(AppColors.Accent.white)
                     .cornerRadius(16)
-                    .shadow(color: .black.opacity(0.1), radius: 10)
+                    .shadow(color: AppColors.Accent.black, radius: 10)
                     .overlay(
                         RoundedRectangle(cornerRadius: 16)
-                            .stroke(Color.blue.opacity(0.3), lineWidth: 2)
+                            .stroke(AppColors.Background.gradientBlue, lineWidth: 2)
                     )
             } else {
                 ProgressView()
@@ -123,13 +123,13 @@ struct GenerateQrCodeView: View {
                 "O cliente deve escanear este QR Code\npara confirmar o pagamento"
             )
             .font(.caption)
-            .foregroundColor(.gray)
+            .foregroundColor(AppColors.Accent.disabled)
             .multilineTextAlignment(.center)
         }
         .padding()
-        .background(Color(.systemBackground))
+        .background(AppColors.Background.secondary)
         .cornerRadius(16)
-        .shadow(color: .black.opacity(0.05), radius: 5)
+        .shadow(color: AppColors.Accent.black, radius: 5)
         .padding(.horizontal)
     }
 
@@ -144,15 +144,15 @@ struct GenerateQrCodeView: View {
                     .font(.title2)
                     .fontWeight(.bold)
                     .monospaced()
-                    .foregroundColor(.blue)
+                    .foregroundColor(AppColors.Accent.primary)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
-                    .background(Color.blue.opacity(0.1))
+                    .background(AppColors.Background.gradientBlue)
                     .cornerRadius(8)
 
                 Button(action: { viewModel.copyToken() }) {
-                    Image(systemName: "doc.on.doc.fill")
-                        .foregroundColor(.blue)
+                    Image(systemName: AppIcons.Misc.copy)
+                        .foregroundColor(AppColors.Accent.primary)
                 }
             }
 
@@ -160,13 +160,13 @@ struct GenerateQrCodeView: View {
                 "Token compartilhado com o cliente\npara verificação do pedido"
             )
             .font(.caption)
-            .foregroundColor(.gray)
+            .foregroundColor(AppColors.Accent.disabled)
             .multilineTextAlignment(.center)
         }
         .padding()
-        .background(Color(.systemBackground))
+        .background(AppColors.Background.secondary)
         .cornerRadius(16)
-        .shadow(color: .black.opacity(0.05), radius: 5)
+        .shadow(color: AppColors.Accent.black, radius: 5)
         .padding(.horizontal)
     }
 
@@ -177,14 +177,14 @@ struct GenerateQrCodeView: View {
                 "Pedido \(viewModel.shortOrderId) - Token: \(viewModel.tokenCode) - \(viewModel.formattedAmount)"
         ) {
             HStack {
-                Image(systemName: "square.and.arrow.up.fill")
+                Image(systemName: AppIcons.Navigation.share)
                 Text("Compartilhar")
             }
             .fontWeight(.medium)
             .frame(maxWidth: .infinity)
             .padding()
-            .background(Color.blue)
-            .foregroundColor(.white)
+            .background(AppColors.Accent.primary)
+            .foregroundColor(AppColors.Accent.white)
             .cornerRadius(12)
         }
         .padding(.horizontal)

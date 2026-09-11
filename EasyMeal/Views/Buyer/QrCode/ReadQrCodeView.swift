@@ -23,7 +23,7 @@ struct ReadQrCodeView: View {
                 permissionRequestView
             }
         }
-        .background(Color.black)
+        .background(AppColors.Accent.black)
         .alert(viewModel.isValidToken ? "Token Válido" : "QR Code Lido", isPresented: $viewModel.showScannedAlert) {
             Button("OK") {
                 viewModel.showScannedAlert = false
@@ -40,16 +40,16 @@ struct ReadQrCodeView: View {
             Text("Escanear QR Code")
                 .font(.title2)
                 .fontWeight(.bold)
-                .foregroundColor(.white)
+                .foregroundColor(AppColors.Accent.white)
             Spacer()
             Button(action: { dismiss() }) {
-                Image(systemName: "xmark.circle.fill")
+                Image(systemName: AppIcons.Navigation.close)
                     .font(.title2)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
             }
         }
         .padding()
-        .background(Color.black)
+        .background(AppColors.Accent.black)
     }
     
     // MARK: - Camera Preview
@@ -70,7 +70,7 @@ struct ReadQrCodeView: View {
     private var scanFrameView: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 20)
-                .stroke(Color.green, lineWidth: 3)
+                .stroke(AppColors.Accent.secondary, lineWidth: 3)
                 .frame(width: 250, height: 250)
         }
     }
@@ -79,26 +79,26 @@ struct ReadQrCodeView: View {
         VStack(spacing: 8) {
             Text("Posicione o QR Code dentro da moldura")
                 .font(.subheadline)
-                .foregroundColor(.white)
+                .foregroundColor(AppColors.Accent.white)
             
             if viewModel.scannedCode != nil {
                 HStack {
-                    Image(systemName: viewModel.isValidToken ? "checkmark.circle.fill" : "xmark.circle.fill")
-                        .foregroundColor(viewModel.isValidToken ? .green : .red)
+                    Image(systemName: viewModel.isValidToken ? AppIcons.Navigation.checkmark : AppIcons.Navigation.close)
+                        .foregroundColor(viewModel.isValidToken ? AppColors.Accent.secondary : AppColors.Accent.danger)
                     Text(viewModel.isValidToken ? "Token válido!" : "Token inválido!")
-                        .foregroundColor(viewModel.isValidToken ? .green : .red)
+                        .foregroundColor(viewModel.isValidToken ? AppColors.Accent.secondary : AppColors.Accent.danger)
                         .fontWeight(.medium)
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)
-                .background(Color.black.opacity(0.7))
+                .background(AppColors.Accent.black)
                 .cornerRadius(10)
             }
             
             Button(action: { viewModel.resetScan() }) {
                 Text("Escanear Novamente")
                     .font(.caption)
-                    .foregroundColor(.blue)
+                    .foregroundColor(AppColors.Accent.primary)
             }
         }
         .padding(.bottom, 40)
@@ -108,60 +108,60 @@ struct ReadQrCodeView: View {
     private var permissionDeniedView: some View {
         VStack(spacing: 20) {
             Spacer()
-            Image(systemName: "camera.fill")
+            Image(systemName: AppIcons.Business.camera)
                 .font(.system(size: 60))
-                .foregroundColor(.gray)
+                .foregroundColor(AppColors.Accent.disabled)
             Text("Acesso à Câmera Negado")
                 .font(.title2)
                 .fontWeight(.bold)
-                .foregroundColor(.white)
+                .foregroundColor(AppColors.Accent.white)
             Text("Para escanear QR Codes, permita o acesso à câmera nas configurações.")
                 .font(.subheadline)
-                .foregroundColor(.gray)
+                .foregroundColor(AppColors.Accent.disabled)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 40)
             Button(action: { if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) } }) {
-                HStack { Image(systemName: "gearshape.fill"); Text("Abrir Configurações") }
+                HStack { Image(systemName: AppIcons.Navigation.settings); Text("Abrir Configurações") }
                     .fontWeight(.medium)
                     .padding(.horizontal, 30)
                     .padding(.vertical, 12)
-                    .background(Color.blue)
-                    .foregroundColor(.white)
+                    .background(AppColors.Accent.primary)
+                    .foregroundColor(AppColors.Accent.white)
                     .cornerRadius(10)
             }
             Spacer()
         }
-        .background(Color.black.opacity(0.9))
+        .background(AppColors.Accent.black)
     }
     
     // MARK: - Permission Request
     private var permissionRequestView: some View {
         VStack(spacing: 20) {
             Spacer()
-            Image(systemName: "qrcode.viewfinder")
+            Image(systemName: AppIcons.Business.qrCodeView)
                 .font(.system(size: 60))
-                .foregroundColor(.blue)
+                .foregroundColor(AppColors.Accent.primary)
             Text("Permissão Necessária")
                 .font(.title2)
                 .fontWeight(.bold)
-                .foregroundColor(.white)
+                .foregroundColor(AppColors.Accent.white)
             Text("Precisamos acessar sua câmera para escanear o QR Code.")
                 .font(.subheadline)
-                .foregroundColor(.gray)
+                .foregroundColor(AppColors.Accent.disabled)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 40)
             Button(action: { viewModel.requestPermission() }) {
-                HStack { Image(systemName: "camera.fill"); Text("Permitir Acesso") }
+                HStack { Image(systemName: AppIcons.Business.camera); Text("Permitir Acesso") }
                     .fontWeight(.medium)
                     .padding(.horizontal, 30)
                     .padding(.vertical, 12)
-                    .background(Color.blue)
-                    .foregroundColor(.white)
+                    .background(AppColors.Accent.primary)
+                    .foregroundColor(AppColors.Accent.white)
                     .cornerRadius(10)
             }
             Spacer()
         }
-        .background(Color.black.opacity(0.9))
+        .background(AppColors.Accent.black)
     }
 }
 

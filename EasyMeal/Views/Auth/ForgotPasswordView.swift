@@ -18,9 +18,9 @@ struct ForgotPasswordView: View {
                 // Header
                 HStack {
                     Button(action: { dismiss() }) {
-                        Image(systemName: "xmark.circle.fill")
+                        Image(systemName: AppIcons.Navigation.close)
                             .font(.title2)
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                     }
                     Spacer()
                 }
@@ -29,9 +29,9 @@ struct ForgotPasswordView: View {
                 Spacer()
                 
                 // Ícone
-                Image(systemName: "lock.rotation")
+                Image(systemName: AppIcons.Misc.lock)
                     .font(.system(size: 60))
-                    .foregroundColor(.blue)
+                    .foregroundColor(AppColors.Accent.primary)
                     .padding(.bottom, 10)
                 
                 Text("Esqueceu sua senha?")
@@ -40,7 +40,7 @@ struct ForgotPasswordView: View {
                 
                 Text("Digite seu email e enviaremos um link para redefinir sua senha.")
                     .font(.subheadline)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 40)
                 
@@ -48,13 +48,13 @@ struct ForgotPasswordView: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Text("Email")
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                     
                     TextField("seu@email.com", text: $viewModel.email)
                         .keyboardType(.emailAddress)
                         .autocapitalization(.none)
                         .padding()
-                        .background(Color.gray.opacity(0.1))
+                        .background(AppColors.Background.gradientGray)
                         .cornerRadius(8)
                         .onChange(of: viewModel.email) { _ in
                             viewModel.validateEmail()
@@ -63,7 +63,7 @@ struct ForgotPasswordView: View {
                     if let error = viewModel.emailError {
                         Text(error)
                             .font(.caption2)
-                            .foregroundColor(.red)
+                            .foregroundColor(AppColors.Accent.danger)
                     }
                 }
                 .padding(.horizontal)
@@ -80,7 +80,7 @@ struct ForgotPasswordView: View {
                 }) {
                     if viewModel.isLoading {
                         ProgressView()
-                            .tint(.white)
+                            .tint(AppColors.Accent.white)
                     } else {
                         Text("Enviar Link de Recuperação")
                             .fontWeight(.semibold)
@@ -88,8 +88,8 @@ struct ForgotPasswordView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding()
-                .background(viewModel.isEmailValid ? Color.blue : Color.gray)
-                .foregroundColor(.white)
+                .background(viewModel.isEmailValid ? AppColors.Accent.primary : AppColors.Accent.disabled)
+                .foregroundColor(AppColors.Accent.white)
                 .cornerRadius(10)
                 .padding(.horizontal)
                 .disabled(!viewModel.isEmailValid || viewModel.isLoading)
@@ -98,7 +98,7 @@ struct ForgotPasswordView: View {
                 if let error = viewModel.errorMessage {
                     Text(error)
                         .font(.caption)
-                        .foregroundColor(.red)
+                        .foregroundColor(AppColors.Accent.danger)
                         .padding(.horizontal)
                         .multilineTextAlignment(.center)
                 }
@@ -106,7 +106,7 @@ struct ForgotPasswordView: View {
                 if let success = viewModel.successMessage {
                     Text(success)
                         .font(.caption)
-                        .foregroundColor(.green)
+                        .foregroundColor(AppColors.Accent.secondary)
                         .padding(.horizontal)
                         .multilineTextAlignment(.center)
                 }

@@ -15,22 +15,22 @@ struct ScheduleRowView: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 4) {
-                    Image(systemName: "clock.fill").font(.caption).foregroundColor(.orange)
+                    Image(systemName: AppIcons.TabBar.clock).font(.caption).foregroundColor(AppColors.Accent.tertiary)
                     Text("\(formatTime(schedule.startTime)) - \(formatTime(schedule.endTime))")
                         .font(.subheadline).fontWeight(.medium)
                 }
                 
                 HStack(spacing: 4) {
-                    Image(systemName: "mappin.circle.fill").font(.caption).foregroundColor(.red)
+                    Image(systemName: AppIcons.Location.pin).font(.caption).foregroundColor(AppColors.Accent.danger)
                     Text(schedule.location.placeName ?? schedule.location.address ?? "Local")
-                        .font(.caption).foregroundColor(.gray).lineLimit(1)
+                        .font(.caption).foregroundColor(AppColors.Accent.disabled).lineLimit(1)
                 }
             }
             
             Spacer()
             
             Button(action: onDelete) {
-                Image(systemName: "trash.fill").font(.caption).foregroundColor(.red)
+                Image(systemName: AppIcons.Navigation.delete).font(.caption).foregroundColor(AppColors.Accent.danger)
             }
         }
         .padding(.vertical, 4)

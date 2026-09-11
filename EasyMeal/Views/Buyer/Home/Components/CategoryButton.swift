@@ -19,8 +19,8 @@ struct CategoryButton: View {
                 .fontWeight(isSelected ? .semibold : .regular)
                 .padding(.horizontal, 15)
                 .padding(.vertical, 8)
-                .background(isSelected ? Color.blue : Color(.systemGray6))
-                .foregroundColor(isSelected ? .white : .primary)
+                .background(isSelected ? AppColors.Accent.primary : AppColors.SystemGray.gray6)
+                .foregroundColor(isSelected ? AppColors.Accent.white : AppColors.Text.primary)
                 .cornerRadius(20)
         }
     }

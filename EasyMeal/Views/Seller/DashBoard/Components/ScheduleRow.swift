@@ -12,8 +12,8 @@ struct ScheduleRow: View {
     
     var body: some View {
         HStack {
-            Image(systemName: "clock.fill")
-                .foregroundColor(.orange)
+            Image(systemName: AppIcons.TabBar.clock)
+                .foregroundColor(AppColors.Accent.tertiary)
                 .font(.caption)
             
             Text("\(schedule.startTime, style: .time) - \(schedule.endTime, style: .time)")
@@ -23,7 +23,7 @@ struct ScheduleRow: View {
                 if let address = schedule.location.placeName ?? schedule.location.address {
                     Text(address)
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                         .lineLimit(1)
                 }
         }

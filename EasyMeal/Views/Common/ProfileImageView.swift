@@ -32,7 +32,7 @@ struct ProfileImageView: View {
         ZStack(alignment: .bottomTrailing) {
             // Círculo de fundo
             Circle()
-                .fill(Color.blue.opacity(0.1))
+                .fill(AppColors.Background.gradientBlue)
                 .frame(width: size + 10, height: size + 10)
             
             // Imagem
@@ -66,22 +66,22 @@ struct ProfileImageView: View {
             .clipShape(Circle())
             .overlay(
                 Circle()
-                    .stroke(Color.white, lineWidth: 3)
+                    .stroke(AppColors.Accent.white, lineWidth: 3)
             )
-            .shadow(color: .black.opacity(0.1), radius: 5, y: 3)
+            .shadow(color: AppColors.Accent.black, radius: 5, y: 3)
             
             // Ícone de câmera
             if showCameraIcon {
                 Button(action: onTap) {
                     ZStack {
                         Circle()
-                            .fill(Color.blue)
+                            .fill(AppColors.Accent.primary)
                             .frame(width: 32, height: 32)
-                            .shadow(color: .black.opacity(0.2), radius: 3, y: 2)
+                            .shadow(color: AppColors.Accent.black, radius: 3, y: 2)
                         
-                        Image(systemName: "camera.fill")
+                        Image(systemName: AppIcons.Business.camera)
                             .font(.system(size: 14, weight: .medium))
-                            .foregroundColor(.white)
+                            .foregroundColor(AppColors.Accent.white)
                     }
                 }
                 .offset(x: 4, y: 4)
@@ -90,9 +90,9 @@ struct ProfileImageView: View {
     }
     
     private var defaultPlaceholder: some View {
-        Image(systemName: "person.circle.fill")
+        Image(systemName: AppIcons.User.personCircle)
             .resizable()
-            .foregroundColor(.blue.opacity(0.3))
+            .foregroundColor(AppColors.Background.gradientBlue)
     }
 }
 

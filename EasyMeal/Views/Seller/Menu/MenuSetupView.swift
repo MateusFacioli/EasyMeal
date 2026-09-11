@@ -25,13 +25,13 @@ struct MenuSetupView: View {
                                     image.resizable()
                                         .aspectRatio(contentMode: .fill)
                                 } placeholder: {
-                                    Color.gray
+                                    AppColors.Accent.disabled
                                 }
                                 .frame(width: 50, height: 50)
                                 .clipShape(RoundedRectangle(cornerRadius: 8))
                             } else {
                                 // Placeholder quando não há imagem
-                                Color.gray
+                                AppColors.Accent.disabled
                                     .frame(width: 50, height: 50)
                                     .clipShape(RoundedRectangle(cornerRadius: 8))
                             }
@@ -41,10 +41,10 @@ struct MenuSetupView: View {
                                     .fontWeight(.medium)
                                 Text(item.formattedPrice)
                                     .font(.caption)
-                                    .foregroundColor(.green)
+                                    .foregroundColor(AppColors.Accent.secondary)
                                 Text(item.category)
                                     .font(.caption2)
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(AppColors.Accent.disabled)
                             }
                             
                             Spacer()
@@ -80,7 +80,7 @@ struct MenuSetupView: View {
                     PhotosPicker(selection: $viewModel.selectedPhotos,
                                  maxSelectionCount: 5,
                                  matching: .images) {
-                        Label("Adicionar Fotos", systemImage: "photo")
+                        Label("Adicionar Fotos", systemImage: AppIcons.Communication.photoIcon)
                     }
                     
                     if !viewModel.loadedImages.isEmpty { // CORRIGIDO: Verificar loadedImages ao invés de selectedPhotos
@@ -99,7 +99,7 @@ struct MenuSetupView: View {
                     
                     Button(action: viewModel.addMenuItem) {
                         HStack {
-                            Image(systemName: "plus.circle.fill")
+                            Image(systemName: AppIcons.Misc.add)
                             Text("Adicionar Produto")
                         }
                         .frame(maxWidth: .infinity)

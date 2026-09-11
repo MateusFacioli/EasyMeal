@@ -18,26 +18,26 @@ struct PreferenceCard: View {
             HStack {
                 Image(systemName: icon)
                     .font(.title3)
-                    .foregroundColor(.blue)
+                    .foregroundColor(AppColors.Accent.primary)
                     .frame(width: 30)
                 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
                         .font(.subheadline)
-                        .foregroundColor(.primary)
+                        .foregroundColor(AppColors.Text.primary)
                     Text(value)
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                 }
                 
                 Spacer()
                 
-                Image(systemName: "chevron.right")
+                Image(systemName: AppIcons.Misc.chevronRight)
                     .font(.caption)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
             }
             .padding()
-            .background(Color.gray.opacity(0.1))
+            .background(AppColors.Background.gradientGray)
             .cornerRadius(10)
         }
     }

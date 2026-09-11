@@ -16,14 +16,14 @@ struct SellerTabView: View {
                 PageToolbarView(
                     title: "Dashboard",
                     subtitle: "Visualize suas ações rápidas",
-                    icon: "house.fill",
+                    icon: AppIcons.TabBar.dashboard,
                     userType: .seller
                 )
                 .padding(10)
                 SellerDashboardView()
             }
             .tabItem {
-                Label("Início", systemImage: "house.fill")
+                Label("Início", systemImage: AppIcons.TabBar.dashboard)
             }
             .tag(0)
             
@@ -31,14 +31,14 @@ struct SellerTabView: View {
                 PageToolbarView(
                     title: "Financeiro",
                     subtitle: "Acompanhe suas vendas",
-                    icon: "dollarsign.circle.fill",
+                    icon: AppIcons.TabBar.financial,
                     userType: .seller
                 )
                 .padding(10)
                 FinancialView()
             }
             .tabItem {
-                Label("Financeiro", systemImage: "dollarsign.circle")
+                Label("Financeiro", systemImage: AppIcons.TabBar.financial)
             }
             .tag(1)
             
@@ -46,14 +46,14 @@ struct SellerTabView: View {
                 PageToolbarView(
                     title: "Pedidos",
                     subtitle: "Gerencie seus pedidos",
-                    icon: "cart.fill",
+                    icon: AppIcons.TabBar.orders,
                     userType: .seller
                 )
                 .padding(10)
                 OrdersView()
             }
             .tabItem {
-                Label("Pedidos", systemImage: "cart.fill")
+                Label("Pedidos", systemImage: AppIcons.TabBar.orders)
             }
             .tag(2)
             
@@ -61,17 +61,17 @@ struct SellerTabView: View {
                 PageToolbarView(
                     title: "Perfil",
                     subtitle: "Altere seus dados da conta",
-                    icon: "person.fill",
+                    icon: AppIcons.TabBar.profile,
                     userType: .seller
                 )
                 .padding(10)
                 SellerProfileView()
             }
             .tabItem {
-                Label("Perfil", systemImage: "person.fill")
+                Label("Perfil", systemImage: AppIcons.TabBar.profile)
             }
             .tag(3)
         }
-        .accentColor(.blue)
+        .accentColor(AppColors.Accent.primary)
     }
 }

@@ -22,16 +22,16 @@ struct UserTypeCard: View {
             VStack(alignment: .leading) {
                 Text(title)
                     .font(.headline)
-                    .foregroundColor(.primary)
+                    .foregroundColor(AppColors.Text.primary)
                 Text(subtitle)
                     .font(.caption)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
             }
             
             Spacer()
             
-            Image(systemName: "chevron.right")
-                .foregroundColor(.gray)
+            Image(systemName: AppIcons.Misc.chevronRight)
+                .foregroundColor(AppColors.Accent.disabled)
         }
         .padding()
         .background(color.opacity(0.1))

@@ -30,9 +30,9 @@ struct WriteReviewView: View {
                             
                             HStack {
                                 ForEach(1...5, id: \.self) { star in
-                                    Image(systemName: star <= rating ? "star.fill" : "star")
+                                    Image(systemName: star <= rating ? AppIcons.Food.star : AppIcons.Food.starIcon)
                                         .font(.title2)
-                                        .foregroundColor(.orange)
+                                        .foregroundColor(AppColors.Accent.tertiary)
                                         .onTapGesture {
                                             rating = star
                                         }
@@ -50,7 +50,7 @@ struct WriteReviewView: View {
                     
                     Text("\(comment.count)/500")
                         .font(.caption)
-                        .foregroundColor(comment.count > 500 ? .red : .gray)
+                        .foregroundColor(comment.count > 500 ? AppColors.Accent.danger : AppColors.Accent.disabled)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                 }
                 
@@ -59,7 +59,7 @@ struct WriteReviewView: View {
                                maxSelectionCount: 5,
                                matching: .images) {
                         HStack {
-                            Image(systemName: "photo.fill")
+                            Image(systemName: AppIcons.Communication.photo)
                             Text("Adicionar fotos")
                         }
                     }
@@ -77,9 +77,9 @@ struct WriteReviewView: View {
                                             Button(action: {
                                                 loadedImages.remove(at: index)
                                             }) {
-                                                Image(systemName: "xmark.circle.fill")
-                                                    .foregroundColor(.white)
-                                                    .background(Circle().fill(Color.black.opacity(0.5)))
+                                                Image(systemName: AppIcons.Navigation.close)
+                                                    .foregroundColor(AppColors.Accent.white)
+                                                    .background(Circle().fill(AppColors.Accent.black))
                                             }
                                             .padding(4),
                                             alignment: .topTrailing
@@ -106,7 +106,7 @@ struct WriteReviewView: View {
                     ProgressView("Carregando... writereview") 
                         .scaleEffect(1.5)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(Color.black.opacity(0.2))
+                        .background(AppColors.Accent.black)
                 }
             }
             .onChange(of: selectedPhotos) { newItems in

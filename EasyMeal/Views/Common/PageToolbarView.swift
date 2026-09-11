@@ -28,7 +28,7 @@ struct PageToolbarView: View {
                 if let icon = icon {
                     Image(systemName: icon)
                         .font(.title3)
-                        .foregroundColor(.white)
+                        .foregroundColor(AppColors.Accent.white)
                 }
                 
                 // Título e subtítulo
@@ -36,12 +36,12 @@ struct PageToolbarView: View {
                     Text(title)
                         .font(.headline)
                         .fontWeight(.semibold)
-                        .foregroundColor(.white)
+                        .foregroundColor(AppColors.Accent.white)
                     
                     if let subtitle = subtitle {
                         Text(subtitle)
                             .font(.caption2)
-                            .foregroundColor(.white.opacity(0.8))
+                            .foregroundColor(AppColors.Accent.white)
                     }
                 }
                 
@@ -57,7 +57,7 @@ struct PageToolbarView: View {
         }
         .background(userType == .buyer ? AppColors.Gradients.splash : AppColors.Gradients.header)
         .cornerRadius(12, corners: .allCorners)
-        .shadow(color: showShadow ? Color.black.opacity(0.1) : .clear,
+        .shadow(color: showShadow ? AppColors.Accent.black : AppColors.Accent.noColor,
                 radius: showShadow ? 5 : 0,
                 y: showShadow ? 2 : 0)
     }
@@ -70,28 +70,28 @@ struct PageToolbarView: View {
         PageToolbarView(
             title: "Descobrir",
             subtitle: "Encontre comércios perto de você",
-            icon: "magnifyingglass",
+            icon: AppIcons.TabBar.discover,
             leadingAction: ToolbarAction(
-                icon: "location.fill",
+                icon: AppIcons.Location.currentLocation,
                 title: "Localização",
                 action: { print("Localização tapped") }
             ), trailingAction: ToolbarAction(
-                icon: "slider.horizontal.3",
+                icon: AppIcons.Misc.filter,
                 title: "Filtros",
                 action: { print("Filtros tapped") }
             ), userType: .buyer
         )
         
         // Apenas título
-        PageToolbarView(title: "Favoritos", icon: "heart.fill")
+        PageToolbarView(title: "Favoritos", icon: AppIcons.TabBar.favorites)
         
         // Com ação à direita
         PageToolbarView(
             title: "Dashboard",
             subtitle: "Gerencie seu negócio",
-            icon: "house.fill",
+            icon: AppIcons.TabBar.dashboard,
             trailingAction: ToolbarAction(
-                icon: "plus.circle.fill",
+                icon: AppIcons.Misc.add,
                 title: "Novo",
                 action: { print("Novo tapped") }
             ), userType: .seller

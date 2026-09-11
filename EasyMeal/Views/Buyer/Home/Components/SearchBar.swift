@@ -12,22 +12,22 @@ struct SearchBar: View {
 
     var body: some View {
         HStack {
-            Image(systemName: "magnifyingglass")
-                .foregroundColor(.gray)
+            Image(systemName: AppIcons.TabBar.discover)
+                .foregroundColor(AppColors.Accent.disabled)
 
             TextField("Buscar comércios...", text: $searchText)
                 .textFieldStyle(PlainTextFieldStyle())
 
             if !searchText.isEmpty {
                 Button(action: { searchText = "" }) {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundColor(.gray)
+                    Image(systemName: AppIcons.Navigation.close)
+                        .foregroundColor(AppColors.Accent.disabled)
                 }
             }
         }
         .padding(12)
-        .background(Color(.systemBackground))
+        .background(AppColors.Background.secondary)
         .cornerRadius(12)
-        .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
+        .shadow(color: AppColors.Accent.black, radius: 5, x: 0, y: 2)
     }
 }

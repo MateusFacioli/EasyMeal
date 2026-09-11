@@ -26,16 +26,16 @@ struct StepRowView: View {
     private var stepIconView: some View {
         ZStack {
             Circle()
-                .fill(index == 0 ? Color.green : Color.blue.opacity(0.2))
+                .fill(index == 0 ? AppColors.Accent.secondary : AppColors.Background.gradientBlue)
                 .frame(width: 28, height: 28)
             
             if index == 0 {
-                Image(systemName: "location.fill").font(.caption2).foregroundColor(.white)
+                Image(systemName: AppIcons.Location.currentLocation).font(.caption2).foregroundColor(AppColors.Accent.white)
             } else if index == total - 1 {
-                Image(systemName: "flag.checkered").font(.caption2).foregroundColor(.blue)
+                Image(systemName: AppIcons.Misc.flagCheck).font(.caption2).foregroundColor(AppColors.Accent.primary)
             } else {
                 Image(systemName: viewModel.directionIcon(for: step.instructions))
-                    .font(.caption2).foregroundColor(.blue)
+                    .font(.caption2).foregroundColor(AppColors.Accent.primary)
             }
         }
     }
@@ -45,7 +45,7 @@ struct StepRowView: View {
             Text(step.instructions).font(.caption).lineLimit(2)
             if step.distance > 0 {
                 Text(viewModel.formatDistance(step.distance))
-                    .font(.caption2).foregroundColor(.gray)
+                    .font(.caption2).foregroundColor(AppColors.Accent.disabled)
             }
         }
     }

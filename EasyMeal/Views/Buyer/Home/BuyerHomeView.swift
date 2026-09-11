@@ -136,10 +136,10 @@ struct BuyerHomeView: View {
                                                .padding(.bottom, 8)
                                            }
                                            .background(
-                                               Color(.systemBackground)
+                                            AppColors.Background.secondary
                                                    .opacity(0.95)
                                                    .shadow(
-                                                       color: .black.opacity(0.05),
+                                                       color: AppColors.Accent.black,
                                                        radius: 5,
                                                        y: 2
                                                    )
@@ -215,13 +215,13 @@ struct BuyerHomeView: View {
                     adjustMapToShowAllAnnotations()
                 }
             } else {
-                Color(.systemGray6)
+                AppColors.SystemGray.gray6
                     .overlay(
                         VStack(spacing: 12) {
                             ProgressView()
                             Text("Carregando mapa...")
                                 .font(.caption)
-                                .foregroundColor(.gray)
+                                .foregroundColor(AppColors.Accent.disabled)
                         }
                     )
             }
@@ -246,10 +246,10 @@ struct BuyerHomeView: View {
             }
             .frame(maxHeight: 300)
             .background(
-                Color(.systemBackground)
+                AppColors.Background.secondary
                     .opacity(0.95)
                     .cornerRadius(20, corners: [.topLeft, .topRight])
-                    .shadow(color: .black.opacity(0.1), radius: 8, y: -2)
+                    .shadow(color: AppColors.Accent.black, radius: 8, y: -2)
             )
         } else if viewModel.isLoading {
             // Loading state
@@ -260,7 +260,7 @@ struct BuyerHomeView: View {
             }
             .padding()
             .background(
-                Color(.systemBackground)
+                AppColors.Background.secondary
                     .opacity(0.95)
                     .cornerRadius(20, corners: [.topLeft, .topRight])
             )
@@ -270,21 +270,21 @@ struct BuyerHomeView: View {
             HStack {
                 Spacer()
                 VStack(spacing: 8) {
-                    Image(systemName: "storefront.fill")
+                    Image(systemName: AppIcons.Business.store)
                         .font(.title)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                     Text("Nenhum comércio online por perto")
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                     Text("Aumente o raio de busca ou volte mais tarde")
                         .font(.caption2)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppColors.Accent.disabled)
                 }
                 .padding()
                 Spacer()
             }
             .background(
-                Color(.systemBackground)
+                AppColors.Background.secondary
                     .opacity(0.95)
                     .cornerRadius(20, corners: [.topLeft, .topRight])
             )

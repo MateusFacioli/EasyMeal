@@ -16,21 +16,21 @@ struct RatingDistributionRow: View {
             HStack(spacing: 2) {
                 Text("\(starCount)")
                     .font(.caption)
-                Image(systemName: "star.fill")
+                Image(systemName: AppIcons.Food.star)
                     .font(.caption2)
-                    .foregroundColor(.orange)
+                    .foregroundColor(AppColors.Accent.tertiary)
             }
             .frame(width: 35, alignment: .leading)
             
             GeometryReader { geometry in
                 ZStack(alignment: .leading) {
                     Rectangle()
-                        .fill(Color.gray.opacity(0.2))
+                        .fill(AppColors.Background.gradientGray)
                         .frame(width: geometry.size.width, height: 6)
                         .cornerRadius(3)
                     
                     Rectangle()
-                        .fill(Color.orange)
+                        .fill(AppColors.Accent.tertiary)
                         .frame(width: geometry.size.width * (percentage / 100), height: 6)
                         .cornerRadius(3)
                 }

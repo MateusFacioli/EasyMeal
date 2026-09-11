@@ -15,16 +15,16 @@ struct SellerMapPin: View {
             VStack(spacing: 2) {
                 ZStack {
                     Circle()
-                        .fill(Color.white)
+                        .fill(AppColors.Accent.white)
                         .frame(width: 40, height: 40)
                         .shadow(radius: 2)
 
                     Image(
                         systemName: annotation.isOnline
-                            ? "fork.knife.circle.fill" : "fork.knife.circle"
+                        ? AppIcons.Food.forkKnifeFill : AppIcons.Food.forkKnifeCircle
                     )
                     .font(.title2)
-                    .foregroundColor(annotation.isOnline ? .orange : .gray)
+                    .foregroundColor(annotation.isOnline ? AppColors.Accent.tertiary : AppColors.Accent.disabled)
                 }
 
                 Text(annotation.title ?? "Comércio")
@@ -32,22 +32,22 @@ struct SellerMapPin: View {
                     .fontWeight(.medium)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
-                    .background(Color.white)
+                    .background(AppColors.Accent.white)
                     .cornerRadius(8)
                     .shadow(radius: 1)
 
                 if annotation.rating > 0 {
                     HStack(spacing: 2) {
-                        Image(systemName: "star.fill")
+                        Image(systemName: AppIcons.Food.star)
                             .font(.system(size: 8))
-                            .foregroundColor(.yellow)
+                            .foregroundColor(AppColors.Accent.warning)
                         Text(String(format: "%.1f", annotation.rating))
                             .font(.caption2)
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                     }
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
-                    .background(Color.white)
+                    .background(AppColors.Accent.white)
                     .cornerRadius(8)
                     .shadow(radius: 1)
                 }

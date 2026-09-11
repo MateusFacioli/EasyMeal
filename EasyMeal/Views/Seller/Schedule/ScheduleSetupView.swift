@@ -20,7 +20,7 @@ struct ScheduleSetupView: View {
                 Section(header: Text("Horários Cadastrados")) {
                     if viewModel.schedules.isEmpty {
                         Text("Nenhum horário cadastrado")
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppColors.Accent.disabled)
                             .italic()
                     } else {
                         ForEach(viewModel.schedules) { schedule in
@@ -30,11 +30,11 @@ struct ScheduleSetupView: View {
                                         .fontWeight(.medium)
                                     Text("\(schedule.startTime, style: .time) - \(schedule.endTime, style: .time)")
                                         .font(.caption)
-                                        .foregroundColor(.gray)
+                                        .foregroundColor(AppColors.Accent.disabled)
                                     if let address = schedule.location.address {
                                         Text(address)
                                             .font(.caption2)
-                                            .foregroundColor(.gray)
+                                            .foregroundColor(AppColors.Accent.disabled)
                                     }
                                 }
                                 Spacer()
@@ -63,11 +63,11 @@ struct ScheduleSetupView: View {
                     Button("Usar Localização Atual") {
                         viewModel.useCurrentLocationForNewSchedule()
                     }
-                    .foregroundColor(.blue)
+                    .foregroundColor(AppColors.Accent.primary)
                     
                     Button(action: viewModel.addSchedule) {
                         HStack {
-                            Image(systemName: "plus.circle.fill")
+                            Image(systemName: AppIcons.Misc.add)
                             Text("Adicionar Horário")
                         }
                         .frame(maxWidth: .infinity)

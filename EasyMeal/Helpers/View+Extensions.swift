@@ -15,12 +15,12 @@ extension View {
     
     func statusColor(for status: OrderStatus) -> Color {
         switch status {
-        case .pending: return .orange
-        case .confirmed: return .blue
-        case .preparing: return .purple
-        case .ready: return .green
-        case .delivered: return .gray
-        case .cancelled: return .red
+        case .pending: return AppColors.Accent.tertiary
+        case .confirmed: return AppColors.Accent.primary
+        case .preparing: return AppColors.Accent.prepared
+        case .ready: return AppColors.Accent.secondary
+        case .delivered: return AppColors.Accent.disabled
+        case .cancelled: return AppColors.Accent.danger
         }
     }
     
@@ -78,16 +78,16 @@ extension String {
         return self
     }
 }
-
+//MARK: MATT REMOVER VERIFICAR
 extension OrderStatus {
     var color: Color {
         switch self {
-        case .pending: return .orange
-        case .confirmed: return .blue
-        case .preparing: return .purple
-        case .ready: return .green
-        case .delivered: return .gray
-        case .cancelled: return .red
+        case .pending: return AppColors.Accent.tertiary
+        case .confirmed: return AppColors.Accent.primary
+        case .preparing: return AppColors.Accent.prepared
+        case .ready: return AppColors.Accent.secondary
+        case .delivered: return AppColors.Accent.disabled
+        case .cancelled: return AppColors.Accent.danger
         }
     }
     

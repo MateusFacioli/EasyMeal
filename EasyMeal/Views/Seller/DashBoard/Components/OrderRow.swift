@@ -19,11 +19,11 @@ struct OrderRow: View {
                 
                 Text(order.customerName)
                     .font(.caption)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
                 
                 Text(order.createdAt.formatted(date: .omitted, time: .shortened))
                     .font(.caption)
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppColors.Accent.disabled)
             }
             
             Spacer()
@@ -39,13 +39,13 @@ struct OrderRow: View {
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2)
                     .background(statusColor(for: order.status))
-                    .foregroundColor(.white)
+                    .foregroundColor(AppColors.Accent.white)
                     .cornerRadius(4)
             }
         }
         .padding()
-        .background(Color(.systemGray6))
+        .background(AppColors.SystemGray.gray6)
         .cornerRadius(10)
-        .shadow(color: .black.opacity(0.03), radius: 3)
+        .shadow(color: AppColors.Accent.black, radius: 3)
     }
 }

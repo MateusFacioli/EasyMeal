@@ -31,8 +31,8 @@ struct SellerProfileSetupView: View {
                     
                     Toggle(isOn: $viewModel.isOnline) {
                         HStack {
-                            Image(systemName: viewModel.isOnline ? "checkmark.circle.fill" : "xmark.circle.fill")
-                                .foregroundColor(viewModel.isOnline ? .green : .red)
+                            Image(systemName: viewModel.isOnline ? AppIcons.Navigation.checkmark : AppIcons.Navigation.close)
+                                .foregroundColor(viewModel.isOnline ? AppColors.Accent.secondary : AppColors.Accent.danger)
                             Text(viewModel.isOnline ? "Online" : "Offline")
                                 .fontWeight(.medium)
                         }
@@ -41,7 +41,7 @@ struct SellerProfileSetupView: View {
                         viewModel.updateOnlineStatus(newValue)
                     }
                     .padding()
-                    .background(Color.gray.opacity(0.1))
+                    .background(AppColors.Background.gradientGray)
                     .cornerRadius(10)
                 }
                 .padding(.horizontal)
@@ -54,63 +54,63 @@ struct SellerProfileSetupView: View {
                     // Localização
                     Button(action: { showLocationSetup = true }) {
                         HStack {
-                            Image(systemName: "mappin.circle.fill")
-                                .foregroundColor(.blue)
+                            Image(systemName: AppIcons.Location.pin)
+                                .foregroundColor(AppColors.Accent.primary)
                                 .font(.title2)
                             VStack(alignment: .leading) {
                                 Text("Localização")
                                     .fontWeight(.medium)
                                 Text("Defina onde você atende")
                                     .font(.caption)
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(AppColors.Accent.disabled)
                             }
                             Spacer()
-                            Image(systemName: "chevron.right")
+                            Image(systemName: AppIcons.Misc.chevronRight)
                         }
                         .padding()
-                        .background(Color.blue.opacity(0.05))
+                        .background(AppColors.Background.gradientBlue)
                         .cornerRadius(10)
                     }
                     
                     // Horários
                     Button(action: { showScheduleSetup = true }) {
                         HStack {
-                            Image(systemName: "clock.fill")
-                                .foregroundColor(.orange)
+                            Image(systemName: AppIcons.TabBar.clock)
+                                .foregroundColor(AppColors.Accent.tertiary)
                                 .font(.title2)
                             VStack(alignment: .leading) {
                                 Text("Horários")
                                     .fontWeight(.medium)
                                 Text("Defina quando você atende")
                                     .font(.caption)
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(AppColors.Accent.disabled)
                             }
                             Spacer()
-                            Image(systemName: "chevron.right")
+                            Image(systemName: AppIcons.Misc.chevronRight)
                         }
                         .padding()
-                        .background(Color.orange.opacity(0.05))
+                        .background(AppColors.Background.gradientOrange)
                         .cornerRadius(10)
                     }
                     
                     // Cardápio
                     Button(action: { showMenuSetup = true }) {
                         HStack {
-                            Image(systemName: "menucard.fill")
-                                .foregroundColor(.green)
+                            Image(systemName: AppIcons.Business.menu)
+                                .foregroundColor(AppColors.Accent.secondary)
                                 .font(.title2)
                             VStack(alignment: .leading) {
                                 Text("Cardápio")
                                     .fontWeight(.medium)
                                 Text("Adicione seus produtos")
                                     .font(.caption)
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(AppColors.Accent.disabled)
                             }
                             Spacer()
-                            Image(systemName: "chevron.right")
+                            Image(systemName: AppIcons.Misc.chevronRight)
                         }
                         .padding()
-                        .background(Color.green.opacity(0.05))
+                        .background(AppColors.Background.gradientGreen)
                         .cornerRadius(10)
                     }
                 }
@@ -124,11 +124,11 @@ struct SellerProfileSetupView: View {
                     TextEditor(text: $localDescription)
                         .frame(height: 100)
                         .padding(4)
-                        .background(Color.gray.opacity(0.1))
+                        .background(AppColors.Background.gradientGray)
                         .cornerRadius(8)
                         .overlay(
                             RoundedRectangle(cornerRadius: 8)
-                                .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+                                .stroke(AppColors.Background.gradientGray, lineWidth: 1)
                         )
                     
                     Button("Salvar Descrição") {
@@ -136,8 +136,8 @@ struct SellerProfileSetupView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
-                    .background(Color.blue)
-                    .foregroundColor(.white)
+                    .background(AppColors.Accent.primary)
+                    .foregroundColor(AppColors.Accent.white)
                     .cornerRadius(8)
                 }
                 .padding(.horizontal)
@@ -149,27 +149,27 @@ struct SellerProfileSetupView: View {
                             .font(.headline)
                         
                         HStack {
-                            Image(systemName: "location.fill")
-                                .foregroundColor(.red)
+                            Image(systemName: AppIcons.Location.currentLocation)
+                                .foregroundColor(AppColors.Accent.danger)
                             VStack(alignment: .leading) {
                                 Text(location.placeName ?? "Local não identificado")
                                     .fontWeight(.medium)
                                 if let address = location.address {
                                     Text(address)
                                         .font(.caption)
-                                        .foregroundColor(.gray)
+                                        .foregroundColor(AppColors.Accent.disabled)
                                 }
                                 Text("Lat: \(String(format: "%.6f", location.latitude))")
                                     .font(.caption2)
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(AppColors.Accent.disabled)
                                 Text("Lng: \(String(format: "%.6f", location.longitude))")
                                     .font(.caption2)
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(AppColors.Accent.disabled)
                             }
                             Spacer()
                         }
                         .padding()
-                        .background(Color.red.opacity(0.05))
+                        .background(AppColors.Background.gradientRed)
                         .cornerRadius(10)
                     }
                     .padding(.horizontal)
@@ -178,13 +178,13 @@ struct SellerProfileSetupView: View {
                 // Botão Atualizar Localização
                 Button(action: { viewModel.updateOnlineStatus(true) }) {
                     HStack {
-                        Image(systemName: "location.fill")
+                        Image(systemName: AppIcons.Location.currentLocation)
                         Text("Ficar Online (Atualiza Localização)")
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color.blue)
-                    .foregroundColor(.white)
+                    .background(AppColors.Accent.primary)
+                    .foregroundColor(AppColors.Accent.white)
                     .cornerRadius(10)
                 }
                 .padding(.horizontal)

@@ -24,10 +24,10 @@ struct StatusCard: View {
             
             Text(title)
                 .font(.caption)
-                .foregroundColor(.gray)
+                .foregroundColor(AppColors.Accent.disabled)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 12)
         .background(Color(.systemBackground)).cornerRadius(12)
-        .shadow(color: .black.opacity(0.05), radius: 3)
+        .shadow(color: AppColors.Accent.black, radius: 3)
     }
 }

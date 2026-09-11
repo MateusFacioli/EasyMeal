@@ -4,7 +4,7 @@
 //
 //  Created by Mateus Rodrigues on 25/06/26.
 //
-
+//MARK: MATT REMOVER
 import SwiftUI
 
 struct ProfileStatisticsSection: View {
@@ -18,7 +18,7 @@ struct ProfileStatisticsSection: View {
                 StatCard(
                     title: "Pedidos",
                     value: "\(totalOrders)",
-                    icon: "bag.fill",
+                    icon: AppIcons.Food.bag,
                     color: .appAccent
                 )
                 
@@ -28,7 +28,7 @@ struct ProfileStatisticsSection: View {
                 StatCard(
                     title: "Favoritos",
                     value: "\(totalFavorites)",
-                    icon: "heart.fill",
+                    icon: AppIcons.TabBar.favorites,
                     color: .appDanger
                 )
                 
@@ -38,14 +38,14 @@ struct ProfileStatisticsSection: View {
                 StatCard(
                     title: "Avaliações",
                     value: "\(totalRatings)",
-                    icon: "star.fill",
+                    icon: AppIcons.Food.star,
                     color: .appWarning
                 )
             }
             .padding(.vertical, 16)
             .background(Color.appCardBackground)
             .cornerRadius(16)
-            .shadow(color: AppColors.Card.shadow, radius: 8, x: 0, y: 2)
+            .shadow(color: AppColors.Accent.black, radius: 8, x: 0, y: 2)
             .padding(.horizontal)
             .padding(.top, -10)
         }

@@ -28,20 +28,20 @@ struct MenuItemDetailView: View {
                                 .resizable()
                                 .aspectRatio(contentMode: .fill)
                         } placeholder: {
-                            Color.gray.opacity(0.2)
+                            AppColors.Background.gradientGray
                         }
                         .frame(height: 250)
                         .frame(maxWidth: .infinity)
                         .cornerRadius(0)
                     } else {
                         Rectangle()
-                            .fill(Color.gray.opacity(0.2))
+                            .fill(AppColors.Background.gradientGray)
                             .frame(height: 250)
                             .frame(maxWidth: .infinity)
                             .overlay(
-                                Image(systemName: "photo")
+                                Image(systemName: AppIcons.Communication.photoIcon)
                                     .font(.largeTitle)
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(AppColors.Accent.disabled)
                             )
                     }
                     
@@ -60,8 +60,8 @@ struct MenuItemDetailView: View {
                                         .font(.caption)
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 5)
-                                        .background(Color.red.opacity(0.1))
-                                        .foregroundColor(.red)
+                                        .background(AppColors.Background.gradientRed)
+                                        .foregroundColor(AppColors.Accent.danger)
                                         .cornerRadius(8)
                                 }
                             }
@@ -71,26 +71,26 @@ struct MenuItemDetailView: View {
                                     Text(item.category)
                                         .font(.caption)
                                 } icon: {
-                                    Image(systemName: "folder")
+                                    Image(systemName: AppIcons.Document.folder)
                                         .font(.caption2)
                                 }
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 5)
-                                .background(Color.blue.opacity(0.1))
-                                .foregroundColor(.blue)
+                                .background(AppColors.Background.gradientBlue)
+                                .foregroundColor(AppColors.Accent.primary)
                                 .cornerRadius(8)
                                 
                                 Label {
                                     Text("\(item.preparationTime) min")
                                         .font(.caption)
                                 } icon: {
-                                    Image(systemName: "clock")
+                                    Image(systemName: AppIcons.TabBar.clock)
                                         .font(.caption2)
                                 }
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 5)
-                                .background(Color.orange.opacity(0.1))
-                                .foregroundColor(.orange)
+                                .background(AppColors.Background.gradientOrange)
+                                .foregroundColor(AppColors.Accent.tertiary)
                                 .cornerRadius(8)
                             }
                         }
@@ -104,7 +104,7 @@ struct MenuItemDetailView: View {
                             
                             Text(item.description)
                                 .font(.body)
-                                .foregroundColor(.gray)
+                                .foregroundColor(AppColors.Accent.disabled)
                         }
                         
                         Divider()
@@ -117,7 +117,7 @@ struct MenuItemDetailView: View {
                                 
                                 Text(item.ingredients.joined(separator: ", "))
                                     .font(.body)
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(AppColors.Accent.disabled)
                             }
                             
                             Divider()
@@ -142,9 +142,9 @@ struct MenuItemDetailView: View {
                                 
                                 HStack(spacing: 20) {
                                     Button(action: { if quantity > 1 { quantity -= 1 } }) {
-                                        Image(systemName: "minus.circle.fill")
+                                        Image(systemName: AppIcons.Misc.minusCircle)
                                             .font(.title2)
-                                            .foregroundColor(.blue)
+                                            .foregroundColor(AppColors.Accent.primary)
                                     }
                                     
                                     Text("\(quantity)")
@@ -153,9 +153,9 @@ struct MenuItemDetailView: View {
                                         .frame(width: 40)
                                     
                                     Button(action: { quantity += 1 }) {
-                                        Image(systemName: "plus.circle.fill")
+                                        Image(systemName: AppIcons.Misc.add)
                                             .font(.title2)
-                                            .foregroundColor(.blue)
+                                            .foregroundColor(AppColors.Accent.primary)
                                     }
                                 }
                             }
@@ -169,7 +169,7 @@ struct MenuItemDetailView: View {
                                 Text((item.price * Double(quantity)).formattedAsCurrency)
                                     .font(.title2)
                                     .fontWeight(.bold)
-                                    .foregroundColor(.green)
+                                    .foregroundColor(AppColors.Accent.secondary)
                             }
                         }
                     }

@@ -20,10 +20,10 @@ struct ToolbarButton: View {
                     .font(.system(size: 9))
                     .fontWeight(.medium)
             }
-            .foregroundColor(.white)
+            .foregroundColor(AppColors.Accent.white)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(Color.white.opacity(0.15))
+            .background(AppColors.Accent.white)
             .cornerRadius(8)
         }
     }
