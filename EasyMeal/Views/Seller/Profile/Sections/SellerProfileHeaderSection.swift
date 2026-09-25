@@ -97,6 +97,6 @@ struct SellerProfileHeaderSection: View {
         }
         .padding()
         .background(AppColors.Background.primary)
-        .cornerRadius(12)
+        .cornerRadius(1)
     }
 }

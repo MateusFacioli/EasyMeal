@@ -43,7 +43,7 @@ struct OrderHistoryCard: View {
                         .padding(.vertical, 4)
                         .background(statusColor(for: order.status))
                         .foregroundColor(AppColors.Accent.white)
-                        .cornerRadius(4)
+                        .cornerRadius(10)
                     
                     Spacer()
                     
@@ -81,14 +81,14 @@ struct OrderHistoryCard: View {
                         .padding(.vertical, 4)
                         .background(AppColors.Background.gradientBlue)
                         .foregroundColor(AppColors.Accent.primary)
-                        .cornerRadius(4)
+                        .cornerRadius(10)
                     }
                 }
             }
         }
         .padding()
         .background(AppColors.Background.secondary)
-        .cornerRadius(12)
+        .cornerRadius(10)
         .shadow(color: AppColors.Accent.black, radius: 5)
     }
 }

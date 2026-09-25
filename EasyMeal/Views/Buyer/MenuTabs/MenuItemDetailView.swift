@@ -32,7 +32,7 @@ struct MenuItemDetailView: View {
                         }
                         .frame(height: 250)
                         .frame(maxWidth: .infinity)
-                        .cornerRadius(0)
+                        .cornerRadius(10)
                     } else {
                         Rectangle()
                             .fill(AppColors.Background.gradientGray)
@@ -62,7 +62,7 @@ struct MenuItemDetailView: View {
                                         .padding(.vertical, 5)
                                         .background(AppColors.Background.gradientRed)
                                         .foregroundColor(AppColors.Accent.danger)
-                                        .cornerRadius(8)
+                                        .cornerRadius(10)
                                 }
                             }
                             
@@ -78,7 +78,7 @@ struct MenuItemDetailView: View {
                                 .padding(.vertical, 5)
                                 .background(AppColors.Background.gradientBlue)
                                 .foregroundColor(AppColors.Accent.primary)
-                                .cornerRadius(8)
+                                .cornerRadius(10)
                                 
                                 Label {
                                     Text("\(item.preparationTime) min")
@@ -91,7 +91,7 @@ struct MenuItemDetailView: View {
                                 .padding(.vertical, 5)
                                 .background(AppColors.Background.gradientOrange)
                                 .foregroundColor(AppColors.Accent.tertiary)
-                                .cornerRadius(8)
+                                .cornerRadius(10)
                             }
                         }
                         

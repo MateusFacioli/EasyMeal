@@ -27,7 +27,7 @@ struct StatusCard: View {
                 .foregroundColor(AppColors.Accent.disabled)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 12)
-        .background(Color(.systemBackground)).cornerRadius(12)
+        .background(Color(.systemBackground)).cornerRadius(10)
         .shadow(color: AppColors.Accent.black, radius: 3)
     }
 }

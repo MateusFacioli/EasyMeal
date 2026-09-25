@@ -27,7 +27,7 @@ struct SearchBar: View {
         }
         .padding(12)
         .background(AppColors.Background.secondary)
-        .cornerRadius(12)
-        .shadow(color: AppColors.Accent.black, radius: 5, x: 0, y: 2)
+        .cornerRadius(10)
+        .shadow(color: AppColors.Accent.black, radius: 1, x: 0, y: 1)
     }
 }

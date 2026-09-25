@@ -41,7 +41,7 @@ struct OrderHistoryDetailView: View {
                             .padding(.vertical, 8)
                             .background(statusColor(for: order.status))
                             .foregroundColor(AppColors.Accent.white)
-                            .cornerRadius(20)
+                            .cornerRadius(10)
                         
                         if order.status == .delivered {
                             Text("Entregue em \(order.createdAt, style: .date)")
@@ -71,7 +71,7 @@ struct OrderHistoryDetailView: View {
                     }
                     .padding()
                     .background(AppColors.SystemGray.gray6)
-                    .cornerRadius(15)
+                    .cornerRadius(10)
                     .padding(.horizontal)
                     
                     // Informações do Pedido
@@ -88,7 +88,7 @@ struct OrderHistoryDetailView: View {
                     }
                     .padding()
                     .background(AppColors.SystemGray.gray6)
-                    .cornerRadius(15)
+                    .cornerRadius(10)
                     .padding(.horizontal)
                     
                     // Ações

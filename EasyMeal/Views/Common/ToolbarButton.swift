@@ -24,7 +24,7 @@ struct ToolbarButton: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(AppColors.Accent.white)
-            .cornerRadius(8)
+            .cornerRadius(10)
         }
     }
 }

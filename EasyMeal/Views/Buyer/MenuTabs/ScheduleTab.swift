@@ -82,7 +82,7 @@ struct ScheduleTab: View {
                         }
                         .padding()
                         .background(AppColors.Background.gradientGreen)
-                        .cornerRadius(15)
+                        .cornerRadius(10)
                     } else {
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
@@ -110,7 +110,7 @@ struct ScheduleTab: View {
                         }
                         .padding()
                         .background(AppColors.Background.gradientRed)
-                        .cornerRadius(15)
+                        .cornerRadius(10)
                     }
                 }
                 .padding(.horizontal)

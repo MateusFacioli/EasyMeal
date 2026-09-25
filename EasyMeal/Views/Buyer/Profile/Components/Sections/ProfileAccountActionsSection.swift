@@ -57,7 +57,7 @@ struct ProfileAccountActionsSection: View {
                 )
             }
             .background(Color.appCardBackground)
-            .cornerRadius(16)
+            .cornerRadius(10)
             .shadow(color: AppColors.Accent.black, radius: 8, x: 0, y: 2)
             
             VStack(spacing: 12) {

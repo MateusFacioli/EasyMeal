@@ -49,7 +49,7 @@ struct ReviewsTab: View {
             }
             .padding()
             .background(AppColors.SystemGray.gray6)
-            .cornerRadius(15)
+            .cornerRadius(10)
             
             // Botão de Avaliar
             Button(action: { showWriteReview = true }) {

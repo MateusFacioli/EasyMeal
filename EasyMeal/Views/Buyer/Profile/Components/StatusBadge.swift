@@ -18,6 +18,6 @@ struct StatusBadge: View {
             .padding(.vertical, 4)
             .background(status.color.opacity(0.2))
             .foregroundColor(status.color)
-            .cornerRadius(4)
+            .cornerRadius(10)
     }
 }

@@ -39,7 +39,7 @@ struct LoginView: View {
                     .scaledToFit()
                     .frame(width: 100, height: 100)
                     .clipShape(Circle())
-                    .shadow(color: AppColors.Accent.primary, radius: 10, y: 5)
+                    .shadow(color: AppColors.Accent.primary, radius: 10, y: 3)
                 
                 // Formulário
                 VStack(spacing: 20) {
@@ -47,14 +47,14 @@ struct LoginView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text("Email")
                             .font(.caption)
-                            .foregroundColor(AppColors.Accent.disabled)
+                            .foregroundColor(AppColors.Accent.black)
                         
-                        TextField("seu@email.com", text: $viewModel.email)
+                        TextField("seu@email. com", text: $viewModel.email)
                             .keyboardType(.emailAddress)
                             .autocapitalization(.none)
                             .padding()
                             .background(AppColors.Background.gradientGray)
-                            .cornerRadius(8)
+                            .cornerRadius(10)
                             .onChange(of: viewModel.email) { _ in
                                 viewModel.validateEmail()
                             }
@@ -70,12 +70,12 @@ struct LoginView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text("Senha")
                             .font(.caption)
-                            .foregroundColor(AppColors.Accent.disabled)
+                            .foregroundColor(AppColors.Accent.black)
                         
                         SecureField("Digite sua senha", text: $viewModel.password)
                             .padding()
                             .background(AppColors.Background.gradientGray)
-                            .cornerRadius(8)
+                            .cornerRadius(10)
                             .onChange(of: viewModel.password) { _ in
                                 viewModel.validatePassword()
                             }
@@ -117,7 +117,7 @@ struct LoginView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding()
-                .background(viewModel.isFormValid ? AppColors.Accent.primary : AppColors.Accent.disabled)
+                .background(viewModel.isFormValid ? AppColors.Accent.primary : AppColors.Accent.primary)
                 .foregroundColor(AppColors.Accent.white)
                 .cornerRadius(10)
                 .padding(.horizontal)
@@ -127,8 +127,7 @@ struct LoginView: View {
                 HStack {
                     VStack { Divider() }
                     Text("ou")
-                        .font(.caption)
-                        .foregroundColor(AppColors.Accent.disabled)
+                        .foregroundColor(AppColors.Accent.black)
                         .padding(.horizontal, 10)
                     VStack { Divider() }
                 }
@@ -183,37 +182,38 @@ struct LoginView: View {
                 .padding(.horizontal)
                 .disabled(viewModel.isLoading)
                 
-                // Mensagens de erro
-                if let error = viewModel.errorMessage {
-                    Text(error)
-                        .font(.caption)
-                        .foregroundColor(AppColors.Accent.danger)
-                        .padding(.horizontal)
-                        .multilineTextAlignment(.center)
+                // Alerta de erro
+                if let error = authViewModel.errorMessage, !error.isEmpty {
+                    HStack(spacing: 8) {
+                        Image(systemName: AppIcons.Status.warning)
+                            .foregroundColor(AppColors.Accent.danger)
+                        Text(error)
+                            .font(.caption)
+                            .foregroundColor(AppColors.Accent.danger)
+                    }
+                    .padding()
+                    .frame(maxWidth: .infinity)
+                    .background(AppColors.Accent.danger.opacity(0.1))
+                    .cornerRadius(10)
+                    .padding(.horizontal)
                 }
                 
-                if let error = authViewModel.errorMessage {
-                    Text(error)
-                        .font(.caption)
-                        .foregroundColor(AppColors.Accent.danger)
-                        .padding(.horizontal)
-                        .multilineTextAlignment(.center)
+                if let error = viewModel.errorMessage, !error.isEmpty {
+                    HStack(spacing: 8) {
+                        Image(systemName: AppIcons.Status.warning)
+                            .foregroundColor(AppColors.Accent.danger)
+                        Text(error)
+                            .font(.caption)
+                            .foregroundColor(AppColors.Accent.danger)
+                    }
+                    .padding()
+                    .frame(maxWidth: .infinity)
+                    .background(AppColors.Accent.danger.opacity(0.1))
+                    .cornerRadius(10)
+                    .padding(.horizontal)
                 }
                 
                 Spacer()
-                
-                // Link para Cadastro
-                NavigationLink(destination: MainHomeView()) {
-                    HStack {
-                        Text("Não tem uma conta?")
-                            .foregroundColor(AppColors.Accent.disabled)
-                        Text("Cadastre-se")
-                            .foregroundColor(AppColors.Accent.primary)
-                            .fontWeight(.semibold)
-                    }
-                    .font(.subheadline)
-                }
-                .padding(.bottom, 30)
             }
         }
         .navigationBarHidden(true)

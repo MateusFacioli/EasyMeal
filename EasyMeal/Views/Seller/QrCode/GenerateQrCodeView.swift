@@ -90,7 +90,7 @@ struct GenerateQrCodeView: View {
         }
         .padding()
         .background(AppColors.Background.secondary)
-        .cornerRadius(12)
+        .cornerRadius(10)
         .padding(.horizontal)
     }
 
@@ -108,7 +108,7 @@ struct GenerateQrCodeView: View {
                     .frame(width: 250, height: 250)
                     .padding()
                     .background(AppColors.Accent.white)
-                    .cornerRadius(16)
+                    .cornerRadius(10)
                     .shadow(color: AppColors.Accent.black, radius: 10)
                     .overlay(
                         RoundedRectangle(cornerRadius: 16)
@@ -128,7 +128,7 @@ struct GenerateQrCodeView: View {
         }
         .padding()
         .background(AppColors.Background.secondary)
-        .cornerRadius(16)
+        .cornerRadius(10)
         .shadow(color: AppColors.Accent.black, radius: 5)
         .padding(.horizontal)
     }
@@ -148,7 +148,7 @@ struct GenerateQrCodeView: View {
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
                     .background(AppColors.Background.gradientBlue)
-                    .cornerRadius(8)
+                    .cornerRadius(10)
 
                 Button(action: { viewModel.copyToken() }) {
                     Image(systemName: AppIcons.Misc.copy)
@@ -165,7 +165,7 @@ struct GenerateQrCodeView: View {
         }
         .padding()
         .background(AppColors.Background.secondary)
-        .cornerRadius(16)
+        .cornerRadius(10)
         .shadow(color: AppColors.Accent.black, radius: 5)
         .padding(.horizontal)
     }
@@ -185,7 +185,7 @@ struct GenerateQrCodeView: View {
             .padding()
             .background(AppColors.Accent.primary)
             .foregroundColor(AppColors.Accent.white)
-            .cornerRadius(12)
+            .cornerRadius(10)
         }
         .padding(.horizontal)
     }

@@ -123,7 +123,7 @@ struct BuyerHomeView: View {
                                                    onFilterTap: { showFilters = true }
                                                )
                                                .padding(.top, 8)
-                                               
+                                               .padding(.horizontal)
                                                SearchBar(searchText: $searchText)
                                                    .padding(.horizontal)
                                                    .padding(.top, 8)
@@ -138,11 +138,6 @@ struct BuyerHomeView: View {
                                            .background(
                                             AppColors.Background.secondary
                                                    .opacity(0.95)
-                                                   .shadow(
-                                                       color: AppColors.Accent.black,
-                                                       radius: 5,
-                                                       y: 2
-                                                   )
                                            )
 
                                            Spacer()
@@ -248,7 +243,7 @@ struct BuyerHomeView: View {
             .background(
                 AppColors.Background.secondary
                     .opacity(0.95)
-                    .cornerRadius(20, corners: [.topLeft, .topRight])
+                    .cornerRadius(10, corners: [.topLeft, .topRight])
                     .shadow(color: AppColors.Accent.black, radius: 8, y: -2)
             )
         } else if viewModel.isLoading {
@@ -262,7 +257,7 @@ struct BuyerHomeView: View {
             .background(
                 AppColors.Background.secondary
                     .opacity(0.95)
-                    .cornerRadius(20, corners: [.topLeft, .topRight])
+                    .cornerRadius(10, corners: [.topLeft, .topRight])
             )
             .padding(.bottom, 80)
         } else {
@@ -286,7 +281,7 @@ struct BuyerHomeView: View {
             .background(
                 AppColors.Background.secondary
                     .opacity(0.95)
-                    .cornerRadius(20, corners: [.topLeft, .topRight])
+                    .cornerRadius(10, corners: [.topLeft, .topRight])
             )
             .padding(.bottom, 80)
         }

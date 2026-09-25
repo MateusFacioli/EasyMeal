@@ -16,6 +16,7 @@ class AuthViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
     @Published var isAuthenticated = false
+    @Published var loginError: String?
     
     private let authService: AuthServiceProtocol
     private let databaseService: DatabaseServiceProtocol
@@ -23,6 +24,7 @@ class AuthViewModel: ObservableObject {
     private var authStateHandler: AuthStateDidChangeListenerHandle?
     private var isDeletingAccount = false
     private var hasTriedFetching = false
+    private var isSigningIn = false
     
     init(authService: AuthServiceProtocol = AuthService(),
          databaseService: DatabaseServiceProtocol = DatabaseService()) {
@@ -37,6 +39,12 @@ class AuthViewModel: ObservableObject {
            
             if self.isDeletingAccount {
                 print("⏳ Aguardando exclusão da conta...")
+                return
+            }
+            
+            // Não processar durante signIn (evita race condition)
+            if self.isSigningIn {
+                print("⏳ SignIn em andamento, ignorando mudança de estado")
                 return
             }
             
@@ -103,6 +111,7 @@ class AuthViewModel: ObservableObject {
                 print("✅ Usuário carregado: \(user.name)")
                 self?.currentUser = user
                 self?.isAuthenticated = true
+                self?.loginError = nil
             }
             .store(in: &cancellables)
     }
@@ -110,14 +119,22 @@ class AuthViewModel: ObservableObject {
     func signIn(email: String, password: String) {
         isLoading = true
         errorMessage = nil
+        loginError = nil
         hasTriedFetching = false
+        isSigningIn = true
         
         authService.signIn(email: email, password: password)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
+                self?.isSigningIn = false
                 self?.isLoading = false
+                
                 if case .failure(let error) = completion {
-                    self?.errorMessage = FirebaseErrorHandler.handle(error, context: "signIn")
+                    let message = FirebaseErrorHandler.handle(error, context: "signIn")
+                    self?.errorMessage = message
+                    self?.loginError = message
+                    self?.isAuthenticated = false
+                    self?.currentUser = nil
                     print("❌ Erro no login: \(error.localizedDescription)")
                 }
             } receiveValue: { [weak self] user in
@@ -125,6 +142,7 @@ class AuthViewModel: ObservableObject {
                 self?.currentUser = user
                 self?.isAuthenticated = true
                 self?.isLoading = false
+                self?.loginError = nil
                 NotificationCenter.default.post(name: .didLogin, object: nil)
             }
             .store(in: &cancellables)
@@ -134,12 +152,14 @@ class AuthViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
         hasTriedFetching = false
+        isSigningIn = true
         
         print("📝 Iniciando cadastro: \(user.email)")
         
         authService.signUp(user: user, password: password, businessName: businessName)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
+                self?.isSigningIn = false
                 if case .failure(let error) = completion {
                     self?.isLoading = false
                     self?.errorMessage = FirebaseErrorHandler.handle(error, context: "signUp")
@@ -153,10 +173,8 @@ class AuthViewModel: ObservableObject {
                 self?.isAuthenticated = true
                 self?.isLoading = false
                 
-                // Notificar que o login foi feito (mesmo após cadastro)
                 NotificationCenter.default.post(name: .didLogin, object: nil)
                 
-                // Feedback tátil de sucesso
                 let generator = UINotificationFeedbackGenerator()
                 generator.notificationOccurred(.success)
             }
@@ -191,14 +209,12 @@ class AuthViewModel: ObservableObject {
                 if case .failure(let error) = completion {
                     print("❌ Erro ao deletar conta: \(error.localizedDescription)")
                     
-                    // Se for erro de reautenticação, mostrar mensagem específica
                     if (error as NSError).code == 17014 {
                         self?.errorMessage = "Por segurança, faça logout e login novamente antes de excluir a conta."
                     } else {
                         self?.errorMessage = FirebaseErrorHandler.handle(error, context: "deleteAccount")
                     }
                     
-                    // Restaurar estado se falhou
                     if let user = Auth.auth().currentUser {
                         self?.isAuthenticated = true
                         self?.hasTriedFetching = false
@@ -234,6 +250,11 @@ class AuthViewModel: ObservableObject {
             self.hasTriedFetching = false
             print("🧹 Estado limpo")
         }
+    }
+    
+    func clearLoginError() {
+        loginError = nil
+        errorMessage = nil
     }
     
     deinit {

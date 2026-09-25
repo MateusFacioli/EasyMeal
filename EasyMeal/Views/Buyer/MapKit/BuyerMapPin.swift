@@ -23,7 +23,7 @@ struct BuyerMapPin: View {
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
                 .background(AppColors.Accent.white)
-                .cornerRadius(8)
+                .cornerRadius(10)
                 .shadow(radius: 1)
         }
     }

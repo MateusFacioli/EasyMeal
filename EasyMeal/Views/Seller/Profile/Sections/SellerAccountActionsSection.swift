@@ -24,7 +24,7 @@ struct SellerAccountActionsSection: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
                 .background(AppColors.Background.gradientRed)
-                .cornerRadius(12)
+                .cornerRadius(10)
             }
             
             // ✅ Botão Excluir Conta
@@ -38,7 +38,7 @@ struct SellerAccountActionsSection: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
                 .background(AppColors.Background.gradientRed)
-                .cornerRadius(12)
+                .cornerRadius(10)
             }
         }
         .padding(.horizontal)

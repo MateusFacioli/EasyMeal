@@ -202,7 +202,7 @@ struct AboutTab: View {
                                 .padding(.vertical, 6)
                                 .background(AppColors.Accent.primary)
                                 .foregroundColor(AppColors.Accent.white)
-                                .cornerRadius(8)
+                                .cornerRadius(10)
                         }
                     }
                     .padding()

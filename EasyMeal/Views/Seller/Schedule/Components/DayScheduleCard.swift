@@ -27,7 +27,7 @@ struct DayScheduleCard: View {
         }
         .padding()
         .background(AppColors.Background.secondary)
-        .cornerRadius(16)
+        .cornerRadius(10)
         .shadow(color: AppColors.Accent.black, radius: 5, y: 2)
     }
 }

@@ -40,7 +40,7 @@ struct OrderRow: View {
                     .padding(.vertical, 2)
                     .background(statusColor(for: order.status))
                     .foregroundColor(AppColors.Accent.white)
-                    .cornerRadius(4)
+                    .cornerRadius(10)
             }
         }
         .padding()

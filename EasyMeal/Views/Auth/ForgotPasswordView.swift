@@ -31,7 +31,7 @@ struct ForgotPasswordView: View {
                 // Ícone
                 Image(systemName: AppIcons.Misc.lock)
                     .font(.system(size: 60))
-                    .foregroundColor(AppColors.Accent.primary)
+                    .foregroundColor(AppColors.Accent.tertiary)
                     .padding(.bottom, 10)
                 
                 Text("Esqueceu sua senha?")
@@ -50,12 +50,12 @@ struct ForgotPasswordView: View {
                         .font(.caption)
                         .foregroundColor(AppColors.Accent.disabled)
                     
-                    TextField("seu@email.com", text: $viewModel.email)
+                    TextField("seu@email. com", text: $viewModel.email)
                         .keyboardType(.emailAddress)
                         .autocapitalization(.none)
                         .padding()
                         .background(AppColors.Background.gradientGray)
-                        .cornerRadius(8)
+                        .cornerRadius(10)
                         .onChange(of: viewModel.email) { _ in
                             viewModel.validateEmail()
                         }

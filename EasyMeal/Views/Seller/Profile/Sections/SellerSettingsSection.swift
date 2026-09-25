@@ -25,7 +25,7 @@ struct SellerSettingsSection: View {
                 SettingsRow(icon: AppIcons.Status.question, title: "Ajuda e Suporte", color: AppColors.Accent.prepared, action: {})
             }
             .background(AppColors.Background.primary)
-            .cornerRadius(16)
+            .cornerRadius(10)
             .shadow(color: AppColors.Accent.black, radius: 8, y: 2)
         }
         .padding(.horizontal)

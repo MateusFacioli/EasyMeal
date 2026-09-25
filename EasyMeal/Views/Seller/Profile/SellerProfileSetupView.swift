@@ -125,7 +125,7 @@ struct SellerProfileSetupView: View {
                         .frame(height: 100)
                         .padding(4)
                         .background(AppColors.Background.gradientGray)
-                        .cornerRadius(8)
+                        .cornerRadius(10)
                         .overlay(
                             RoundedRectangle(cornerRadius: 8)
                                 .stroke(AppColors.Background.gradientGray, lineWidth: 1)
@@ -138,7 +138,7 @@ struct SellerProfileSetupView: View {
                     .padding(.vertical, 8)
                     .background(AppColors.Accent.primary)
                     .foregroundColor(AppColors.Accent.white)
-                    .cornerRadius(8)
+                    .cornerRadius(10)
                 }
                 .padding(.horizontal)
                 

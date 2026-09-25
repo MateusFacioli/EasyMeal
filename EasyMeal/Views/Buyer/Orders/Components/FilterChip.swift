@@ -34,7 +34,7 @@ struct FilterChip: View {
             .padding(.vertical, 8)
             .background(isSelected ? AppColors.Accent.primary : AppColors.SystemGray.gray6)
             .foregroundColor(isSelected ? AppColors.Accent.white : AppColors.Text.primary)
-            .cornerRadius(20)
+            .cornerRadius(10)
         }
     }
 }

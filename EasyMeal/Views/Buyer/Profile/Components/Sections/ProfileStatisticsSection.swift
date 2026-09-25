@@ -44,7 +44,7 @@ struct ProfileStatisticsSection: View {
             }
             .padding(.vertical, 16)
             .background(Color.appCardBackground)
-            .cornerRadius(16)
+            .cornerRadius(10)
             .shadow(color: AppColors.Accent.black, radius: 8, x: 0, y: 2)
             .padding(.horizontal)
             .padding(.top, -10)

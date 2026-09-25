@@ -31,7 +31,7 @@ struct QuickActionButton: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
             .background(AppColors.Background.secondary)
-            .cornerRadius(12)
+            .cornerRadius(10)
             .shadow(color: AppColors.Accent.black, radius: 3, y: 1)
         }
     }

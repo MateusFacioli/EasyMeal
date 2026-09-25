@@ -50,13 +50,13 @@ struct RecentOrderCard: View {
                     .padding(.vertical, 3)
                     .background(order.status.color.opacity(0.15))
                     .foregroundColor(order.status.color)
-                    .cornerRadius(6)
+                    .cornerRadius(10)
             }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .background(AppColors.Background.secondary)
-        .cornerRadius(12)
+        .cornerRadius(10)
         .shadow(color: AppColors.Accent.black, radius: 4, x: 0, y: 2)
     }
 }

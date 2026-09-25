@@ -115,7 +115,7 @@ struct FavoriteSellerCard: View {
         }
         .padding()
         .background(AppColors.Background.secondary)
-        .cornerRadius(15)
+        .cornerRadius(10)
         .shadow(color: AppColors.Accent.black, radius: 5)
         .alert("Remover dos Favoritos", isPresented: $showingRemoveAlert) {
             Button("Cancelar", role: .cancel) { }

@@ -92,6 +92,6 @@ private struct UserTypeBadge: View {
             .padding(.vertical, 4)
             .background(color.opacity(0.15))
             .foregroundColor(color)
-            .cornerRadius(12)
+            .cornerRadius(10)
     }
 }

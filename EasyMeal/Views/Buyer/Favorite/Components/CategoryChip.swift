@@ -32,7 +32,7 @@ struct CategoryChip: View {
             .padding(.vertical, 8)
             .background(isSelected ? AppColors.Accent.primary :AppColors.SystemGray.gray6)
             .foregroundColor(isSelected ? AppColors.Accent.white : AppColors.Text.primary)
-            .cornerRadius(20)
+            .cornerRadius(10)
             .overlay(
                 RoundedRectangle(cornerRadius: 20)
                     .stroke(isSelected ? AppColors.Accent.primary : AppColors.Accent.noColor, lineWidth: 1)

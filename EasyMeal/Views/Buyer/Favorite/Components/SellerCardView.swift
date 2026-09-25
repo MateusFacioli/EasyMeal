@@ -68,7 +68,7 @@ struct SellerCardView: View {
         }
         .padding()
         .background(AppColors.Background.secondary)
-        .cornerRadius(15)
+        .cornerRadius(10)
         .shadow(color: AppColors.Accent.black, radius: 5, x: 0, y: 2)
     }
 }

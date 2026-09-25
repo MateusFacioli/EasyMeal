@@ -162,7 +162,7 @@ struct AppColors {
         static let confirmed = Color(hex: "#007BFF")     // Azul
         static let preparing = Color(hex: "#3F51B5")     // Índigo
         static let ready = Color(hex: "#00BCD4")         // Ciano
-        static let delivered = Color.gray
+        static let delivered = Color.black
         static let cancelled = Color(hex: "#D84315")     // Tomate
     }
     

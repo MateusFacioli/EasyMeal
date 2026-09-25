@@ -3,7 +3,7 @@
 //  EasyMeal
 //
 //  Created by Mateus Rodrigues on 03/07/26.
-//
+//MARK: VERIFY COLORS
 import SwiftUI
 import MapKit
 import Combine

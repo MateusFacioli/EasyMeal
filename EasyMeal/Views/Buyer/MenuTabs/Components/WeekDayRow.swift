@@ -44,7 +44,7 @@ struct WeekDayRow: View {
                         .padding(.vertical, 2)
                         .background(AppColors.Background.gradientGray)
                         .foregroundColor(AppColors.Accent.disabled)
-                        .cornerRadius(4)
+                        .cornerRadius(10)
                 }
             }
             
@@ -61,6 +61,6 @@ struct WeekDayRow: View {
         .padding(.vertical, 8)
         .padding(.horizontal, 12)
         .background(isToday ? AppColors.Background.gradientBlue : AppColors.Accent.noColor)
-        .cornerRadius(8)
+        .cornerRadius(10)
     }
 }

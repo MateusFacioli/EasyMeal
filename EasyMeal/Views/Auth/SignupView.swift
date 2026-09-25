@@ -37,13 +37,13 @@ struct SignupView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text(sellerAuthVM.userType == .seller ? "CNPJ" : "CPF")
                             .font(.caption)
-                            .foregroundColor(AppColors.Accent.disabled)
+                            .foregroundColor(AppColors.Accent.black)
                         
                         TextField(sellerAuthVM.documentPlaceholder, text: $sellerAuthVM.documentNumber)
                             .keyboardType(.numberPad)
                             .padding()
                             .background(AppColors.Background.gradientGray)
-                            .cornerRadius(8)
+                            .cornerRadius(10)
                             .onChange(of: sellerAuthVM.documentNumber) { _ in
                                 sellerAuthVM.formatDocumentNumber()
                                 sellerAuthVM.validateDocument()
@@ -60,14 +60,14 @@ struct SignupView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text("Email")
                             .font(.caption)
-                            .foregroundColor(AppColors.Accent.disabled)
+                            .foregroundColor(AppColors.Accent.black)
                         
-                        TextField("seu@email.com", text: $sellerAuthVM.email)
+                        TextField("seu@email .com", text: $sellerAuthVM.email)
                             .keyboardType(.emailAddress)
                             .autocapitalization(.none)
                             .padding()
                             .background(AppColors.Background.gradientGray)
-                            .cornerRadius(8)
+                            .cornerRadius(10)
                             .onChange(of: sellerAuthVM.email) { _ in
                                 sellerAuthVM.validateEmail()
                             }
@@ -83,12 +83,12 @@ struct SignupView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text(sellerAuthVM.userType == .seller ? "Razão Social" : "Nome Completo")
                             .font(.caption)
-                            .foregroundColor(AppColors.Accent.disabled)
+                            .foregroundColor(AppColors.Accent.black)
                         
                         TextField(sellerAuthVM.userType == .seller ? "Nome da Empresa" : "Seu nome completo", text: $sellerAuthVM.name)
                             .padding()
                             .background(AppColors.Background.gradientGray)
-                            .cornerRadius(8)
+                            .cornerRadius(10)
                             .onChange(of: sellerAuthVM.name) { _ in
                                 sellerAuthVM.validateName()
                             }
@@ -105,12 +105,12 @@ struct SignupView: View {
                         VStack(alignment: .leading, spacing: 5) {
                             Text("Nome Fantasia")
                                 .font(.caption)
-                                .foregroundColor(AppColors.Accent.disabled)
+                                .foregroundColor(AppColors.Accent.black)
                             
                             TextField("Ex: Lanches do Zé", text: $sellerAuthVM.businessName)
                                 .padding()
                                 .background(AppColors.Background.gradientGray)
-                                .cornerRadius(8)
+                                .cornerRadius(10)
                                 .onChange(of: sellerAuthVM.businessName) { _ in
                                     sellerAuthVM.validateBusinessName()
                                 }
@@ -127,13 +127,13 @@ struct SignupView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text("Telefone")
                             .font(.caption)
-                            .foregroundColor(AppColors.Accent.disabled)
+                            .foregroundColor(AppColors.Accent.black)
                         
                         TextField("(11) 99999-9999", text: $sellerAuthVM.phoneNumber)
                             .keyboardType(.phonePad)
                             .padding()
                             .background(AppColors.Background.gradientGray)
-                            .cornerRadius(8)
+                            .cornerRadius(10)
                             .onChange(of: sellerAuthVM.phoneNumber) { _ in
                                 sellerAuthVM.formatPhoneNumber()
                                 sellerAuthVM.validatePhone()
@@ -150,24 +150,24 @@ struct SignupView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text("Endereço (opcional)")
                             .font(.caption)
-                            .foregroundColor(AppColors.Accent.disabled)
+                            .foregroundColor(AppColors.Accent.black)
                         
                         TextField("Rua, número, bairro", text: $sellerAuthVM.address)
                             .padding()
                             .background(AppColors.Background.gradientGray)
-                            .cornerRadius(8)
+                            .cornerRadius(10)
                     }
                     
                     // Senha
                     VStack(alignment: .leading, spacing: 5) {
                         Text("Senha")
                             .font(.caption)
-                            .foregroundColor(AppColors.Accent.disabled)
+                            .foregroundColor(AppColors.Accent.black)
                         
                         SecureField("Mínimo 6 caracteres", text: $sellerAuthVM.password)
                             .padding()
                             .background(AppColors.Background.gradientGray)
-                            .cornerRadius(8)
+                            .cornerRadius(10)
                             .onChange(of: sellerAuthVM.password) { _ in
                                 sellerAuthVM.validatePassword()
                             }
@@ -183,12 +183,12 @@ struct SignupView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text("Confirmar Senha")
                             .font(.caption)
-                            .foregroundColor(AppColors.Accent.disabled)
+                            .foregroundColor(AppColors.Accent.black)
                         
                         SecureField("Digite a senha novamente", text: $sellerAuthVM.confirmPassword)
                             .padding()
                             .background(AppColors.Background.gradientGray)
-                            .cornerRadius(8)
+                            .cornerRadius(10)
                             .onChange(of: sellerAuthVM.confirmPassword) { _ in
                                 sellerAuthVM.validateConfirmPassword()
                             }

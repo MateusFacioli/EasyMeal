@@ -32,7 +32,7 @@ struct FilterButton: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(isSelected ? AppColors.Background.gradientBlue : Color(.systemGray6))
-            .cornerRadius(15)
+            .cornerRadius(10)
         }
         .foregroundColor(isSelected ? AppColors.Accent.primary : .primary)
     }

@@ -38,7 +38,7 @@ struct OrderDetailView: View {
                             .padding(.vertical, 8)
                             .background(statusColor(for: order.status))
                             .foregroundColor(AppColors.Accent.white)
-                            .cornerRadius(20)
+                            .cornerRadius(10)
                         
                         Spacer()
                         
@@ -62,7 +62,7 @@ struct OrderDetailView: View {
                     }
                     .padding()
                     .background(AppColors.SystemGray.gray6)
-                    .cornerRadius(15)
+                    .cornerRadius(10)
                     .padding(.horizontal)
                     
                     // Itens do Pedido
@@ -86,7 +86,7 @@ struct OrderDetailView: View {
                     }
                     .padding()
                     .background(AppColors.SystemGray.gray6)
-                    .cornerRadius(15)
+                    .cornerRadius(10)
                     .padding(.horizontal)
                     
                     // Ações

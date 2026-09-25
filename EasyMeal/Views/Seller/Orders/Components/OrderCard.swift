@@ -44,7 +44,7 @@ struct OrderCard: View {
                     .padding(.vertical, 4)
                     .background(statusColor(for: order.status))
                     .foregroundColor(AppColors.Accent.white)
-                    .cornerRadius(4)
+                    .cornerRadius(10)
                 
                 Spacer()
                 
@@ -80,7 +80,7 @@ struct OrderCard: View {
         }
         .padding()
         .background(AppColors.Background.secondary)
-        .cornerRadius(12)
+        .cornerRadius(10)
         .shadow(color: AppColors.Accent.black, radius: 5)
     }
     

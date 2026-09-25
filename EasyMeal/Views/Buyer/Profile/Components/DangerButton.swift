@@ -24,7 +24,7 @@ struct DangerButton: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .background(Color.appDanger.opacity(style.opacity))
-            .cornerRadius(12)
+            .cornerRadius(10)
         }
     }
 }

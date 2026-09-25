@@ -41,7 +41,7 @@ struct FinancialView: View {
             }
             .padding()
             .background(AppColors.Background.secondary)
-            .cornerRadius(15)
+            .cornerRadius(10)
             .shadow(color: AppColors.Accent.black, radius: 5)
             
             HStack(spacing: 15) {

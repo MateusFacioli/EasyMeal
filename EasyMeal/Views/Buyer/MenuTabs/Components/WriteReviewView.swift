@@ -72,7 +72,7 @@ struct WriteReviewView: View {
                                         .resizable()
                                         .aspectRatio(contentMode: .fill)
                                         .frame(width: 80, height: 80)
-                                        .cornerRadius(8)
+                                        .cornerRadius(10)
                                         .overlay(
                                             Button(action: {
                                                 loadedImages.remove(at: index)

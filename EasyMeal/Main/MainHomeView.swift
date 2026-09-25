@@ -13,6 +13,7 @@ struct MainHomeView: View {
     @StateObject private var sellerAuthVM = SellerAuthViewModel()
     @EnvironmentObject var authViewModel: AuthViewModel
     @State private var navigateToSignup = false
+    @State private var navigateToLogin = false
     
     var body: some View {
         Group {
@@ -75,19 +76,36 @@ struct MainHomeView: View {
                 
                 Spacer()
                 
-                NavigationLink(destination: LoginView().environmentObject(authViewModel)) {
-                    Text("Já tem uma conta? Entre aqui")
-                        .foregroundColor(AppColors.Accent.primary)
+                Button(action: {
+                    navigateToLogin = true
+                }) {
+                    HStack {
+                        Text("Já tem uma conta?")
+                            .foregroundColor(AppColors.Accent.disabled)
+                        Text("Entre aqui")
+                            .foregroundColor(AppColors.Accent.primary)
+                            .fontWeight(.semibold)
+                   }
+                    .font(.subheadline)
                 }
                 .padding(.bottom, 30)
             }
             .navigationBarHidden(true)
+            // Navegação para Cadastro
             .background(
                 NavigationLink(
                     destination: SignupView()
                         .environmentObject(sellerAuthVM)
                         .environmentObject(authViewModel),
                     isActive: $navigateToSignup
+                ) { EmptyView() }
+            )
+                // Navegação para Login
+            .background(
+                NavigationLink(
+                    destination: LoginView()
+                    .environmentObject(authViewModel),
+                    isActive: $navigateToLogin
                 ) { EmptyView() }
             )
         }

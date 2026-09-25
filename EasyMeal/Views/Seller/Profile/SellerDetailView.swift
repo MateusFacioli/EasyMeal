@@ -137,7 +137,7 @@ struct SellerDetailView: View {
                 route: viewModel.route
             )
             .frame(height: 250)
-            .cornerRadius(12)
+            .cornerRadius(10)
             .padding(.horizontal)
             
             if viewModel.isLoadingRoute {
@@ -169,7 +169,7 @@ struct SellerDetailView: View {
                     .padding(.vertical, 6)
                     .background(viewModel.showRoute ? AppColors.Background.gradientGray : AppColors.Background.gradientBlue)
                     .foregroundColor(viewModel.showRoute ? AppColors.Accent.disabled : AppColors.Accent.primary)
-                    .cornerRadius(8)
+                    .cornerRadius(10)
                 }
             }
         }
@@ -202,7 +202,7 @@ struct SellerDetailView: View {
             }
             .padding()
             .background(AppColors.Background.gradientGray)
-            .cornerRadius(12)
+            .cornerRadius(10)
             
             stepsToggleButton
             
@@ -253,7 +253,7 @@ struct SellerDetailView: View {
             }
         }
         .background(AppColors.Background.gradientGray)
-        .cornerRadius(12)
+        .cornerRadius(10)
     }
 }
 

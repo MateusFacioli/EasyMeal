@@ -108,12 +108,12 @@ struct WeeklyScheduleView: View {
                                     .font(.title2).foregroundColor(AppColors.Accent.tertiary)
                                 Text(item.title ?? "")
                                     .font(.caption2).padding(4)
-                                    .background(AppColors.Accent.white).cornerRadius(4)
+                                    .background(AppColors.Accent.white).cornerRadius(10)
                                     .shadow(radius: 1)
                             }
                         }
                     }
-                    .cornerRadius(12).padding()
+                    .cornerRadius(10).padding()
                 }
             }
             .navigationTitle("Mapa da Semana")

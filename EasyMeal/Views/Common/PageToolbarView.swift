@@ -56,7 +56,7 @@ struct PageToolbarView: View {
             .padding(.vertical, 12)
         }
         .background(userType == .buyer ? AppColors.Gradients.splash : AppColors.Gradients.header)
-        .cornerRadius(12, corners: .allCorners)
+        .cornerRadius(10, corners: .allCorners)
         .shadow(color: showShadow ? AppColors.Accent.black : AppColors.Accent.noColor,
                 radius: showShadow ? 5 : 0,
                 y: showShadow ? 2 : 0)

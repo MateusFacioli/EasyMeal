@@ -65,7 +65,7 @@ struct ReviewCard: View {
                                     AppColors.Background.gradientGray
                                 }
                                 .frame(width: 80, height: 80)
-                                .cornerRadius(8)
+                                .cornerRadius(10)
                             }
                         }
                     }
@@ -131,7 +131,7 @@ struct ReviewCard: View {
         }
         .padding()
         .background(AppColors.Background.secondary)
-        .cornerRadius(15)
+        .cornerRadius(10)
         .shadow(color: AppColors.Accent.black, radius: 5)
     }
 }

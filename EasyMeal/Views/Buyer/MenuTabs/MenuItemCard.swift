@@ -59,7 +59,7 @@ struct MenuItemCard: View {
                         .padding(.vertical, 2)
                         .background(AppColors.Background.gradientOrange)
                         .foregroundColor(AppColors.Accent.tertiary)
-                        .cornerRadius(4)
+                        .cornerRadius(10)
                 }
             }
             
@@ -76,12 +76,12 @@ struct MenuItemCard: View {
                     .padding(.vertical, 4)
                     .background(AppColors.Background.gradientRed)
                     .foregroundColor(AppColors.Accent.danger)
-                    .cornerRadius(4)
+                    .cornerRadius(10)
             }
         }
         .padding()
         .background(AppColors.Background.secondary)
-        .cornerRadius(15)
+        .cornerRadius(10)
         .shadow(color: AppColors.Accent.black, radius: 5)
     }
 }

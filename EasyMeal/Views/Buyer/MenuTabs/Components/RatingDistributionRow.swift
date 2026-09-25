@@ -27,12 +27,12 @@ struct RatingDistributionRow: View {
                     Rectangle()
                         .fill(AppColors.Background.gradientGray)
                         .frame(width: geometry.size.width, height: 6)
-                        .cornerRadius(3)
+                        .cornerRadius(10)
                     
                     Rectangle()
                         .fill(AppColors.Accent.tertiary)
                         .frame(width: geometry.size.width * (percentage / 100), height: 6)
-                        .cornerRadius(3)
+                        .cornerRadius(10)
                 }
             }
             .frame(height: 6)
