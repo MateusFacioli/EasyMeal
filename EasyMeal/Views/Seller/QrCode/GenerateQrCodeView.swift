@@ -54,10 +54,8 @@ struct GenerateQrCodeView: View {
                 .font(.title2)
                 .fontWeight(.bold)
             Spacer()
-            Button(action: { dismiss() }) {
-                Image(systemName: AppIcons.Navigation.close)
-                    .font(.title2)
-                    .foregroundColor(AppColors.Accent.disabled)
+            Button("Fechar") {
+                dismiss()
             }
         }
         .padding(.horizontal)

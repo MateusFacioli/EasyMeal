@@ -74,16 +74,9 @@ struct WriteReviewView: View {
                                         .frame(width: 80, height: 80)
                                         .cornerRadius(10)
                                         .overlay(
-                                            Button(action: {
+                                            Button("Fechar") {
                                                 loadedImages.remove(at: index)
-                                            }) {
-                                                Image(systemName: AppIcons.Navigation.close)
-                                                    .foregroundColor(AppColors.Accent.white)
-                                                    .background(Circle().fill(AppColors.Accent.black))
-                                            }
-                                            .padding(4),
-                                            alignment: .topTrailing
-                                        )
+                                            })
                                 }
                             }
                         }

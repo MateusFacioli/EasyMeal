@@ -17,10 +17,8 @@ struct ForgotPasswordView: View {
             VStack(spacing: 30) {
                 // Header
                 HStack {
-                    Button(action: { dismiss() }) {
-                        Image(systemName: AppIcons.Navigation.close)
-                            .font(.title2)
-                            .foregroundColor(AppColors.Accent.disabled)
+                    Button("Fechar") {
+                        dismiss()
                     }
                     Spacer()
                 }

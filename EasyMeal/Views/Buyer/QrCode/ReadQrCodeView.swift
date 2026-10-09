@@ -42,10 +42,8 @@ struct ReadQrCodeView: View {
                 .fontWeight(.bold)
                 .foregroundColor(AppColors.Accent.white)
             Spacer()
-            Button(action: { dismiss() }) {
-                Image(systemName: AppIcons.Navigation.close)
-                    .font(.title2)
-                    .foregroundColor(AppColors.Accent.disabled)
+            Button("Fechar") {
+                dismiss()
             }
         }
         .padding()

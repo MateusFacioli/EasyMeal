@@ -41,10 +41,8 @@ struct SellerDetailView: View {
                     .fontWeight(.bold)
             }
             Spacer()
-            Button(action: { dismiss() }) {
-                Image(systemName: AppIcons.Navigation.close)
-                    .font(.title3)
-                    .foregroundColor(AppColors.Accent.disabled)
+            Button("Fechar") {
+                dismiss()
             }
         }
         .padding()

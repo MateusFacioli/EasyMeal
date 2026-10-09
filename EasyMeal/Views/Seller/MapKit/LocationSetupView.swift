@@ -45,10 +45,8 @@ struct LocationSetupView: View {
                
                Spacer()
                
-               Button(action: { dismiss() }) {
-                   Image(systemName: AppIcons.Navigation.close)
-                       .font(.title2)
-                       .foregroundColor(AppColors.Accent.disabled)
+               Button("Fechar") {
+                   dismiss()
                }
            }
            .padding(.horizontal)
@@ -67,9 +65,8 @@ struct LocationSetupView: View {
                 .textFieldStyle(.plain)
             
             if !viewModel.searchQuery.isEmpty {
-                Button(action: { viewModel.clearSearch() }) {
-                    Image(systemName: AppIcons.Navigation.close)
-                        .foregroundColor(AppColors.Accent.disabled)
+                Button("Fechar") {
+                    viewModel.clearSearch()
                 }
             }
         }

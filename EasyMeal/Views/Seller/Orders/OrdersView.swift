@@ -85,10 +85,8 @@ struct OrdersView: View {
                                     }
                                     .tint(AppColors.Accent.secondary)
                                     
-                                    Button {
+                                    Button("Cancelar") {
                                         cancelOrder(order)
-                                    } label: {
-                                        Label("Cancelar", systemImage: AppIcons.Navigation.closeIcon)
                                     }
                                     .tint(AppColors.Accent.danger)
                                 }
