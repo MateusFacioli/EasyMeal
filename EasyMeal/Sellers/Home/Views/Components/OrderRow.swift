@@ -46,6 +46,6 @@ struct OrderRow: View {
         .padding()
         .background(AppColors.SystemGray.gray6)
         .cornerRadius(10)
-        .shadow(color: AppColors.Accent.black, radius: 3)
+        .shadow(color: AppColors.Accent.disabled, radius: 1, x: 0, y: 1)
     }
 }

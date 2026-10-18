@@ -53,7 +53,7 @@ struct SellerInfoSection: View {
             }
             .background(AppColors.Background.primary)
             .cornerRadius(10)
-            .shadow(color: AppColors.Accent.black, radius: 8, y: 2)
+            .shadow(color: AppColors.Accent.disabled, radius: 1, x: 0, y: 1)
         }
         .padding(.horizontal)
         .padding(.top, 20)

@@ -10,7 +10,6 @@ import SwiftUI
 
 struct ProfileAccountActionsSection: View {
     let onEditProfile: () -> Void
-    let onSettings: () -> Void
     let onLogout: () -> Void
     let onDeleteAccount: () -> Void
     
@@ -24,16 +23,6 @@ struct ProfileAccountActionsSection: View {
                     title: "Editar Perfil",
                     color: .appAccent,
                     action: onEditProfile
-                )
-                
-                Divider()
-                    .padding(.leading, 56)
-                
-                AccountActionRow(
-                    icon: AppIcons.Navigation.settings,
-                    title: "Configurações",
-                    color: AppColors.Accent.disabled,
-                    action: onSettings
                 )
                 
                 Divider()
@@ -58,7 +47,7 @@ struct ProfileAccountActionsSection: View {
             }
             .background(Color.appCardBackground)
             .cornerRadius(10)
-            .shadow(color: AppColors.Accent.black, radius: 8, x: 0, y: 2)
+            .shadow(color: AppColors.Accent.disabled, radius: 1, x: 0, y: 1)
             
             VStack(spacing: 12) {
                 DangerButton(

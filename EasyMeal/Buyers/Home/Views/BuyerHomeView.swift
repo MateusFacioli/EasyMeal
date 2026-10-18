@@ -244,7 +244,7 @@ struct BuyerHomeView: View {
                 AppColors.Background.secondary
                     .opacity(0.95)
                     .cornerRadius(10, corners: [.topLeft, .topRight])
-                    .shadow(color: AppColors.Accent.black, radius: 8, y: -2)
+                    .shadow(color: AppColors.Accent.disabled, radius: 1, x: 0, y: 1)
             )
         } else if viewModel.isLoading {
             // Loading state

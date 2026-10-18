@@ -107,7 +107,7 @@ struct GenerateQrCodeView: View {
                     .padding()
                     .background(AppColors.Accent.white)
                     .cornerRadius(10)
-                    .shadow(color: AppColors.Accent.black, radius: 10)
+                    .shadow(color: AppColors.Accent.disabled, radius: 1, x: 0, y: 1)
                     .overlay(
                         RoundedRectangle(cornerRadius: 16)
                             .stroke(AppColors.Background.gradientBlue, lineWidth: 2)
@@ -127,7 +127,7 @@ struct GenerateQrCodeView: View {
         .padding()
         .background(AppColors.Background.secondary)
         .cornerRadius(10)
-        .shadow(color: AppColors.Accent.black, radius: 5)
+        .shadow(color: AppColors.Accent.disabled, radius: 1, x: 0, y: 1)
         .padding(.horizontal)
     }
 
@@ -164,7 +164,7 @@ struct GenerateQrCodeView: View {
         .padding()
         .background(AppColors.Background.secondary)
         .cornerRadius(10)
-        .shadow(color: AppColors.Accent.black, radius: 5)
+        .shadow(color: AppColors.Accent.disabled, radius: 1, x: 0, y: 1)
         .padding(.horizontal)
     }
 

@@ -42,7 +42,7 @@ struct FinancialView: View {
             .padding()
             .background(AppColors.Background.secondary)
             .cornerRadius(10)
-            .shadow(color: AppColors.Accent.black, radius: 5)
+            .shadow(color: AppColors.Accent.disabled, radius: 1, x: 0, y: 1)
             
             HStack(spacing: 15) {
                 StatusCard(

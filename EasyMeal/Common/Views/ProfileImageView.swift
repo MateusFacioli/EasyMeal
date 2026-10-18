@@ -33,7 +33,7 @@ struct ProfileImageView: View {
             // Círculo de fundo
             Circle()
                 .fill(AppColors.Background.gradientBlue)
-                .frame(width: size + 10, height: size + 10)
+                .frame(width: size, height: size)
             
             // Imagem
             Group {
@@ -68,7 +68,7 @@ struct ProfileImageView: View {
                 Circle()
                     .stroke(AppColors.Accent.white, lineWidth: 3)
             )
-            .shadow(color: AppColors.Accent.black, radius: 5, y: 3)
+            .shadow(color: AppColors.Accent.disabled, radius: 1, x: 0, y: 1)
             
             // Ícone de câmera
             if showCameraIcon {
@@ -77,7 +77,7 @@ struct ProfileImageView: View {
                         Circle()
                             .fill(AppColors.Accent.primary)
                             .frame(width: 32, height: 32)
-                            .shadow(color: AppColors.Accent.black, radius: 3, y: 2)
+                            .shadow(color: AppColors.Accent.disabled, radius: 1, x: 0, y: 1)
                         
                         Image(systemName: AppIcons.Business.camera)
                             .font(.system(size: 14, weight: .medium))

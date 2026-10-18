@@ -181,7 +181,7 @@ struct LocationSetupView: View {
         .padding()
         .background(AppColors.Background.secondary)
         .cornerRadius(10, corners: [.topLeft, .topRight])
-        .shadow(color: AppColors.Accent.black, radius: 10, y: -2)
+        .shadow(color: AppColors.Accent.disabled, radius: 1, x: 0, y: 1)
     }
 }
 

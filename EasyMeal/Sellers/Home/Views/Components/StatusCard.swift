@@ -28,6 +28,6 @@ struct StatusCard: View {
         }
         .frame(maxWidth: .infinity).padding(.vertical, 12)
         .background(Color(.systemBackground)).cornerRadius(10)
-        .shadow(color: AppColors.Accent.black, radius: 3)
+        .shadow(color: AppColors.Accent.disabled, radius: 1, x: 0, y: 1)
     }
 }

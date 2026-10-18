@@ -13,7 +13,6 @@ struct BuyerProfileView: View {
     @StateObject private var viewModel = BuyerProfileViewModel()
     @EnvironmentObject var authViewModel: AuthViewModel
     @State private var showEditProfile = false
-    @State private var showSettings = false
     @State private var showLogoutAlert = false
     @State private var showDeleteAccountAlert = false
     @State private var hasLoaded = false
@@ -59,9 +58,6 @@ struct BuyerProfileView: View {
         }) {
             EditBuyerProfileView()
         }
-        .sheet(isPresented: $showSettings) {
-            BuyerSettingsView()
-        }
         .alert("Sair da Conta", isPresented: $showLogoutAlert) {
             Button("Cancelar", role: .cancel) { }
             Button("Sair", role: .destructive) {
@@ -101,9 +97,6 @@ struct BuyerProfileView: View {
             Menu {
                 Button(action: { showEditProfile = true }) {
                     Label("Editar Perfil", systemImage: AppIcons.Navigation.editIcon)
-                }
-                Button(action: { showSettings = true }) {
-                    Label("Configurações", systemImage: AppIcons.Navigation.settingsIcon)
                 }
                 Divider()
                 Button(action: {
@@ -155,7 +148,6 @@ struct BuyerProfileView: View {
             
             ProfileAccountActionsSection(
                 onEditProfile: { showEditProfile = true },
-                onSettings: { showSettings = true },
                 onLogout: { showLogoutAlert = true },
                 onDeleteAccount: { showDeleteAccountAlert = true }
             )
