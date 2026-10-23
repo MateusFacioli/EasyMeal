@@ -58,7 +58,7 @@ class SellerDashboardViewModel: ObservableObject {
     }
     
     private func loadOrders(userId: String) {
-        // Implementar carregamento de pedidos
+        //MARK: FIX Implementar carregamento de pedidos
         // Por enquanto, dados mockados
         self.recentOrders = [
             OrderPreview(

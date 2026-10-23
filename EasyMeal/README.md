@@ -1,98 +1,181 @@
 Sellers and buyers have this app to make deal
 
 
-padronizar cores
-subir foto
-
-pagamentos
-modo praia
-validacoes
-
-
-#VALIDAÇÕES
-- cpf e cnpj (sem repeticao)
-- ja validado email sem repeticao
-- endereço 
-- telefone (sem letras e ser um numero valido)
-
-#FEATURES TOTAIS 
+#ATALHOS 
 cmd + option + enter = canva
+CMD + SHIFT + L = ICONS
+ 
+#VALIDAÇÕES E VERIFICAÇÕES
+- cpf e cnpj (sem repeticao)
+- endereço + cep
 - logar com telefone(sms) 
-- por ofuscador para evitar invasao
-
-#FEATURES CLIENTE
-- CEP e suas validacoes e preenchimentos
-- Subir foto
-- ajuda e suporte
+- quando ficar off o SellerDetailView nao está atualizando o status nem o mapa, nao permitir criar rota quando está off
+- em constant enum //confirmados, retirados, pagos (pix - cartao - cash), cancelados etc
+- ajuda e suporte (instagram ? bot ? Linkedin)
 - sobre o EasyMeal -> politica de privacidade ? 
-- editar -> preferencias (até 2 km, algo para ir a pé) e notificações -> (permissoes remover do cel mesmo)
-- como filtrar os tipo de notificacoes
-- dados reais
-- formas de pagamentos -> pix (gerar/ ler qr-code), credito, débito
-- Rotas entre ambos
-- pedidos está legal  por dados reais  mudar para compras -> verificar barra de status (preparando nao terá) acho que é a visao do comerciante (pedido -> concluido/entregue), data e valor, nome local, id, item, avaliar -> detalhe mostrar o mapa ao clicar para ver localizacao
--salvar os favoritos, adicionar e remover sem confirmação
-- por loading na chamada do sellerdetailview (ja esta filtrando a distancia) - filtrar o comerciante pelo tipo de refeicao ou ser dinamico a listagem
-
-
-#FEATURES UI CLIENTE
-- padronizar cores (laranja e branco do logo fazer o estudo de cores)
-- faixa azul em degrade no perfil ?
-- faixa verde para localizacao  em home e filtro ?
-- titulo easymeal nas abas, ou o navbar com o nome da aba
-- escrito amarelo/verde
-- muitos icones e cores -> ver ifood padrao de cor (branco e cinza e ao selecionar preto preenchido com uma leve animacao) -> puxar cores do logo
- - remover arrow de preferencias e deixar o editar somente no editar
- - clicar em ver todos pedidos recentes -> redirecionar para aba pedidos
-- modo praia muda cores e icones
+- notificações -> (permissoes remover do cel mesmo)
+- por o qr code em orders tbm
+- clicar em ver todos pedidos recentes -> redirecionar para aba pedidos
+- em comerciante -> cardapio  deixar user criar uma categoria de alimentação ?
+- por loading na chamada do sellerdetailview
 
 
 
 
- - verificar em perfil sobre o app, ajuda e suporte, config, editar e deixar minhas preferencias atualmente não  clicaveis (fazer serem clicaveis) e editar, ai remove o editar perfil, editar imagem (icone de editar  é o mesmo fluxo que editar perfil)
+#REMOVER CLIENTE
+criar as viewcontroller remover funcoes e logica da view 
+remover mocks
+remover comentarios
+
+
+
+
+#FEATURES COMUNS / FIREBASE / LOGIN / NOTIFICACOES / PERMISSOES
+- tela home ok
+- tela login
+-> se errar email / senha está voltando para home sem aviso 
+
+- tela esqueci a senha
+-> padronizar cores e botoes (botao verde desativado e azul ativo, x para fechar do lado esquerdo icone azul)
+
+- apos cadastro
+-> logar
+
+- notificações
+- permissões camera / localizacao/ 
+- vincular com google agenda ? ou calendario nativo ?
+- editar e perfil ser igual
+
+- padrão de cores ok
+-> ifood padrao de cor (branco e cinza e ao selecionar preto preenchido com uma leve animacao) -> puxar cores do logo
+-> por tudo preto e branco ou laranja e azul, as vezes volta com voltar e as vezes com setinha (acoes rapidas, filtros, status, perfil)
+-> criar os icones em um arquivo só
+ 
+$ 
+-> monetizacao = plano de negocio sebrae de 8 a 10% por mes por pedido pesquisar concorrentess
+
+
+#FEATURES - COMERCIANTES
+- padronizar -> ações rápidas / configurações
+
+- botão ver todos para pedidos 
+-> remover / por função (dashboard)
+
+- horários de hoje -> ver todos 
+-> botão de mapa e adicionar não fica claro o que é,
+-> na listagem ou por apelido que user digitou ou por endereço completo não deixar em branco
+
+- ações rápidas
+
+- cardapio 
+-> está subindo foto? 
+-> (tem botão cancelar e salvar -> mudar para fechar?) 
+
+- agenda 
+-> tem botão fechar do lado esquerdo
+
+- localização 
+-> tem botão x para fechar  do lado direito
+
+- pedidos
+ -> não tem botão sair / fechar (é diferente do menu pois não tem o toolbar)
+ -> reavaliar status
+ -> remover o status preparando alterar para (entregue/ retirado, pendente retirada, devolvido/ troca, confirmado) ?
+ -> remover mock
+ 
+- finanças / financeiro 
+-> nomes diferentes em botão e em menu
+-> não tem botão sair / fechar (é diferente do menu pois não tem o toolbar)
+-> contas por localização qual ponto rende mais e em qual horario vende mais
+-> implementar todas as funções compra, venda, lucro, entregues, devolvidos, estoques
+-> pagamentos recebidos por pix + cartao etc
+
+- clientes 
+-> implementar visualizar avaliações de estrelas e ou comentários, 
+-> quantos clientes me favoritaram -> desconto tratativa diferente etc
+
+- estoque 
+-> implementar (um contador de pedidos / automatico / entregas)?
+
+- receber 
+-> tirar mock e rever
+-> tem botão x para fechar  do lado direito
+
+- configurações
+ -> subir foto
+ -> online e offline reduntante 
+ -> estatísticas faz sentido ?
+ -> informações do negócio repaginar
+ -> editar o perfil  (verificar) -> alterar para minhas preferencias
+ -> notificações/ configurações -> implementar (verificar permissões adicionar e remover do app)
+        -> ao entrar está com titulo configurações
+        -> politica de privacidade -> implementar (ter nos 2)
+        -> termos de uso -> implementar (ter nos 2)
+        -> limpar cache -> implementar verificar se vale
+        -> exportar dados -> implementar verificar se vale
+ -> pagamentos -> implementar(adicionar conta  validar com terceiros)
+ ->  ajuda e suporte -> implementar
+ -> revalidar o excluir conta (nao remove auth, mas remove todo o resto) 
  
  
- #FEATURE COMERCIANTE
- - tudo
- - localizacao, por e tirar quando ficar online, salvar listas de localizacoes e horarios e dias
+ #FEATURES CLIENTE
+ - home
+ -> cores do filtro e dos botões dos menus inferiores(é diferente para cada perfil ? preto e vermelho), icones
+toolbar feitas
 
+- favoritos
+-> implementar /testar
+-> (salvar os favoritos, adicionar e remover sem confirmação)
+-> botao azul explorar vendedores  abrir tela de descobrir 
 
-#FEATURE NOVA EMPRESA
+- pedidos
+-> cores e barra de progresso todo selecionado será laranja degrade
+-> status organizar / alterar
+-> em alguns status está demorando para abrir por loading (entregue) -> avaliar compra laranja
+-> em alguns status o botão azul ver localização está sem ação
+-> remover mock
+-> botão fechar lado direito
+-> botao no filtro cancelar -> fazer pedido não faz sentido
+-> verificar barra de status (preparando nao terá) acho que é a visao do comerciante (pedido -> concluido/entregue), data e valor, nome local, id, item
+-> avaliar -> detalhe mostrar o mapa ao clicar para ver localizacao)
+
+- perfil
+-> Subir foto e validar tamanho (por icone de foto dentro do editar ?)
+-> por um nome no grupo de estatísticas (pedidos, favoritos, avaliações)
+-> informações pessoais
+    -> mascara em telefone está errada / por mascara
+-> preferencias
+    -> raio de busca -> implementar remover o >
+    -> notificações -> implementar remover o > 
+    -> pagamento -> implementar remover o > tipos por cartão / validar com empresas terceiras etc
+-> pedidos recentes 
+    -> botao ver todos -> implementar
+    
+- conta
+
+- editar perfil ->  alterar para minhas preferencias
+    -> preferencias (editar para 1.5km filtro ja esta funcionando
+    -> (pedidos mudar para compras ?) 
+    -> notificações implementar
+    ->formas de pagamentos -> pix (gerar/ ler qr-code), credito, débito  ao selecionar abrir o campo para inserir dados / pedir camera
+    ->filtrar o comerciante pelo tipo de refeicao ou ser dinamico a listagem
+    -> como filtrar os tipo de notificacoes
+    -> tem botões cancelar na esquerda e salvar na direita
+    
+- configurações
+    -> remover modo escuro / som / vibracao/  limpar cache, exportar meus dados
+    -> só implementar politica de privacidade e termos de uso  e a versão será na tela anterior
+    -> tem botão concluir do lado direito
+ 
+ 
+ 
+#NOVAS FEATURES COMERCIANTE 
+ - modo praia
+ -> cores e icones
+ -> "scan da praia" -> localização / inserir o nome da praia etc
+ 
+ 
+#FEATURE NOVA EMPRESAS
 - ESTILO IFOOD PARA GRANDES COMERCIANTES MAIS ACESSIVEL COM TAXA REDUZIDA PARA ENTREGADORES E RESTAURANTES
 
-
-##FIREBASE
-- corrigir o editar que muda a estrutura, é para adicionar e não remover o que existe
-- corrigir o excluir, não está excluindo o authentication
-
-ORIGINAL 
-buyers
-    bHMm6kpPLAezlVoBrxByfNoNXYv2
-    address: "Cli2"
-    cpf_cnpj: "43719009840"
-    createdAt:  1772169035.7029681
-    email: "cli3@gmail.com"
-    id: "bHMm6kpPLAezlVoBrxByfNoNXYv2"
-    isPhoneVerified: false
-    name: "Cli32"
-    phone: "1231212312"
-    userId: "bHMm6kpPLAezlVoBrxByfNoNXYv2"
-    userType: "buyer"
-
-
-ALTERADO 
-buyers 
-    Uj7LD7RL85g9VEmSC7bj6ekWB8r2
-        createdAt: 1772168372.351287
-        id: "Uj7LD7RL85g9VEmSC7bj6ekWB8r2"
-        notificationPreferences
-            favoriteSellerOnline: true
-            newOffersNearby: true
-            orderUpdates: true
-            promotions: true
-        searchRadius: 1000
-        userEmail: ""
-        userId: "Uj7LD7RL85g9VEmSC7bj6ekWB8r2"
-        userName: "Cliente1"
-        userPhone: ""
-
+- SKOVA AT HOME/ HOME ESCOVA app para cabelos em transicao / chapinha escova a domicilio/ TINTURA,  profissionais cuidadosos bem equipados usam as coisas  SEM CORTE TICKET MEDIO DE 190-200 COBRAR POR HORA COBRAR POR SERVIÇO COBRAR 120 10% DESLOCAMANETO DINAMICO 1 REAL O KM ACIMA DE 25KM POR EXEMPLO OU FILTRAR POR BAIRRO (GET NINJA) PARECIDO COM A VAN DE PET

@@ -83,11 +83,11 @@ struct MenuSetupView: View {
                         Label("Adicionar Fotos", systemImage: AppIcons.Communication.photoIcon)
                     }
                     
-                    if !viewModel.loadedImages.isEmpty { // CORRIGIDO: Verificar loadedImages ao invés de selectedPhotos
+                    if !viewModel.loadedImages.isEmpty {
                         ScrollView(.horizontal) {
                             HStack {
                                 ForEach(0..<viewModel.loadedImages.count, id: \.self) { index in
-                                    Image(uiImage: viewModel.loadedImages[index]) // CORRIGIDO: Remover if let
+                                    Image(uiImage: viewModel.loadedImages[index])
                                         .resizable()
                                         .aspectRatio(contentMode: .fill)
                                         .frame(width: 80, height: 80)

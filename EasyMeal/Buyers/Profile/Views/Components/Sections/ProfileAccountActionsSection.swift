@@ -32,7 +32,7 @@ struct ProfileAccountActionsSection: View {
                     icon: AppIcons.Status.question,
                     title: "Ajuda e Suporte",
                     color: AppColors.Accent.prepared,
-                    action: { /* Implementar */ }
+                    action: { /*  MARK: FIX Implementar */ }
                 )
                 
                 Divider()
@@ -42,7 +42,7 @@ struct ProfileAccountActionsSection: View {
                     icon: AppIcons.Status.info,
                     title: "Sobre o EasyMeal",
                     color: AppColors.Accent.secondary,
-                    action: { /* Implementar */ }
+                    action: { /* MARK: FIX Implementar */ }
                 )
             }
             .background(Color.appCardBackground)

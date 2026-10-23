@@ -24,7 +24,7 @@ class OrdersViewModel: ObservableObject {
         
         isLoading = true
         
-        // Por enquanto, dados mockados
+        // MARK: FIX Por enquanto, dados mockados
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             self?.orders = [
                 OrderModel(
@@ -106,7 +106,7 @@ class OrdersViewModel: ObservableObject {
             self?.isLoading = false
         }
         
-        // TODO: Implementar carregamento real do Firebase
+        // MARK: FIX Implementar carregamento real do Firebase
         // databaseService.fetch(path: "\(Constants.FirebasePaths.orders)/\(userId)")
     }
     

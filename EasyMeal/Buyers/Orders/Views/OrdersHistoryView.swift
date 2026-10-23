@@ -130,7 +130,7 @@ struct OrdersHistoryView: View {
     }
     
     private func confirmReorder(_ order: OrderModel) {
-        // Implementar lógica para refazer pedido
+        //MARK: FIX Implementar lógica para refazer pedido
         viewModel.reorder(order: order)
     }
 }

@@ -195,7 +195,7 @@ struct ScheduleTab: View {
     }
     
     private func addToCalendar() {
-        // TODO: Implementar adição ao calendário nativo
+        // MARK: FIX Implementar adição ao calendário nativo
         // Usar EventKit para adicionar eventos ao calendário
         print("Adicionar horários ao calendário")
     }

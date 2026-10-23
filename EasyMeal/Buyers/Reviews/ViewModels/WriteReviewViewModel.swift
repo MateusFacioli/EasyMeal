@@ -22,7 +22,7 @@ class WriteReviewViewModel: ObservableObject {
         self.databaseService = databaseService
         self.storageService = storageService
     }
-    //MARK: - SUBIR IMAGEM DE REVIEW FOTO DO PRODUTO ?
+    //MARK: FIX  - SUBIR IMAGEM DE REVIEW FOTO DO PRODUTO ?
     func submitReview(sellerId: String, rating: Int, comment: String, images: [UIImage], completion: @escaping () -> Void) {
         guard let userId = FirebaseService.shared.currentUser?.uid,
               let userName = FirebaseService.shared.currentUser?.displayName else {

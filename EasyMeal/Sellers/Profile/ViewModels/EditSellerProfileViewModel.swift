@@ -50,8 +50,6 @@ class EditSellerProfileViewModel: ObservableObject {
             } receiveValue: { [weak self] (seller: Seller) in
                 self?.businessName = seller.businessName
                 self?.description = seller.safeDescription
-//                self?.phone = seller.userPhone
-//                self?.address = seller.address ?? ""
                 
                 // Carregar imagem de perfil se existir
                 if let imageUrl = seller.profileImageURL {

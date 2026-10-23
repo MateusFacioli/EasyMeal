@@ -375,7 +375,7 @@ class AuthService: AuthServiceProtocol {
             }
         }
     }
-    //MARK: VERIFY seller and buyer
+    //MARK: FIX VERIFY seller and buyer
     func verifyPhoneCode(code: String, phoneNumber: String, completion: @escaping (Result<UserModel, Error>) -> Void) {
         guard let verificationID = UserDefaults.standard.string(forKey: "authVerificationID") else {
             completion(.failure(NSError(domain: "AuthService", code: -1, userInfo: [NSLocalizedDescriptionKey: "ID de verificação não encontrado"])))

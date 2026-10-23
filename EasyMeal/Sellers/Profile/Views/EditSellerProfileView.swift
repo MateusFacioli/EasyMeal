@@ -66,7 +66,7 @@ struct EditSellerProfileView: View {
                 Section {
                     Button("Atualizar Localização Atual") {
                         viewModel.updateLocation { location in
-                            // Aqui você pode atualizar a localização se necessário
+                            //MARK: FIX aqui você pode atualizar a localização se necessário
                             print("Nova localização: \(location)")
                         }
                     }

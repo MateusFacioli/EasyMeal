@@ -52,7 +52,7 @@ class WeeklyScheduleViewModel: ObservableObject {
             .publisher(for: NSNotification.Name("LocationSaved"))
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
-                       // A localização foi salva, mas precisamos capturá-la
+                       //MARK: fix A localização foi salva, mas precisamos capturá-la
                 print("📍 LocationSaved notification received")
             }
             .store(in: &cancellables)

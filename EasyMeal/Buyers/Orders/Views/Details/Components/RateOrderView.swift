@@ -54,7 +54,7 @@ struct RateOrderView: View {
     
     private func submitRating() {
         isSubmitting = true
-        // Implementar envio da avaliação
+        // MARK: FIX Implementar envio da avaliação
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
             isSubmitting = false
             presentationMode.wrappedValue.dismiss()

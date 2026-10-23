@@ -137,7 +137,7 @@ class MenuSetupViewModel: ObservableObject {
         uploadImages { [weak self] imageURLs in
             guard let self = self else { return }
             
-            // Associar imagens aos últimos itens adicionados (simplificado)
+            // MARK: FIX Associar imagens aos últimos itens adicionados (simplificado)
             // Na prática, você precisaria de lógica mais complexa para associar imagens a itens específicos
             
             self.saveMenuToDatabase(imageURLs: imageURLs)
