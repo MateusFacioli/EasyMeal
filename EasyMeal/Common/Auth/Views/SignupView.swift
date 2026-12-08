@@ -210,7 +210,23 @@ struct SignupView: View {
                         return
                     }
                     
-                    sellerAuthVM.signUp()
+                    let user = UserModel(
+                        id: UUID().uuidString,
+                        email: sellerAuthVM.email,
+                        name: sellerAuthVM.name,
+                        cpf_cnpj: sellerAuthVM.documentNumber,
+                        phone: sellerAuthVM.phoneNumber,
+                        address: sellerAuthVM.address.isEmpty ? nil : sellerAuthVM.address,
+                        userType: sellerAuthVM.userType,
+                        isPhoneVerified: false,
+                        profileImageURL: nil,
+                        createdAt: Date(),
+                        fcmToken: nil
+                    )
+                    
+                    let businessName = (sellerAuthVM.userType == .seller) ? (sellerAuthVM.businessName.isEmpty ? sellerAuthVM.name : sellerAuthVM.businessName) : nil
+                    
+                    authViewModel.signUp(user: user, password: sellerAuthVM.password, businessName: businessName)
                 }) {
                     if sellerAuthVM.isLoading {
                         ProgressView()
@@ -257,6 +273,12 @@ struct SignupView: View {
         .fullScreenCover(isPresented: $navigateToMain) {
             MainTabView()
                 .environmentObject(authViewModel)
+        }
+        .onAppear {
+            sellerAuthVM.resetForm()
+        }
+        .onChange(of: sellerAuthVM.userType) { _ in
+            sellerAuthVM.resetForm()
         }
     }
 }

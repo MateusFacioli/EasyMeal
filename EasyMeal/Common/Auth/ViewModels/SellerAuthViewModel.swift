@@ -258,6 +258,29 @@ class SellerAuthViewModel: ObservableObject {
         }
         .store(in: &cancellables)
     }
+    
+    func resetForm() {
+        documentNumber = ""
+        email = ""
+        name = ""
+        businessName = ""
+        phoneNumber = ""
+        address = ""
+        password = ""
+        confirmPassword = ""
+
+        documentError = nil
+        emailError = nil
+        nameError = nil
+        businessNameError = nil
+        phoneError = nil
+        passwordError = nil
+        confirmPasswordError = nil
+
+        errorMessage = nil
+        successMessage = nil
+        isLoading = false
+    }
 }
 
 // MARK: - String Extension

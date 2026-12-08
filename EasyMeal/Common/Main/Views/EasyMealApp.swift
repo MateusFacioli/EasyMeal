@@ -41,7 +41,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
             print("✅ Firebase configurado com sucesso!")
         }
         
-        // Configurar Google Sign-In (ADICIONE)
+        
         GIDSignIn.sharedInstance.restorePreviousSignIn { user, error in
             if let error = error {
                 print("⚠️ Google Sign-In restore error: \(error.localizedDescription)")
