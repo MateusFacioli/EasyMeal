@@ -8,12 +8,7 @@
 import SwiftUI
 
 struct PhoneVerificationView: View {
-    @State private var phoneNumber = ""
-    @State private var verificationCode = ""
-    @State private var isCodeSent = false
-    @State private var isLoading = false
-    @State private var errorMessage: String?
-    @State private var successMessage: String?
+    @StateObject private var viewModel = PhoneVerificationViewModel()
     @EnvironmentObject var authViewModel: AuthViewModel
     
     var body: some View {
@@ -21,110 +16,62 @@ struct PhoneVerificationView: View {
             Text("Verificação de Telefone")
                 .font(.title2)
                 .fontWeight(.bold)
-            
-            TextField("Digite seu telefone (+55...)"
-                     , text: $phoneNumber)
-                .keyboardType(.phonePad)
-                .padding()
-                .background(AppColors.Background.gradientGray)
-                .cornerRadius(10)
-                .disabled(isCodeSent)
-                .opacity(isCodeSent ? 0.5 : 1.0)
-            
-            if isCodeSent {
-                TextField("Código SMS", text: $verificationCode)
-                    .keyboardType(.numberPad)
-                    .padding()
-                    .background(AppColors.Background.gradientGray)
-                    .cornerRadius(10)
+
+            PhoneVerificationFieldsView(viewModel: viewModel)
+
+            PhoneVerificationFeedbackView(
+                errorMessage: viewModel.errorMessage,
+                successMessage: viewModel.successMessage
+            )
+
+            if viewModel.isLoading {
+                ProgressView("Carregando...")
             }
-            
-            if let error = errorMessage {
-                Text(error)
-                    .foregroundColor(AppColors.Accent.danger)
-                    .font(.caption)
-            }
-            if let success = successMessage {
-                Text(success)
-                    .foregroundColor(AppColors.Accent.secondary)
-                    .font(.caption)
-            }
-            
-            if isLoading {
-                ProgressView("Carregando... phoneverification") 
-            }
-            
-            if !isCodeSent {
-                Button("Enviar Código SMS") {
-                    sendSMSCode()
-                }
-                .disabled(phoneNumber.trimmingCharacters(in: .whitespaces).isEmpty || isLoading)
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background((!phoneNumber.isEmpty && !isLoading) ? AppColors.Accent.primary : AppColors.Accent.disabled)
-                .foregroundColor(AppColors.Accent.white)
-                .cornerRadius(10)
-            } else {
-                Button("Verificar Código") {
-                    verifyCode()
-                }
-                .disabled(verificationCode.trimmingCharacters(in: .whitespaces).count != 6 || isLoading)
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background((verificationCode.count == 6 && !isLoading) ? AppColors.Accent.secondary : AppColors.Accent.disabled)
-                .foregroundColor(AppColors.Accent.white)
-                .cornerRadius(10)
-            }
-            
+
+            actionButton
+
             Spacer()
         }
         .padding()
-    }
-    
-    private func sendSMSCode() {
-        errorMessage = nil
-        successMessage = nil
-        isLoading = true
-        
-        let authService = AuthService()
-        authService.startPhoneVerification(phoneNumber: phoneNumber) { result in
-            DispatchQueue.main.async {
-                self.isLoading = false
-                switch result {
-                case .success:
-                    self.isCodeSent = true
-                    self.successMessage = "Código enviado! Verifique seu SMS."
-                case .failure(let error):
-                    self.errorMessage = error.localizedDescription
-                }
-            }
+        .onChange(of: viewModel.verifiedUser) { _, user in
+            guard let user else { return }
+
+            authViewModel.currentUser = user
+            authViewModel.isAuthenticated = true
         }
     }
-    
-    private func verifyCode() {
-        errorMessage = nil
-        successMessage = nil
-        isLoading = true
-        
-        let authService = AuthService()
-        authService.verifyPhoneCode(code: verificationCode, phoneNumber: phoneNumber) { result in
-            DispatchQueue.main.async {
-                self.isLoading = false
-                switch result {
-                case .success(let user):
-                    self.successMessage = "Telefone verificado com sucesso!"
-                    // Atualizar AuthViewModel
-                    self.authViewModel.currentUser = user
-                    self.authViewModel.isAuthenticated = true
-                case .failure(let error):
-                    self.errorMessage = error.localizedDescription
-                }
-            }
+
+    @ViewBuilder
+    private var actionButton: some View {
+        if viewModel.isCodeSent {
+            Button("Verificar Código", action: viewModel.verifyCode)
+                .disabled(!viewModel.canVerifyCode)
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(
+                    viewModel.canVerifyCode
+                        ? AppColors.Accent.secondary
+                        : AppColors.Accent.disabled
+                )
+                .foregroundColor(AppColors.Accent.white)
+                .cornerRadius(10)
+        } else {
+            Button("Enviar Código SMS", action: viewModel.sendSMSCode)
+                .disabled(!viewModel.canSendCode)
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(
+                    viewModel.canSendCode
+                        ? AppColors.Accent.primary
+                        : AppColors.Accent.disabled
+                )
+                .foregroundColor(AppColors.Accent.white)
+                .cornerRadius(10)
         }
     }
-    
 }
 
 #Preview {
-    PhoneVerificationView().environmentObject(AuthViewModel())
+    PhoneVerificationView()
+        .environmentObject(AuthViewModel())
 }
