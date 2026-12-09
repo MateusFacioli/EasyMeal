@@ -7,77 +7,43 @@
 
 
 import SwiftUI
-import Combine
 
 struct OrdersHistoryView: View {
     @StateObject private var viewModel = OrdersHistoryViewModel()
     @State private var selectedFilter: OrderHistoryFilter = .all
-    @State private var selectedOrder: OrderModel? = nil
+    @State private var selectedOrder: OrderModel?
     @State private var showOrderDetail = false
     @State private var showReorderConfirmation = false
-    @State private var orderToReorder: OrderModel? = nil
-    
-    var filteredOrders: [OrderModel] {
-        let orders = viewModel.orders
-        
+    @State private var orderToReorder: OrderModel?
+
+    private var filteredOrders: [OrderModel] {
         switch selectedFilter {
-        case .all:
-            return orders
-        case .pending:
-            return orders.filter { $0.status == .pending || $0.status == .confirmed || $0.status == .preparing }
-        case .completed:
-            return orders.filter { $0.status == .delivered }
-        case .cancelled:
-            return orders.filter { $0.status == .cancelled }
+        case .all: viewModel.orders
+        case .pending: viewModel.orders.filter { $0.status == .pending || $0.status == .confirmed || $0.status == .preparing }
+        case .completed: viewModel.orders.filter { $0.status == .delivered }
+        case .cancelled: viewModel.orders.filter { $0.status == .cancelled }
         }
     }
     
     var body: some View {
         VStack(spacing: 0) {
-            // Filtros
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(OrderHistoryFilter.allCases, id: \.self) { filter in
-                        FilterChip(
-                            title: filter.title,
-                            count: countForFilter(filter),
-                            isSelected: selectedFilter == filter,
-                            action: { selectedFilter = filter }
-                        )
-                    }
-                }
-                .padding(.horizontal)
-                .padding(.vertical, 10)
-            }
-            .background(AppColors.Background.secondary)
-            
-            // Lista de Pedidos
+            OrdersHistoryFilterBar(
+                selectedFilter: selectedFilter,
+                orders: viewModel.orders,
+                onSelect: { selectedFilter = $0 }
+            )
+
             if viewModel.isLoading {
                 ProgressView("Carregando pedidos...") 
                     .frame(maxHeight: .infinity)
             } else if filteredOrders.isEmpty {
                 EmptyOrdersView(filter: selectedFilter)
             } else {
-                List {
-                    ForEach(filteredOrders) { order in
-                        OrderHistoryCard(order: order)
-                            .onTapGesture {
-                                selectedOrder = order
-                                showOrderDetail = true
-                            }
-                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                if order.status == .delivered {
-                                    Button {
-                                        reorder(order)
-                                    } label: {
-                                        Label("Refazer", systemImage: AppIcons.Navigation.refresh)
-                                    }
-                                    .tint(AppColors.Accent.primary)
-                                }
-                            }
-                    }
-                }
-                .listStyle(PlainListStyle())
+                OrdersHistoryList(
+                    orders: filteredOrders,
+                    onSelect: presentOrderDetail,
+                    onReorder: requestReorder
+                )
             }
         }
         .navigationTitle("Meus Pedidos")
@@ -96,9 +62,9 @@ struct OrdersHistoryView: View {
         }
         .alert("Refazer Pedido", isPresented: $showReorderConfirmation) {
             Button("Cancelar", role: .cancel) { }
-            Button("Confirmar", role: .none) {
+            Button("Confirmar") {
                 if let order = orderToReorder {
-                    confirmReorder(order)
+                    viewModel.reorder(order: order)
                 }
             }
         } message: {
@@ -108,29 +74,14 @@ struct OrdersHistoryView: View {
             viewModel.loadOrders()
         }
     }
-    
-    private func countForFilter(_ filter: OrderHistoryFilter) -> Int {
-        let orders = viewModel.orders
-        
-        switch filter {
-        case .all:
-            return orders.count
-        case .pending:
-            return orders.filter { $0.status == .pending || $0.status == .confirmed || $0.status == .preparing }.count
-        case .completed:
-            return orders.filter { $0.status == .delivered }.count
-        case .cancelled:
-            return orders.filter { $0.status == .cancelled }.count
-        }
+
+    private func presentOrderDetail(_ order: OrderModel) {
+        selectedOrder = order
+        showOrderDetail = true
     }
-    
-    private func reorder(_ order: OrderModel) {
+
+    private func requestReorder(_ order: OrderModel) {
         orderToReorder = order
         showReorderConfirmation = true
-    }
-    
-    private func confirmReorder(_ order: OrderModel) {
-        //MARK: FIX Implementar lógica para refazer pedido
-        viewModel.reorder(order: order)
     }
 }
