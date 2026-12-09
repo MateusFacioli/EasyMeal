@@ -7,7 +7,6 @@
 
 
 import SwiftUI
-import Combine
 
 struct BuyerProfileView: View {
     @StateObject private var viewModel = BuyerProfileViewModel()
@@ -18,10 +17,8 @@ struct BuyerProfileView: View {
     @State private var hasLoaded = false
     @State private var showImagePicker = false
     @State private var selectedProfileImage: UIImage?
-    @State private var cancellables = Set<AnyCancellable>()
     
     var body: some View {
-        let _ = print("🎨 BuyerProfileView renderizando - state: \(viewModel.state)")
         ScrollView {
             switch viewModel.state {
             case .loading:
@@ -31,7 +28,22 @@ struct BuyerProfileView: View {
                 }
                 
             case .loaded(let user):
-                profileContent(user: user)
+                BuyerProfileContent(
+                    user: user,
+                    totalOrders: viewModel.totalOrders,
+                    totalFavorites: viewModel.totalFavorites,
+                    totalRatings: viewModel.totalRatings,
+                    searchRadius: viewModel.searchRadius,
+                    notificationsEnabled: viewModel.notificationsEnabled,
+                    preferredPayment: viewModel.preferredPayment,
+                    recentOrders: viewModel.recentOrders,
+                    selectedImage: $selectedProfileImage,
+                    isUploadingImage: viewModel.isUploadingImage,
+                    onCameraTap: { showImagePicker = true },
+                    onEditProfile: { showEditProfile = true },
+                    onLogout: { showLogoutAlert = true },
+                    onDeleteAccount: { showDeleteAccountAlert = true }
+                )
                 
             case .error(let message):
                 ProfileErrorView(message: message) {
@@ -50,7 +62,11 @@ struct BuyerProfileView: View {
         .navigationTitle("Perfil")
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
-            toolbarContent
+            BuyerProfileToolbar(
+                onEditProfile: { showEditProfile = true },
+                onRefresh: refreshProfile,
+                onLogout: { showLogoutAlert = true }
+            )
         }
         .sheet(isPresented: $showEditProfile, onDismiss: {
             hasLoaded = false
@@ -90,70 +106,10 @@ struct BuyerProfileView: View {
         }
     }
     
-    // MARK: - Toolbar
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .navigationBarTrailing) {
-            Menu {
-                Button(action: { showEditProfile = true }) {
-                    Label("Editar Perfil", systemImage: AppIcons.Navigation.editIcon)
-                }
-                Divider()
-                Button(action: {
-                    hasLoaded = false
-                    loadProfile()
-                }) {
-                    Label("Atualizar", systemImage: AppIcons.Navigation.refresh)
-                }
-                Divider()
-                Button(role: .destructive, action: { showLogoutAlert = true }) {
-                    Label("Sair", systemImage: AppIcons.Navigation.logout)
-                }
-            } label: {
-                Image(systemName: AppIcons.Navigation.menu)
-                    .font(.title3)
-                    .foregroundColor(AppColors.Text.primary)
-            }
-        }
-    }
-    
-    // MARK: - Profile Content
-    private func profileContent(user: UserModel) -> some View {
-        VStack(spacing: 0) {
-            ProfileHeaderSection(
-                user: user,
-                selectedImage: $selectedProfileImage,
-                isUploadingImage: viewModel.isUploadingImage,
-                onCameraTap: { showImagePicker = true }
-            )
-            
-            ProfileStatisticsSection(
-                totalOrders: viewModel.totalOrders,
-                totalFavorites: viewModel.totalFavorites,
-                totalRatings: viewModel.totalRatings
-            )
-            
-            ProfilePersonalInfoSection(user: user)
-            
-            ProfilePreferencesSection(
-                searchRadius: viewModel.searchRadius,
-                notificationsEnabled: viewModel.notificationsEnabled,
-                preferredPayment: viewModel.preferredPayment,
-                onTap: { showEditProfile = true }
-            )
-            
-            if !viewModel.recentOrders.isEmpty {
-                ProfileRecentOrdersSection(orders: viewModel.recentOrders)
-            }
-            
-            ProfileAccountActionsSection(
-                onEditProfile: { showEditProfile = true },
-                onLogout: { showLogoutAlert = true },
-                onDeleteAccount: { showDeleteAccountAlert = true }
-            )
-            
-            ProfileFooterView()
-        }
+    // MARK: - Actions
+    private func refreshProfile() {
+        hasLoaded = false
+        loadProfile()
     }
     
     // MARK: - Actions
