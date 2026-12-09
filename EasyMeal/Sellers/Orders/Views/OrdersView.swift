@@ -7,111 +7,42 @@
 
 
 import SwiftUI
-import Combine
 
 struct OrdersView: View {
     @StateObject private var viewModel = OrdersViewModel()
     @State private var selectedFilter: OrderFilter = .all
     @State private var showOrderDetail = false
     @State private var selectedOrder: OrderModel?
-    
-    var filteredOrders: [OrderModel] {
+
+    private var filteredOrders: [OrderModel] {
         switch selectedFilter {
-        case .all:
-            return viewModel.orders
-        case .pending:
-            return viewModel.orders.filter { $0.status == .pending }
-        case .confirmed:
-            return viewModel.orders.filter { $0.status == .confirmed }
-        case .preparing:
-            return viewModel.orders.filter { $0.status == .preparing }
-        case .ready:
-            return viewModel.orders.filter { $0.status == .ready }
+        case .all: viewModel.orders
+        case .pending: viewModel.orders.filter { $0.status == .pending }
+        case .confirmed: viewModel.orders.filter { $0.status == .confirmed }
+        case .preparing: viewModel.orders.filter { $0.status == .preparing }
+        case .ready: viewModel.orders.filter { $0.status == .ready }
         }
     }
     
     var body: some View {
         VStack(spacing: 0) {
-            // Filtros
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(OrderFilter.allCases, id: \.self) { filter in
-                        FilterButton(
-                            title: filter.title,
-                            count: countForFilter(filter),
-                            isSelected: selectedFilter == filter,
-                            action: { selectedFilter = filter }
-                        )
-                    }
-                }
-                .padding(.horizontal)
-                .padding(.vertical, 10)
-            }
-            .background(AppColors.Background.primary)
-            
-            // Lista de Pedidos
+            OrdersFilterBar(
+                selectedFilter: selectedFilter,
+                orders: viewModel.orders,
+                onSelect: { selectedFilter = $0 }
+            )
+
             if filteredOrders.isEmpty {
-                VStack(spacing: 20) {
-                    Image(systemName: AppIcons.Business.cartPlus.description)
-                        .font(.system(size: 60))
-                        .foregroundColor(AppColors.Accent.disabled)
-                    
-                    Text("Nenhum pedido encontrado")
-                        .font(.headline)
-                        .foregroundColor(AppColors.Accent.disabled)
-                    
-                    if selectedFilter != .all {
-                        Button("Mostrar Todos") {
-                            selectedFilter = .all
-                        }
-                        .foregroundColor(AppColors.Accent.primary)
-                    }
-                }
-                .frame(maxHeight: .infinity)
+                OrdersEmptyState(
+                    canShowAll: selectedFilter != .all,
+                    onShowAll: { selectedFilter = .all }
+                )
             } else {
-                List {
-                    ForEach(filteredOrders) { order in
-                        OrderCard(order: order)
-                            .onTapGesture {
-                                selectedOrder = order
-                                showOrderDetail = true
-                            }
-                            .swipeActions(edge: .trailing) {
-                                if order.status == .pending {
-                                    Button {
-                                        confirmOrder(order)
-                                    } label: {
-                                        Label("Confirmar", systemImage: AppIcons.Navigation.checkmarkCircle)
-                                    }
-                                    .tint(AppColors.Accent.secondary)
-                                    
-                                    Button("Cancelar") {
-                                        cancelOrder(order)
-                                    }
-                                    .tint(AppColors.Accent.danger)
-                                }
-                                
-                                if order.status == .confirmed {
-                                    Button {
-                                        startPreparing(order)
-                                    } label: {
-                                        Label("Preparar", systemImage: AppIcons.Misc.timer)
-                                    }
-                                    .tint(AppColors.Accent.tertiary)
-                                }
-                                
-                                if order.status == .preparing {
-                                    Button {
-                                        markAsReady(order)
-                                    } label: {
-                                        Label("Pronto", systemImage: AppIcons.Navigation.checkmarkIcon)
-                                    }
-                                    .tint(AppColors.Accent.primary)
-                                }
-                            }
-                    }
-                }
-                .listStyle(PlainListStyle())
+                OrdersList(
+                    orders: filteredOrders,
+                    onSelect: presentOrderDetail,
+                    onUpdateStatus: updateOrderStatus
+                )
             }
         }
         .navigationTitle("Pedidos")
@@ -122,11 +53,11 @@ struct OrdersView: View {
                     Button(action: { viewModel.loadOrders(refresh: true) }) {
                         Label("Atualizar", systemImage: AppIcons.Navigation.refresh)
                     }
-                    
+
                     Button(action: {}) {
                         Label("Relatório", systemImage: AppIcons.Business.chart)
                     }
-                    
+
                     Button(action: {}) {
                         Label("Filtrar por Data", systemImage: AppIcons.Business.calendar)
                     }
@@ -144,35 +75,13 @@ struct OrdersView: View {
             viewModel.loadOrders()
         }
     }
-    
-    private func countForFilter(_ filter: OrderFilter) -> Int {
-        switch filter {
-        case .all:
-            return viewModel.orders.count
-        case .pending:
-            return viewModel.orders.filter { $0.status == .pending }.count
-        case .confirmed:
-            return viewModel.orders.filter { $0.status == .confirmed }.count
-        case .preparing:
-            return viewModel.orders.filter { $0.status == .preparing }.count
-        case .ready:
-            return viewModel.orders.filter { $0.status == .ready }.count
-        }
+
+    private func presentOrderDetail(_ order: OrderModel) {
+        selectedOrder = order
+        showOrderDetail = true
     }
-    
-    private func confirmOrder(_ order: OrderModel) {
-        viewModel.updateOrderStatus(order.id, to: .confirmed)
-    }
-    
-    private func cancelOrder(_ order: OrderModel) {
-        viewModel.updateOrderStatus(order.id, to: .cancelled)
-    }
-    
-    private func startPreparing(_ order: OrderModel) {
-        viewModel.updateOrderStatus(order.id, to: .preparing)
-    }
-    
-    private func markAsReady(_ order: OrderModel) {
-        viewModel.updateOrderStatus(order.id, to: .ready)
+
+    private func updateOrderStatus(_ order: OrderModel, to status: OrderStatus) {
+        viewModel.updateOrderStatus(order.id, to: status)
     }
 }
