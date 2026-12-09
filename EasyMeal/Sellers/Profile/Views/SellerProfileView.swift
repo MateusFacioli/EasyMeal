@@ -22,43 +22,36 @@ struct SellerProfileView: View {
         ScrollView {
             switch viewModel.state {
             case .loading:
-                ProfileLoadingView(errorMessage: viewModel.errorMessage) {
-                    hasLoaded = false
-                    loadProfile()
-                }
-                
+                ProfileLoadingView(errorMessage: viewModel.errorMessage, onRetry: refreshProfile)
             case .loaded:
-                sellerProfileContent
-                
+                SellerProfileContent(
+                    viewModel: viewModel,
+                    onEditProfile: { showEditProfile = true },
+                    onLocationSetup: { showLocationSetup = true },
+                    onScheduleSetup: { showWeeklySchedule = true },
+                    onLogout: { showLogoutAlert = true },
+                    onDeleteAccount: { showDeleteAccountAlert = true }
+                )
             case .error(let message):
-                ProfileErrorView(message: message) {
-                    hasLoaded = false
-                    loadProfile()
-                }
-                
+                ProfileErrorView(message: message, onRetry: refreshProfile)
             case .empty:
-                ProfileErrorView(message: "Nenhum dado encontrado") {
-                    hasLoaded = false
-                    loadProfile()
-                }
+                ProfileErrorView(message: "Nenhum dado encontrado", onRetry: refreshProfile)
             }
         }
         .background(Color.appBackground)
         .navigationTitle("Perfil")
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
-            toolbarContent
+            SellerProfileToolbar(
+                onEdit: { showEditProfile = true },
+                onRefresh: refreshProfile,
+                onLogout: { showLogoutAlert = true }
+            )
         }
-        .sheet(isPresented: $showEditProfile, onDismiss: {
-            hasLoaded = false
-            loadProfile()
-        }) {
+        .sheet(isPresented: $showEditProfile, onDismiss: refreshProfile) {
             EditSellerProfileView()
         }
-        .sheet(isPresented: $showLocationSetup, onDismiss: {
-            hasLoaded = false
-            loadProfile()
-        }) {
+        .sheet(isPresented: $showLocationSetup, onDismiss: refreshProfile) {
             LocationSetupView()
         }
         .sheet(isPresented: $showWeeklySchedule) {
@@ -86,84 +79,14 @@ struct SellerProfileView: View {
         .onChange(of: authViewModel.isAuthenticated) { isAuthenticated in
             if !isAuthenticated { hasLoaded = false }
         }
-        .refreshable {
-            hasLoaded = false
-            loadProfile()
-        }
+        .refreshable(action: refreshProfile)
     }
-    
-    // MARK: - Toolbar
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .navigationBarTrailing) {
-            Menu {
-                Button(action: { showEditProfile = true }) {
-                    Label("Editar Perfil", systemImage: AppIcons.Navigation.editIcon)
-                }
-                Divider()
-                Button(action: {
-                    hasLoaded = false
-                    loadProfile()
-                }) {
-                    Label("Atualizar", systemImage: AppIcons.Navigation.refresh)
-                }
-                Divider()
-                Button(role: .destructive, action: { showLogoutAlert = true }) {
-                    Label("Sair", systemImage: AppIcons.Navigation.logout)
-                }
-            } label: {
-                Image(systemName: AppIcons.Navigation.menu)
-                    .font(.title3)
-                    .foregroundColor(AppColors.Text.primary)
-            }
-        }
+
+    private func refreshProfile() {
+        hasLoaded = false
+        loadProfile()
     }
-    
-    // MARK: - Profile Content
-    private var sellerProfileContent: some View {
-        VStack(spacing: 0) {
-            // Header com foto e status
-            SellerProfileHeaderSection(
-                seller: viewModel.seller,
-                user: viewModel.user,
-                isOnline: $viewModel.isOnline,
-                onEditTap: { showEditProfile = true },
-                onOnlineToggle: { newValue in
-                    viewModel.updateOnlineStatus(newValue)
-                }
-            )
-            
-            // Estatísticas
-            SellerStatisticsSection(
-                totalSales: viewModel.totalSales,
-                totalReviews: viewModel.seller?.totalReviews ?? 0,
-                totalCustomers: viewModel.totalCustomers
-            )
-            
-            // Informações do Negócio
-            SellerInfoSection(
-                seller: viewModel.seller,
-                onEditProfile: { showEditProfile = true },
-                onLocationSetup: { showLocationSetup = true },
-                onScheduleSetup: { showWeeklySchedule = true }
-            )
-            
-            // Configurações
-            SellerSettingsSection(
-                onEditProfile: { showEditProfile = true }
-            )
-            
-            // Ações da conta
-            SellerAccountActionsSection(
-                onLogout: { showLogoutAlert = true },
-                onDeleteAccount: { showDeleteAccountAlert = true }
-            )
-            
-            ProfileFooterView()
-        }
-    }
-    
-    // MARK: - Actions
+
     private func loadProfile() {
         guard let userId = authViewModel.currentUser?.id ?? FirebaseService.shared.currentUser?.uid else { return }
         hasLoaded = true
