@@ -20,7 +20,8 @@ struct SellerProfileContent: View {
             SellerProfileHeaderSection(
                 seller: viewModel.seller,
                 user: viewModel.user,
-                isOnline: $viewModel.isOnline,
+                isOnline: viewModel.isOnline,
+                isUpdating: viewModel.isUpdatingOnlineStatus,
                 onEditTap: onEditProfile,
                 onOnlineToggle: viewModel.updateOnlineStatus
             )

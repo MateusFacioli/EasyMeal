@@ -451,7 +451,7 @@
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "Precisamos acessar seu calendário para salvar horários de disponibilidade dos comerciantes.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Precisamos da câmera para escanear QR Codes e tirar fotos dos produtos.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Precisamos da sua localização para mostrar comerciantes próximos e guiá-lo até eles mesmo quando o app estiver em segundo plano.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Precisamos da sua localização para mostrar comerciantes próximos e guiá-lo até eles.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Precisamos da sua localização para mostrar comerciantes próximos e atualizar sua posição no mapa.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Precisamos salvar fotos na sua galeria.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Precisamos acessar sua galeria para selecionar fotos dos produtos.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
@@ -503,7 +503,7 @@
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "Precisamos acessar seu calendário para salvar horários de disponibilidade dos comerciantes.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Precisamos da câmera para escanear QR Codes e tirar fotos dos produtos.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Precisamos da sua localização para mostrar comerciantes próximos e guiá-lo até eles mesmo quando o app estiver em segundo plano.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Precisamos da sua localização para mostrar comerciantes próximos e guiá-lo até eles.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Precisamos da sua localização para mostrar comerciantes próximos e atualizar sua posição no mapa.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Precisamos salvar fotos na sua galeria.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Precisamos acessar sua galeria para selecionar fotos dos produtos.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;

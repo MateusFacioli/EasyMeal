@@ -10,7 +10,8 @@ import SwiftUI
 struct SellerProfileHeaderSection: View {
     let seller: Seller?
     let user: UserModel?
-    @Binding var isOnline: Bool
+    let isOnline: Bool
+    let isUpdating: Bool
     let onEditTap: () -> Void
     let onOnlineToggle: (Bool) -> Void
     
@@ -82,11 +83,12 @@ struct SellerProfileHeaderSection: View {
                     .foregroundColor(isOnline ? AppColors.Accent.secondary : AppColors.Accent.danger)
                 Text("Status do Negócio").font(.headline)
                 Spacer()
-                Toggle("", isOn: $isOnline)
-                    .labelsHidden()
-                    .onChange(of: isOnline) { newValue in
-                        onOnlineToggle(newValue)
-                    }
+                Toggle("", isOn: Binding(
+                    get: { isOnline },
+                    set: { onOnlineToggle($0) }
+                ))
+                .labelsHidden()
+                .disabled(isUpdating)
             }
             
             Text(isOnline

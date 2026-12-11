@@ -166,17 +166,25 @@ struct LocationSetupView: View {
             .frame(maxWidth: .infinity)
             .padding()
             .background(AppColors.Accent.primary)
+            .disabled(viewModel.isLoading)
             .foregroundColor(AppColors.Accent.white)
             .cornerRadius(10)
             
             // Botão Usar Localização Atual
             Button(action: { viewModel.useCurrentLocation() }) {
                 HStack {
-                    Image(systemName: AppIcons.Location.currentLocation)
-                    Text("Usar Minha Localização Atual")
+                    if viewModel.isLocating {
+                        ProgressView()
+                            .controlSize(.small)
+                        Text("Obtendo localização...")
+                    } else {
+                        Image(systemName: AppIcons.Location.currentLocation)
+                        Text("Usar Minha Localização Atual")
+                    }
                 }
                 .foregroundColor(AppColors.Accent.primary)
             }
+            .disabled(viewModel.isLocating || viewModel.isLoading)
         }
         .padding()
         .background(AppColors.Background.secondary)

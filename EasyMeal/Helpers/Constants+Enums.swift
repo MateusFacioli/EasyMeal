@@ -18,6 +18,8 @@ struct Constants {
         static let schedules = "schedules"
         static let orders = "orders"
         static let reviews = "reviews"
+        static let sellerProfile = "Profile"
+        static let sellerConfigs = "Configs"
         // Storage paths
         static let menuItems = "menu_items"
         static let reviewsImages = "reviews_mages"

@@ -62,7 +62,7 @@ class WeeklyScheduleViewModel: ObservableObject {
         guard let userId = Auth.auth().currentUser?.uid else { return }
         
         isLoading = true
-        let path = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)/sellerProfile"
+        let path = SellerRepository.profilePath(userId: userId)
         
         databaseService.fetch(path: path)
             .receive(on: DispatchQueue.main)
@@ -118,7 +118,7 @@ class WeeklyScheduleViewModel: ObservableObject {
     private func saveToFirebase() {
         guard let userId = Auth.auth().currentUser?.uid else { return }
         
-        let path = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)/sellerProfile"
+        let path = SellerRepository.profilePath(userId: userId)
         
         databaseService.update(path: path, data: ["schedules": schedulesAsDictionaries()])
             .receive(on: DispatchQueue.main)

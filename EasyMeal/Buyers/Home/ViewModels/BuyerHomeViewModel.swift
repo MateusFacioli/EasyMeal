@@ -23,13 +23,16 @@ class BuyerHomeViewModel: ObservableObject {
 
     private let databaseService: DatabaseServiceProtocol
     private let locationService: LocationServiceProtocol
+    private let sellerRepository: SellerRepositoryProtocol
     private var cancellables = Set<AnyCancellable>()
     private var sellersObserver: DatabaseHandle?
     
     init(databaseService: DatabaseServiceProtocol = DatabaseService(),
-         locationService: LocationServiceProtocol = LocationService()) {
+         locationService: LocationServiceProtocol = LocationService(),
+         sellerRepository: SellerRepositoryProtocol? = nil) {
         self.databaseService = databaseService
         self.locationService = locationService
+        self.sellerRepository = sellerRepository ?? SellerRepository(databaseService: databaseService)
     }
     
     func loadNearbySellers() {
@@ -51,13 +54,16 @@ class BuyerHomeViewModel: ObservableObject {
                 print("📍 Localização do comprador: \(userLocation.latitude), \(userLocation.longitude)")
                 
                 let path = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)"
-                return self.databaseService.fetchAll(path: path)
-                    .map { (users: [UserModel]) -> [String] in
-                        let ids = users.map { $0.id }
+                return Future<[String], Error> { promise in
+                    Database.database().reference().child(path).observeSingleEvent(of: .value) { snapshot in
+                        let ids = snapshot.children.compactMap { ($0 as? DataSnapshot)?.key }
                         print("🔍 \(ids.count) sellers encontrados")
-                        return ids
+                        promise(.success(ids))
+                    } withCancel: { error in
+                        promise(.failure(error))
                     }
-                    .eraseToAnyPublisher()
+                }
+                .eraseToAnyPublisher()
             }
             .flatMap { [weak self] sellerIds -> AnyPublisher<[Seller], Error> in
                 guard let self = self, !sellerIds.isEmpty else {
@@ -70,8 +76,8 @@ class BuyerHomeViewModel: ObservableObject {
             .sink { [weak self] completion in
                 self?.isLoading = false
                 if case .failure(let error) = completion {
-                    print("❌ Erro: \(error.localizedDescription)")
-                    self?.loadMockSellers()
+                    self?.errorMessage = error.localizedDescription
+                    self?.nearbySellers = []
                 }
             } receiveValue: { [weak self] sellers in
                 guard let self = self else { return }
@@ -162,16 +168,8 @@ class BuyerHomeViewModel: ObservableObject {
     
     // MARK: - Carregar Sellers por IDs
     private func loadSellersByIds(_ ids: [String]) -> AnyPublisher<[Seller], Error> {
-        let publishers = ids.compactMap { sellerId -> AnyPublisher<Seller, Error>? in
-            let profilePath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(sellerId)/sellerProfile"
-            
-            return databaseService.fetch(path: profilePath)
-                .flatMap { [weak self] (seller: Seller) -> AnyPublisher<Seller, Error> in
-                    guard let self = self else {
-                        return Just(seller).setFailureType(to: Error.self).eraseToAnyPublisher()
-                    }
-                    return self.fetchLocationForSeller(seller)
-                }
+        let publishers = ids.map { sellerId in
+            sellerRepository.fetchSeller(userId: sellerId)
                 .catch { error -> AnyPublisher<Seller, Error> in
                     print("⚠️ Erro ao buscar seller \(sellerId): \(error.localizedDescription)")
                     return Empty().eraseToAnyPublisher()
@@ -182,33 +180,6 @@ class BuyerHomeViewModel: ObservableObject {
         return Publishers.MergeMany(publishers)
             .collect()
             .eraseToAnyPublisher()
-    }
-    
-    // MARK: - Buscar Localização
-    private func fetchLocationForSeller(_ seller: Seller) -> AnyPublisher<Seller, Error> {
-        let userPath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(seller.id)"
-        let ref = Database.database().reference().child(userPath).child("currentLocation")
-        
-        return Future<Seller, Error> { promise in
-            ref.observeSingleEvent(of: .value) { (snapshot: DataSnapshot) in
-                var updatedSeller = seller
-                if snapshot.exists(),
-                   let dict = snapshot.value as? [String: Any],
-                   let latitude = dict["latitude"] as? Double,
-                   let longitude = dict["longitude"] as? Double {
-                    updatedSeller.currentLocation = Location(
-                        latitude: latitude,
-                        longitude: longitude,
-                        address: dict["address"] as? String,
-                        placeName: dict["placeName"] as? String
-                    )
-                }
-                promise(.success(updatedSeller))
-            } withCancel: { (error: Error) in
-                promise(.success(seller))
-            }
-        }
-        .eraseToAnyPublisher()
     }
 
     // MARK: - Cálculo de Distâncias
@@ -279,32 +250,6 @@ class BuyerHomeViewModel: ObservableObject {
         case .name:
             nearbySellers.sort { $0.businessName < $1.businessName }
         }
-    }
-    
-    // MARK: - Mock Data
-    private func loadMockSellers() {
-        print("📦 Carregando dados mockados")
-        self.nearbySellers = [
-            Seller(
-                id: "mock1", userId: "mock1", businessName: "Lanches do Zé",
-                description: "Os melhores lanches", isOnline: true,
-                currentLocation: Location(latitude: -23.5505, longitude: -46.6333, address: "Rua Augusta, 123"),
-                schedules: [], rating: 4.5, totalReviews: 42, isAvailableNow: true
-            ),
-            Seller(
-                id: "mock2", userId: "mock2", businessName: "Doces da Maria",
-                description: "Doces caseiros", isOnline: true,
-                currentLocation: Location(latitude: -23.5510, longitude: -46.6340, address: "Rua Oscar Freire, 500"),
-                schedules: [], rating: 4.8, totalReviews: 28, isAvailableNow: true
-            )
-        ]
-        
-        if let buyerLoc = buyerLocation {
-            let userLocation = Location(latitude: buyerLoc.coordinate.latitude, longitude: buyerLoc.coordinate.longitude)
-            calculateDistances(from: userLocation)
-        }
-        
-        self.isLoading = false
     }
     
     func refreshLocation() {

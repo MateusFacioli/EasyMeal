@@ -137,23 +137,11 @@ class DatabaseService: DatabaseServiceProtocol {
     func update(path: String, data: [String: Any]) -> AnyPublisher<Void, Error> {
         Future<Void, Error> { promise in
             let ref = self.firebaseManager.database.reference().child(path)
-            ref.observeSingleEvent(of: .value) { snapshot in
-                if snapshot.exists() {
-                    ref.updateChildValues(data) { error, _ in
-                        if let error = error {
-                            promise(.failure(error))
-                        } else {
-                            promise(.success(()))
-                        }
-                    }
+            ref.updateChildValues(data) { error, _ in
+                if let error {
+                    promise(.failure(error))
                 } else {
-                    ref.setValue(data) { error, _ in
-                        if let error = error {
-                            promise(.failure(error))
-                        } else {
-                            promise(.success(()))
-                        }
-                    }
+                    promise(.success(()))
                 }
             }
         }

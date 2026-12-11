@@ -19,7 +19,7 @@ struct BuyerHomeView: View {
 
     // Region for the map
     @State private var region = MKCoordinateRegion(
-        center: CLLocationCoordinate2D(latitude: 0, longitude: 0),
+        center: CLLocationCoordinate2D(latitude: -23.5505, longitude: -46.6333),
         span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05)
     )
 
@@ -74,7 +74,6 @@ struct BuyerHomeView: View {
         ZStack(alignment: .top) {
             BuyerHomeMapSection(
                 region: $region,
-                buyerLocation: viewModel.buyerLocation,
                 annotations: mapAnnotations,
                 onSellerTap: selectSeller(withID:),
                 onMapAppear: adjustMapToShowAllAnnotations
@@ -127,13 +126,13 @@ struct BuyerHomeView: View {
                 updateRegion(to: buyerLocation.coordinate)
             }
         }
-        .onChange(of: viewModel.buyerLocation) { newLocation in
+        .onChange(of: viewModel.buyerLocation) { _, newLocation in
             guard let newLocation else { return }
 
             updateRegion(to: newLocation.coordinate)
             adjustMapToShowAllAnnotations()
         }
-        .onChange(of: viewModel.nearbySellers.count) { _ in
+        .onChange(of: viewModel.nearbySellers.count) { _, _ in
             guard let buyerLocation = viewModel.buyerLocation else { return }
 
             updateRegion(to: buyerLocation.coordinate)

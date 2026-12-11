@@ -18,6 +18,7 @@ class LocationSetupViewModel: ObservableObject {
     )
     @Published var selectedLocation: Location?
     @Published var isLoading = false
+    @Published var isLocating = false
     @Published var showError = false
     @Published var errorMessage: String?
     @Published var searchQuery = ""
@@ -47,10 +48,12 @@ class LocationSetupViewModel: ObservableObject {
         $region
             .debounce(for: .milliseconds(300), scheduler: RunLoop.main)
             .sink { [weak self] region in
-                self?.selectedLocation = Location(
-                    latitude: region.center.latitude,
-                    longitude: region.center.longitude
-                )
+                DispatchQueue.main.async {
+                    self?.selectedLocation = Location(
+                        latitude: region.center.latitude,
+                        longitude: region.center.longitude
+                    )
+                }
             }
             .store(in: &cancellables)
         
@@ -82,28 +85,33 @@ class LocationSetupViewModel: ObservableObject {
                     self?.showError = true
                 }
             } receiveValue: { [weak self] status in
-                if status == .authorizedWhenInUse || status == .authorizedAlways {
-                    self?.useCurrentLocation()
-                }
+                // A tela não busca GPS automaticamente.
+                _ = status
             }
             .store(in: &cancellables)
     }
     
     func useCurrentLocation() {
-        isLoading = true
+        guard !isLocating, !isLoading else { return }
+        
+        isLocating = true
+        showError = false
+        errorMessage = nil
         
         locationService.getCurrentLocation()
             .receive(on: RunLoop.main)
             .sink { [weak self] completion in
-                self?.isLoading = false
+                self?.isLocating = false
                 if case .failure(let error) = completion {
                     self?.errorMessage = error.localizedDescription
                     self?.showError = true
                 }
             } receiveValue: { [weak self] location in
-                self?.selectedLocation = location
-                self?.region.center = location.coordinate
-                self?.isLoading = false
+                DispatchQueue.main.async {
+                    self?.selectedLocation = location
+                    self?.region.center = location.coordinate
+                    self?.isLocating = false
+                }
             }
             .store(in: &cancellables)
     }
@@ -125,13 +133,9 @@ class LocationSetupViewModel: ObservableObject {
             "placeName": location.placeName ?? ""
         ]
         
-        let userPath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)"
-        let sellerProfilePath = "\(userPath)/sellerProfile"
+        let configsPath = SellerRepository.configsPath(userId: userId)
         
-        let userUpdate = databaseService.update(path: userPath, data: ["currentLocation": locationData])
-        let sellerUpdate = databaseService.update(path: sellerProfilePath, data: ["currentLocation": locationData])
-        
-        Publishers.Zip(userUpdate, sellerUpdate)
+        databaseService.update(path: configsPath, data: ["currentLocation": locationData])
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 self?.isLoading = false

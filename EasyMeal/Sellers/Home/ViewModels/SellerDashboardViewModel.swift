@@ -22,12 +22,15 @@ class SellerDashboardViewModel: ObservableObject {
     
     private let databaseService: DatabaseServiceProtocol
     private let locationService: LocationServiceProtocol
+    private let sellerRepository: SellerRepositoryProtocol
     private var cancellables = Set<AnyCancellable>()
     
     init(databaseService: DatabaseServiceProtocol = DatabaseService(),
-         locationService: LocationServiceProtocol = LocationService()) {
+         locationService: LocationServiceProtocol = LocationService(),
+         sellerRepository: SellerRepositoryProtocol? = nil) {
         self.databaseService = databaseService
         self.locationService = locationService
+        self.sellerRepository = sellerRepository ?? SellerRepository(databaseService: databaseService)
     }
     
     func loadDashboardData() {
@@ -44,7 +47,7 @@ class SellerDashboardViewModel: ObservableObject {
     }
     
     private func loadSellerData(userId: String) {
-        databaseService.fetch(path: "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)")
+        sellerRepository.fetchSeller(userId: userId)
             .receive(on: RunLoop.main)
             .sink { completion in
                 if case .failure(let error) = completion {
@@ -90,8 +93,7 @@ class SellerDashboardViewModel: ObservableObject {
     }
     
     private func loadSchedules(userId: String) {
-        let sellerProfilePath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)/sellerProfile"
-        databaseService.fetch(path: sellerProfilePath)
+        sellerRepository.fetchSeller(userId: userId)
             .receive(on: DispatchQueue.main)
             .sink { completion in
                 if case .failure(let error) = completion {
@@ -127,7 +129,7 @@ class SellerDashboardViewModel: ObservableObject {
             "placeName": location.placeName ?? ""
         ]
         
-        databaseService.update(path: "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)", data: ["currentLocation": locationData])
+        databaseService.update(path: SellerRepository.configsPath(userId: userId), data: ["currentLocation": locationData])
             .receive(on: RunLoop.main)
             .sink { completion in
                 if case .failure(let error) = completion {
@@ -142,45 +144,29 @@ class SellerDashboardViewModel: ObservableObject {
     func updateOnlineStatus(_ online: Bool) {
         guard let userId = FirebaseService.shared.currentUser?.uid else { return }
         
-        let sellerProfilePath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)/sellerProfile"
+        let configsPath = SellerRepository.configsPath(userId: userId)
         
         if online {
-            // Ficar online: atualizar localização E status
-            locationService.getCurrentLocation()
-                .flatMap { [weak self] location -> AnyPublisher<Void, Error> in
-                    guard let self = self else { return Fail(error: NSError()).eraseToAnyPublisher() }
-                    
-                    let userPath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)"
-                    let locationData: [String: Any] = [
-                        "currentLocation": [
-                            "latitude": location.latitude,
-                            "longitude": location.longitude,
-                            "address": location.address ?? "",
-                            "placeName": location.placeName ?? ""
-                        ]
-                    ]
-                    
-                    return self.databaseService.update(path: userPath, data: locationData)
-                }
-                .flatMap { [weak self] _ -> AnyPublisher<Void, Error> in
-                    guard let self = self else { return Fail(error: NSError()).eraseToAnyPublisher() }
-                    return self.databaseService.update(path: sellerProfilePath, data: [
-                        "isOnline": true,
-                        "isAvailableNow": true
-                    ])
-                }
+            let onlineData: [String: Any] = [
+                "isOnline": true,
+                "isAvailableNow": true
+            ]
+            
+            databaseService.update(path: configsPath, data: onlineData)
                 .receive(on: DispatchQueue.main)
                 .sink { completion in
                     if case .failure(let error) = completion {
                         print("❌ Erro ao ficar online: \(error)")
                     }
-                } receiveValue: { _ in
+                } receiveValue: { [weak self] _ in
                     print("✅ Status: Online")
+                    self?.isOnline = true
+                    self?.updateLocationInBackground(configsPath: configsPath)
                 }
                 .store(in: &cancellables)
         } else {
             // Ficar offline
-            databaseService.update(path: sellerProfilePath, data: [
+            databaseService.update(path: configsPath, data: [
                 "isOnline": false,
                 "isAvailableNow": false
             ])
@@ -194,5 +180,32 @@ class SellerDashboardViewModel: ObservableObject {
             }
             .store(in: &cancellables)
         }
+    }
+    
+    private func updateLocationInBackground(configsPath: String) {
+        locationService.getCurrentLocation()
+            .flatMap { [weak self] location -> AnyPublisher<Void, Error> in
+                guard let self else {
+                    return Fail(error: NSError()).eraseToAnyPublisher()
+                }
+                
+                let locationData: [String: Any] = [
+                    "currentLocation": [
+                        "latitude": location.latitude,
+                        "longitude": location.longitude,
+                        "address": location.address ?? "",
+                        "placeName": location.placeName ?? ""
+                    ]
+                ]
+                return self.databaseService.update(path: configsPath, data: locationData)
+            }
+            .sink { completion in
+                if case .failure(let error) = completion {
+                    print("⚠️ Localização não atualizada ao ficar online: \(error.localizedDescription)")
+                }
+            } receiveValue: { _ in
+                print("📍 Localização atualizada após ficar online")
+            }
+            .store(in: &cancellables)
     }
 }

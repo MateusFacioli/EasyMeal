@@ -84,12 +84,44 @@ class AuthViewModel: ObservableObject {
         }
         
         let buyerPath = "\(Constants.FirebasePaths.users)/buyers/\(userId)"
-        let sellerPath = "\(Constants.FirebasePaths.users)/sellers/\(userId)"
+        let sellerProfilePath = SellerRepository.profilePath(userId: userId)
         
         databaseService.fetch(path: buyerPath)
             .catch { error -> AnyPublisher<UserModel, Error> in
                 print("⚠️ Não encontrado como buyer, tentando seller: \(error.localizedDescription)")
-                return self.databaseService.fetch(path: sellerPath)
+                return self.databaseService.fetch(path: sellerProfilePath)
+                    .map { (profile: SellerProfileRecord) in
+                        UserModel(
+                            id: userId,
+                            email: profile.email ?? "",
+                            name: profile.name ?? profile.businessName ?? "Comerciante",
+                            cpf_cnpj: profile.cpf_cnpj ?? profile.cnpj ?? "",
+                            phone: profile.phone ?? "",
+                            address: nil,
+                            userType: .seller,
+                            createdAt: profile.createdAt.map(Date.init(timeIntervalSince1970:)) ?? Date()
+                        )
+                    }
+                    .catch { _ in
+                        let legacySellerPath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)"
+                        let legacyProfilePath = "\(legacySellerPath)/sellerProfile"
+                        
+                        return self.databaseService.fetch(path: legacySellerPath)
+                            .catch { _ in self.databaseService.fetch(path: legacyProfilePath) }
+                            .map { (seller: Seller) in
+                                UserModel(
+                                    id: userId,
+                                    email: "",
+                                    name: seller.businessName,
+                                    cpf_cnpj: "",
+                                    phone: "",
+                                    address: nil,
+                                    userType: .seller
+                                )
+                            }
+                            .eraseToAnyPublisher()
+                    }
+                    .eraseToAnyPublisher()
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in

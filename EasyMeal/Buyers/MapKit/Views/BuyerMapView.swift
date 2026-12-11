@@ -15,7 +15,12 @@ struct BuyerMapView: View {
     let onSellerTap: (String) -> Void
 
     var body: some View {
-        Map(coordinateRegion: $region, annotationItems: annotations) { item in
+        Map(
+            coordinateRegion: $region,
+            interactionModes: .all,
+            showsUserLocation: true,
+            annotationItems: annotations
+        ) { item in
             MapAnnotation(coordinate: item.coordinate) {
                 if item.isBuyer {
                     BuyerMapPin()

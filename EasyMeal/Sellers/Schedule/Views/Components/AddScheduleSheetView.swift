@@ -99,8 +99,7 @@ struct AddScheduleSheetView: View {
     private func checkForSavedLocation() {
         guard let userId = Auth.auth().currentUser?.uid else { return }
         
-        let userPath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)"
-        let ref = Database.database().reference().child(userPath).child("currentLocation")
+        let ref = Database.database().reference().child(SellerRepository.configsPath(userId: userId)).child("currentLocation")
         
         ref.observeSingleEvent(of: .value) { snapshot in
             if snapshot.exists(),

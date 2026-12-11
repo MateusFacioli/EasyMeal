@@ -4,11 +4,25 @@ Sellers and buyers have this app to make deal
 #ATALHOS 
 cmd + option + enter = canva
 CMD + SHIFT + L = ICONS
+usando mvvm e core data e swiftui e principio solid
+faça um ponto abaixo por  vez
+- duplique as funcoes do databaseservice usando async/ await para comparar com o que ja existe
+- centralize a responsabilidade do firebase para evitar erro de inicializacao duplicada
+- crie um sistema de logging removendo os prints do projeto, podendo adicionar mais se necessário, alterando a mensagem e os icones se faz sentido, ou crie tagueamentos para o google analytics ou firebase
+- tratamento de erros, evitando CRASHS E TELAS COM LOADING INFINITO, TELAS SEM ACOES ETC CRIE TELAS GENERICAS REAPROVEITADAS COM UM STATUSCODE INTERNO
+- como resolver esses caminhos Firebase  strings soltas; constantes ou repositórios tipados.
+- funcoes faltantes ainda irei desenvolver e assim irei remover o mock
+- resolver e remover todos //MARK: TODO MATT 
+- PERMITIR COLAR EM CAMPOS E FORMATAR DEPOIS DE COLAR,  SENHA NAO PERMITIR COPIAR
+- No cadastro  do comerciante ter o tipo de alimento ou serviço, para popular o vetor, tais como lanches, bebidas, trufas, pizzas, marmitas, fits etc 
+- Alterar ajustes para ser igual nativo notificações, localização, câmera etc removendo da configuração nativa  (ajustes -> app -> configurações desse app)
+
  
 #VALIDAÇÕES E VERIFICAÇÕES
 - cpf e cnpj (sem repeticao)
 - endereço + cep
 - logar com telefone(sms) 
+- copiar e colar - menos senha
 - quando ficar off o SellerDetailView nao está atualizando o status nem o mapa, nao permitir criar rota quando está off
 - em constant enum //confirmados, retirados, pagos (pix - cartao - cash), cancelados etc
 - ajuda e suporte (instagram ? bot ? Linkedin)

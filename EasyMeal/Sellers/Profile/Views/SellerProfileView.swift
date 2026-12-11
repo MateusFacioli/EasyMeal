@@ -39,6 +39,18 @@ struct SellerProfileView: View {
             }
         }
         .background(Color.appBackground)
+        .alert("Não foi possível ficar online", isPresented: Binding(
+            get: { viewModel.errorMessage != nil },
+            set: { isPresented in
+                if !isPresented { viewModel.errorMessage = nil }
+            }
+        )) {
+            Button("OK", role: .cancel) {
+                viewModel.errorMessage = nil
+            }
+        } message: {
+            Text(viewModel.errorMessage ?? "Verifique a localização e tente novamente.")
+        }
         .navigationTitle("Perfil")
         .navigationBarTitleDisplayMode(.large)
         .toolbar {

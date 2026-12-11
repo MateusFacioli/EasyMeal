@@ -32,6 +32,7 @@ class SellerDetailViewModel: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
     private var locationTimer: Timer?
     private let databaseService: DatabaseServiceProtocol
+    private let sellerRepository: SellerRepositoryProtocol
     
     // MARK: - Computed Properties
     var currentSeller: Seller {
@@ -83,6 +84,7 @@ class SellerDetailViewModel: ObservableObject {
         self.seller = seller
         self.buyerCoordinate = buyerCoordinate
         self.databaseService = databaseService
+        self.sellerRepository = SellerRepository(databaseService: databaseService)
     }
     
     // MARK: - Public Methods
@@ -129,33 +131,7 @@ class SellerDetailViewModel: ObservableObject {
     private func loadUpdatedSellerData() {
         isLoadingSeller = true
         
-        let sellerProfilePath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(seller.id)/sellerProfile"
-        let userPath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(seller.id)"
-        
-        databaseService.fetch(path: sellerProfilePath)
-            .flatMap { [weak self] (profile: Seller) -> AnyPublisher<Seller, Error> in
-                guard let self = self else { return Empty().eraseToAnyPublisher() }
-                var updated = profile
-                
-                return Future<Seller, Error> { promise in
-                    let ref = Database.database().reference().child(userPath).child("currentLocation")
-                    ref.observeSingleEvent(of: .value) { snapshot in
-                        if snapshot.exists(),
-                           let dict = snapshot.value as? [String: Any],
-                           let lat = dict["latitude"] as? Double,
-                           let lng = dict["longitude"] as? Double {
-                            updated.currentLocation = Location(
-                                latitude: lat, longitude: lng,
-                                address: dict["address"] as? String,
-                                placeName: dict["placeName"] as? String
-                            )
-                        }
-                        promise(.success(updated))
-                    } withCancel: { _ in
-                        promise(.success(updated))
-                    }
-                }.eraseToAnyPublisher()
-            }
+        sellerRepository.fetchSeller(userId: seller.id)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 if case .failure = completion {

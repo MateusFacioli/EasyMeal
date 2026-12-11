@@ -18,6 +18,9 @@ protocol LocationServiceProtocol {
 class LocationService: NSObject, LocationServiceProtocol, CLLocationManagerDelegate {
     private let locationManager = CLLocationManager()
     private var locationPromise: ((Result<Location, Error>) -> Void)?
+    private var permissionPromise: ((Result<CLAuthorizationStatus, Error>) -> Void)?
+    private var locationRetryCount = 0
+    private let maximumLocationRetries = 3
     
     override init() {
         super.init()
@@ -33,12 +36,21 @@ class LocationService: NSObject, LocationServiceProtocol, CLLocationManagerDeleg
                 return
             }
             
+            guard CLLocationManager.locationServicesEnabled() else {
+                promise(.failure(NSError(
+                    domain: "LocationService",
+                    code: -6,
+                    userInfo: [NSLocalizedDescriptionKey: "Os Serviços de Localização estão desativados no sistema."]
+                )))
+                return
+            }
+
             // Verificar permissão
             let status = self.locationManager.authorizationStatus
             
             switch status {
             case .notDetermined:
-                self.locationManager.requestWhenInUseAuthorization()
+                self.locationRetryCount = 0
                 self.locationPromise = { result in
                     switch result {
                     case .success(let location):
@@ -47,11 +59,13 @@ class LocationService: NSObject, LocationServiceProtocol, CLLocationManagerDeleg
                         promise(.failure(error))
                     }
                 }
+                self.requestAuthorizationIfNeeded()
                 
             case .restricted, .denied:
                 promise(.failure(NSError(domain: "LocationService", code: -2, userInfo: [NSLocalizedDescriptionKey: "Location permission denied"])))
                 
             case .authorizedWhenInUse, .authorizedAlways:
+                self.locationRetryCount = 0
                 self.locationPromise = { result in
                     switch result {
                     case .success(let location):
@@ -76,12 +90,27 @@ class LocationService: NSObject, LocationServiceProtocol, CLLocationManagerDeleg
                 return
             }
             
+            guard CLLocationManager.locationServicesEnabled() else {
+                promise(.failure(NSError(
+                    domain: "LocationService",
+                    code: -6,
+                    userInfo: [NSLocalizedDescriptionKey: "Os Serviços de Localização estão desativados no sistema."]
+                )))
+                return
+            }
+
             let status = self.locationManager.authorizationStatus
             
             if status == .notDetermined {
-                self.locationManager.requestWhenInUseAuthorization()
-                // Não podemos prometer o resultado aqui, então retornamos o status atual
-                promise(.success(status))
+                self.permissionPromise = { result in
+                    switch result {
+                    case .success(let updatedStatus):
+                        promise(.success(updatedStatus))
+                    case .failure(let error):
+                        promise(.failure(error))
+                    }
+                }
+                self.requestAuthorizationIfNeeded()
             } else {
                 promise(.success(status))
             }
@@ -89,9 +118,18 @@ class LocationService: NSObject, LocationServiceProtocol, CLLocationManagerDeleg
         .eraseToAnyPublisher()
     }
     
+    private func requestAuthorizationIfNeeded() {
+        guard locationManager.authorizationStatus == .notDetermined else { return }
+        
+        DispatchQueue.main.async { [weak self] in
+            self?.locationManager.requestWhenInUseAuthorization()
+        }
+    }
+    
     // MARK: - CLLocationManagerDelegate
     
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        locationRetryCount = 0
         guard let location = locations.last else {
             locationPromise?(.failure(NSError(domain: "LocationService", code: -4, userInfo: [NSLocalizedDescriptionKey: "No location data"])))
             locationPromise = nil
@@ -103,46 +141,62 @@ class LocationService: NSObject, LocationServiceProtocol, CLLocationManagerDeleg
             longitude: location.coordinate.longitude
         )
         
-        // Reverse geocoding para obter endereço
-        let geocoder = CLGeocoder()
-        geocoder.reverseGeocodeLocation(location) { [weak self] placemarks, error in
-            if let error = error {
-                print("Reverse geocoding error: \(error)")
-                // Ainda retornamos a localização, apenas sem endereço
-                self?.locationPromise?(.success(customLocation))
-            } else if let placemark = placemarks?.first {
-                var updatedLocation = customLocation
-                updatedLocation.address = [
-                    placemark.thoroughfare,
-                    placemark.subThoroughfare,
-                    placemark.locality,
-                    placemark.administrativeArea
-                ].compactMap { $0 }.joined(separator: ", ")
-                updatedLocation.placeName = placemark.name ?? placemark.locality
-                
-                self?.locationPromise?(.success(updatedLocation))
-            } else {
-                self?.locationPromise?(.success(customLocation))
-            }
-            self?.locationPromise = nil
-        }
+        // As coordenadas são suficientes para atualizar o mapa e o Firebase.
+        // O reverse geocoding podia ficar aguardando a rede por minutos e
+        // mantinha os botões de localização/online em loading.
+        locationPromise?(.success(customLocation))
+        locationPromise = nil
     }
     
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        locationPromise?(.failure(error))
+        guard let coreLocationError = error as? CLError,
+              coreLocationError.code == .locationUnknown else {
+            locationPromise?(.failure(error))
+            locationPromise = nil
+            return
+        }
+
+        guard locationPromise != nil else { return }
+
+        if locationRetryCount < maximumLocationRetries {
+            locationRetryCount += 1
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+                guard let self, self.locationPromise != nil else { return }
+                self.locationManager.requestLocation()
+            }
+            return
+        }
+
+        locationPromise?(.failure(NSError(
+            domain: "LocationService",
+            code: -5,
+            userInfo: [NSLocalizedDescriptionKey: "Não foi possível obter sua localização. Verifique se o serviço de localização está ativo e tente novamente."]
+        )))
         locationPromise = nil
+        locationRetryCount = 0
     }
     
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         let status = manager.authorizationStatus
         
         if status == .authorizedWhenInUse || status == .authorizedAlways {
-            // Se já temos uma promise pendente, solicitar localização
+            permissionPromise?(.success(status))
+            permissionPromise = nil
+            
             if locationPromise != nil {
-                locationManager.requestLocation()
+                DispatchQueue.main.async { [weak self] in
+                    self?.locationManager.requestLocation()
+                }
             }
         } else if status == .denied || status == .restricted {
-            locationPromise?(.failure(NSError(domain: "LocationService", code: -2, userInfo: [NSLocalizedDescriptionKey: "Location permission denied"])))
+            let error = NSError(
+                domain: "LocationService",
+                code: -2,
+                userInfo: [NSLocalizedDescriptionKey: "Permissão de localização negada. Ative-a em Ajustes > Privacidade e Segurança > Serviços de Localização."]
+            )
+            permissionPromise?(.failure(error))
+            permissionPromise = nil
+            locationPromise?(.failure(error))
             locationPromise = nil
         }
     }

@@ -99,9 +99,11 @@ class AuthService: AuthServiceProtocol {
                     let userTypePath = newUser.userType == .seller ? "sellers" : "buyers"
                     let userPath = "\(Constants.FirebasePaths.users)/\(userTypePath)/\(newUser.id)"
                     
-                    self.saveUserToDatabase(user: newUser, path: userPath)
-                        .flatMap { _ -> AnyPublisher<Void, Error> in
-                            if newUser.userType == .buyer {
+                    let databaseSetup: AnyPublisher<Void, Error>
+                    
+                    if newUser.userType == .buyer {
+                        databaseSetup = self.saveUserToDatabase(user: newUser, path: userPath)
+                            .flatMap { _ -> AnyPublisher<Void, Error> in
                                 let buyerProfile = Buyer(
                                     id: newUser.id,
                                     userId: newUser.id,
@@ -111,26 +113,37 @@ class AuthService: AuthServiceProtocol {
                                 )
                                 let buyerProfilePath = "\(userPath)/buyerProfile"
                                 return self.databaseService.save(buyerProfile, path: buyerProfilePath)
-                            } else if newUser.userType == .seller {
-                                let sellerProfile = Seller(
-                                    id: newUser.id,
-                                    userId: newUser.id,
-                                    businessName: businessName ?? newUser.name,
-                                    description: nil,
-                                    isOnline: false,
-                                    currentLocation: nil,
-                                    schedules: [],
-                                    menuId: nil,
-                                    rating: nil,
-                                    totalReviews: nil,
-                                    isAvailableNow: false,
-                                    profileImageURL: newUser.profileImageURL
-                                )
-                                let sellerProfilePath = "\(userPath)/sellerProfile"
-                                return self.databaseService.save(sellerProfile, path: sellerProfilePath)
                             }
-                            return Just(()).setFailureType(to: Error.self).eraseToAnyPublisher()
-                        }
+                            .eraseToAnyPublisher()
+                    } else {
+                        let profileData: [String: Any] = [
+                            "name": newUser.name,
+                            "businessName": businessName ?? newUser.name,
+                            "cpf_cnpj": newUser.cpf_cnpj,
+                            "createdAt": newUser.createdAt.timeIntervalSince1970,
+                            "email": newUser.email,
+                            "phone": newUser.phone,
+                            "userType": UserType.seller.rawValue
+                        ]
+                        let configsData: [String: Any] = [
+                            "isAvailableNow": false,
+                            "isOnline": false
+                        ]
+                        databaseSetup = Publishers.Zip(
+                            self.databaseService.update(
+                                path: SellerRepository.profilePath(userId: newUser.id),
+                                data: profileData
+                            ),
+                            self.databaseService.update(
+                                path: SellerRepository.configsPath(userId: newUser.id),
+                                data: configsData
+                            )
+                        )
+                        .map { _ in () }
+                        .eraseToAnyPublisher()
+                    }
+                    
+                    databaseSetup
                         .sink(receiveCompletion: { completion in
                             if case .failure(let error) = completion {
                                 firebaseUser.delete { _ in
@@ -189,12 +202,25 @@ class AuthService: AuthServiceProtocol {
     
     // MARK: - Fetch User from Database
     private func fetchUserFromDatabase(userId: String) -> AnyPublisher<UserModel, Error> {
-        let sellerPath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)"
+        let sellerProfilePath = SellerRepository.profilePath(userId: userId)
         let buyerPath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.buyers)/\(userId)"
         
         return databaseService.fetch(path: buyerPath)
             .catch { _ in
-                self.databaseService.fetch(path: sellerPath)
+                self.databaseService.fetch(path: sellerProfilePath)
+                    .map { (profile: SellerProfileRecord) in
+                        UserModel(
+                            id: userId,
+                            email: profile.email ?? "",
+                            name: profile.name ?? profile.businessName ?? "Comerciante",
+                            cpf_cnpj: profile.cpf_cnpj ?? profile.cnpj ?? "",
+                            phone: profile.phone ?? "",
+                            address: nil,
+                            userType: .seller,
+                            createdAt: profile.createdAt.map(Date.init(timeIntervalSince1970:)) ?? Date()
+                        )
+                    }
+                    .eraseToAnyPublisher()
             }
             .eraseToAnyPublisher()
     }

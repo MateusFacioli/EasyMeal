@@ -7,6 +7,7 @@
 
 import Foundation
 import Combine
+import CoreLocation
 import FirebaseAuth
 import FirebaseDatabase
 
@@ -14,6 +15,7 @@ class SellerProfileViewModel: ObservableObject {
     @Published var seller: Seller?
     @Published var user: UserModel?
     @Published var isOnline = false
+    @Published var isUpdatingOnlineStatus = false
     @Published var totalSales = 0
     @Published var totalCustomers = 0
     @Published var isLoading = false
@@ -31,12 +33,15 @@ class SellerProfileViewModel: ObservableObject {
     
     private let databaseService: DatabaseServiceProtocol
     private let locationService: LocationServiceProtocol
+    private let sellerRepository: SellerRepositoryProtocol
     private var cancellables = Set<AnyCancellable>()
     
     init(databaseService: DatabaseServiceProtocol = DatabaseService(),
-         locationService: LocationServiceProtocol = LocationService()) {
+         locationService: LocationServiceProtocol = LocationService(),
+         sellerRepository: SellerRepositoryProtocol? = nil) {
         self.databaseService = databaseService
         self.locationService = locationService
+        self.sellerRepository = sellerRepository ?? SellerRepository(databaseService: databaseService)
     }
     
     func loadSellerProfile(userId: String) {
@@ -44,14 +49,12 @@ class SellerProfileViewModel: ObservableObject {
         isLoading = true
         print("📦 Carregando perfil do seller: \(userId)")
         
-        let sellerProfilePath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)/sellerProfile"
-        
-        databaseService.fetch(path: sellerProfilePath)
+        sellerRepository.fetchSeller(userId: userId)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 self?.isLoading = false
                 if case .failure(let error) = completion {
-                    print("❌ Error loading seller profile: \(error)")
+                    print("❌ Erro ao carregar perfil do seller: \(error)")
                     self?.state = .error(error.localizedDescription)
                     self?.errorMessage = error.localizedDescription
                 }
@@ -72,39 +75,72 @@ class SellerProfileViewModel: ObservableObject {
     
     func updateOnlineStatus(_ online: Bool) {
         guard let userId = FirebaseService.shared.currentUser?.uid else { return }
+
+        isUpdatingOnlineStatus = true
+        errorMessage = nil
         
-        let sellerProfilePath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)/sellerProfile"
+        let configsPath = SellerRepository.configsPath(userId: userId)
         
         if online {
-            updateCurrentLocationAndGoOnline(userId: userId, profilePath: sellerProfilePath)
+            updateCurrentLocationAndGoOnline(configsPath: configsPath)
         } else {
-            databaseService.update(path: sellerProfilePath, data: [
+            let offlineData: [String: Any] = [
                 "isOnline": false,
                 "isAvailableNow": false
-            ])
-            .receive(on: DispatchQueue.main)
-            .sink { completion in
-                if case .failure(let error) = completion {
-                    print("❌ Erro ao atualizar status: \(error)")
+            ]
+            databaseService.update(path: configsPath, data: offlineData)
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self] completion in
+                    if case .failure(let error) = completion {
+                        print("❌ Erro ao atualizar status: \(error)")
+                        self?.isUpdatingOnlineStatus = false
+                        self?.errorMessage = error.localizedDescription
+                    }
+                } receiveValue: { [weak self] _ in
+                    print("✅ Status: Offline")
+                    self?.isUpdatingOnlineStatus = false
+                    self?.isOnline = false
+                    self?.seller?.isOnline = false
+                    self?.seller?.isAvailableNow = false
                 }
-            } receiveValue: { [weak self] _ in
-                print("✅ Status: Offline")
-                self?.isOnline = false
-                self?.seller?.isOnline = false
-                self?.seller?.isAvailableNow = false
-            }
-            .store(in: &cancellables)
+                .store(in: &cancellables)
         }
     }
     
-    private func updateCurrentLocationAndGoOnline(userId: String, profilePath: String) {
+    private func updateCurrentLocationAndGoOnline(configsPath: String) {
+        let onlineData: [String: Any] = [
+            "isOnline": true,
+            "isAvailableNow": true
+        ]
+        
+        // O status é confirmado primeiro. A localização não bloqueia o online.
+        databaseService.update(path: configsPath, data: onlineData)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                if case .failure(let error) = completion {
+                    print("❌ Erro ao ficar online: \(error)")
+                    self?.isUpdatingOnlineStatus = false
+                    self?.errorMessage = error.localizedDescription
+                }
+            } receiveValue: { [weak self] _ in
+                print("✅ Status: Online")
+                self?.isUpdatingOnlineStatus = false
+                self?.isOnline = true
+                self?.seller?.isOnline = true
+                self?.seller?.isAvailableNow = true
+                NotificationCenter.default.post(name: .sellerDidBecomeOnline, object: nil)
+                self?.updateLocationInBackground(configsPath: configsPath)
+            }
+            .store(in: &cancellables)
+    }
+    
+    private func updateLocationInBackground(configsPath: String) {
         locationService.getCurrentLocation()
             .flatMap { [weak self] location -> AnyPublisher<Void, Error> in
-                guard let self = self else {
+                guard let self else {
                     return Fail(error: NSError()).eraseToAnyPublisher()
                 }
                 
-                let userPath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)"
                 let locationData: [String: Any] = [
                     "currentLocation": [
                         "latitude": location.latitude,
@@ -113,40 +149,33 @@ class SellerProfileViewModel: ObservableObject {
                         "placeName": location.placeName ?? ""
                     ]
                 ]
-                
-                return self.databaseService.update(path: userPath, data: locationData)
+                return self.databaseService.update(path: configsPath, data: locationData)
             }
-            .flatMap { [weak self] _ -> AnyPublisher<Void, Error> in
-                guard let self = self else {
-                    return Fail(error: NSError()).eraseToAnyPublisher()
-                }
-                
-                return self.databaseService.update(path: profilePath, data: [
-                    "isOnline": true,
-                    "isAvailableNow": true
-                ])
-            }
-            .receive(on: DispatchQueue.main)
             .sink { completion in
                 if case .failure(let error) = completion {
-                    print("❌ Erro ao ficar online: \(error)")
+                    print("⚠️ Localização não atualizada ao ficar online: \(error.localizedDescription)")
                 }
-            } receiveValue: { [weak self] _ in
-                print("✅ Status: Online - Localização atualizada!")
-                self?.isOnline = true
-                self?.seller?.isOnline = true
-                self?.seller?.isAvailableNow = true
-                NotificationCenter.default.post(name: .sellerDidBecomeOnline, object: nil)
+            } receiveValue: { _ in
+                print("📍 Localização atualizada após ficar online")
             }
             .store(in: &cancellables)
     }
     
+    private func canUseLastKnownLocation(after error: Error) -> Bool {
+        if let coreLocationError = error as? CLError {
+            return coreLocationError.code == .locationUnknown
+        }
+
+        let nsError = error as NSError
+        return nsError.domain == "LocationService" && nsError.code == -5
+    }
+
     func updateDescription(_ description: String) {
         guard let userId = FirebaseService.shared.currentUser?.uid else { return }
         
-        let sellerProfilePath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(userId)/sellerProfile"
+        let profilePath = SellerRepository.profilePath(userId: userId)
         
-        databaseService.update(path: sellerProfilePath, data: ["description": description])
+        databaseService.update(path: profilePath, data: ["description": description])
             .receive(on: DispatchQueue.main)
             .sink { completion in
                 if case .failure(let error) = completion {
