@@ -40,7 +40,7 @@ class ReviewsTabViewModel: ObservableObject {
     func loadReviews(sellerId: String) {
         isLoading = true
         
-        // MARK: FIX Implementar carregamento real do Firebase
+        //MARK: TODO MATT Implementar carregamento real do Firebase
         // Por enquanto, dados mockados
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
             self?.reviews = [
@@ -87,7 +87,7 @@ class ReviewsTabViewModel: ObservableObject {
             self?.isLoading = false
         }
         
-        // MARK: FIX Implementar carregamento real
+        //MARK: TODO MATT Implementar carregamento real
         // databaseService.fetch(path: "\(Constants.FirebasePaths.reviews)/\(sellerId)") 
     }
 }

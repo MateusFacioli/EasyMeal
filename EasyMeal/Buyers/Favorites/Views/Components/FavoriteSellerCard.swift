@@ -120,7 +120,7 @@ struct FavoriteSellerCard: View {
         .alert("Remover dos Favoritos", isPresented: $showingRemoveAlert) {
             Button("Cancelar", role: .cancel) { }
             Button("Remover", role: .destructive) {
-                //MARK: FIX Ação de remover será gerenciada pelo parent
+                //MARK: TODO MATT  Ação de remover será gerenciada pelo parent
             }
         } message: {
             Text("Deseja remover \(seller.businessName) dos seus favoritos?")
