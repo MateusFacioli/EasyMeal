@@ -29,7 +29,8 @@ struct BuyerHomeView: View {
             searchText: searchText,
             selectedCategory: selectedCategory,
             buyerLocation: viewModel.buyerLocation,
-            searchRadius: viewModel.searchRadius
+            searchRadius: viewModel.searchRadius,
+            showOnlyOpen: viewModel.showOnlyOpen
         )
     }
 

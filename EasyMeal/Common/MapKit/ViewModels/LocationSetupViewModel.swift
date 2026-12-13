@@ -92,28 +92,75 @@ class LocationSetupViewModel: ObservableObject {
     }
     
     func useCurrentLocation() {
-        guard !isLocating, !isLoading else { return }
-        
+        guard !isLocating, !isLoading,
+              let userId = FirebaseService.shared.currentUser?.uid else { return }
+
         isLocating = true
         showError = false
         errorMessage = nil
-        
-        locationService.getCurrentLocation()
-            .receive(on: RunLoop.main)
-            .sink { [weak self] completion in
-                self?.isLocating = false
-                if case .failure(let error) = completion {
-                    self?.errorMessage = error.localizedDescription
-                    self?.showError = true
-                }
-            } receiveValue: { [weak self] location in
-                DispatchQueue.main.async {
-                    self?.selectedLocation = location
-                    self?.region.center = location.coordinate
-                    self?.isLocating = false
-                }
+
+        // Salva a posição selecionada e fecha imediatamente.
+        let selected = selectedLocation ?? Location(
+            latitude: region.center.latitude,
+            longitude: region.center.longitude
+        )
+        persistLocation(selected, userId: userId)
+        shouldDismiss = true
+
+        // O GPS é opcional e nunca bloqueia o fechamento da tela.
+        let databaseService = self.databaseService
+        let locationService = self.locationService
+        let configsPath = SellerRepository.configsPath(userId: userId)
+
+        let gpsUpdate = locationService.getCurrentLocation()
+            .flatMap { location -> AnyPublisher<Void, Error> in
+                let locationData: [String: Any] = [
+                    "currentLocation": [
+                        "latitude": location.latitude,
+                        "longitude": location.longitude,
+                        "address": location.address ?? "",
+                        "placeName": location.placeName ?? ""
+                    ]
+                ]
+                return databaseService.update(path: configsPath, data: locationData)
             }
-            .store(in: &cancellables)
+            .eraseToAnyPublisher()
+
+        LocationSetupBackgroundTasks.shared.perform(gpsUpdate) { result in
+            DispatchQueue.main.async {
+                self.isLocating = false
+            }
+
+            switch result {
+            case .success:
+                print("📍 Localização real atualizada em segundo plano")
+            case .failure(let error):
+                print("⚠️ GPS indisponível; mantendo a localização escolhida: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    private func persistLocation(_ location: Location, userId: String) {
+        let locationData: [String: Any] = [
+            "latitude": location.latitude,
+            "longitude": location.longitude,
+            "address": location.address ?? "",
+            "placeName": location.placeName ?? ""
+        ]
+
+        let update = databaseService.update(
+            path: SellerRepository.configsPath(userId: userId),
+            data: ["currentLocation": locationData]
+        )
+
+        LocationSetupBackgroundTasks.shared.perform(update) { result in
+            switch result {
+            case .success:
+                NotificationCenter.default.post(name: NSNotification.Name("LocationSaved"), object: nil)
+            case .failure(let error):
+                print("⚠️ Não foi possível salvar a localização escolhida: \(error.localizedDescription)")
+            }
+        }
     }
     
     func saveLocation() {
@@ -177,5 +224,34 @@ class LocationSetupViewModel: ObservableObject {
     func clearSearch() {
         searchQuery = ""
         searchResults = []
+    }
+}
+
+private final class LocationSetupBackgroundTasks {
+    static let shared = LocationSetupBackgroundTasks()
+
+    private var tasks: [UUID: AnyCancellable] = [:]
+
+    func perform(
+        _ publisher: AnyPublisher<Void, Error>,
+        completion: @escaping (Result<Void, Error>) -> Void
+    ) {
+        let taskID = UUID()
+
+        let cancellable = publisher
+            .receive(on: DispatchQueue.main)
+            .sink(
+                receiveCompletion: { [weak self] result in
+                    if case .failure(let error) = result {
+                        completion(.failure(error))
+                    }
+                    self?.tasks.removeValue(forKey: taskID)
+                },
+                receiveValue: {
+                    completion(.success(()))
+                }
+            )
+
+        tasks[taskID] = cancellable
     }
 }

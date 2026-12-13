@@ -38,71 +38,69 @@ class BuyerHomeViewModel: ObservableObject {
     func loadNearbySellers() {
         isLoading = true
         errorMessage = nil
-        
-        // Obter localização
-        locationService.getCurrentLocation()
-            .flatMap { [weak self] userLocation -> AnyPublisher<[String], Error> in
-                guard let self = self else {
-                    return Fail(error: NSError()).eraseToAnyPublisher()
+
+        let sellersPath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)"
+        Future<[String], Error> { promise in
+            Database.database().reference().child(sellersPath)
+                .observeSingleEvent(of: .value) { snapshot in
+                    let ids = snapshot.children.compactMap { ($0 as? DataSnapshot)?.key }
+                    promise(.success(ids))
+                } withCancel: { error in
+                    promise(.failure(error))
                 }
-                
+        }
+        .flatMap { [weak self] sellerIds -> AnyPublisher<[Seller], Error> in
+            guard let self, !sellerIds.isEmpty else {
+                return Just([]).setFailureType(to: Error.self).eraseToAnyPublisher()
+            }
+
+            return self.loadSellersByIds(sellerIds)
+        }
+        .receive(on: DispatchQueue.main)
+        .sink { [weak self] completion in
+            self?.isLoading = false
+            if case .failure(let error) = completion {
+                self?.errorMessage = error.localizedDescription
+                self?.nearbySellers = []
+            }
+        } receiveValue: { [weak self] sellers in
+            guard let self else { return }
+
+            self.nearbySellers = sellers
+            self.calculateDistancesIfPossible()
+            self.extractCategories(from: sellers.filter { $0.isOnline && $0.isAvailableNow })
+            self.startRealtimeListener()
+        }
+        .store(in: &cancellables)
+
+        // O mapa não depende do término do carregamento dos comerciantes.
+        locationService.getCurrentLocation()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                if case .failure(let error) = completion {
+                    self?.errorMessage = nil
+                    print("⚠️ Localização do cliente indisponível; exibindo comerciantes sem filtro de distância: \(error.localizedDescription)")
+                }
+            } receiveValue: { [weak self] userLocation in
+                guard let self else { return }
+
                 self.buyerLocation = CLLocation(
                     latitude: userLocation.latitude,
                     longitude: userLocation.longitude
                 )
-                
-                print("📍 Localização do comprador: \(userLocation.latitude), \(userLocation.longitude)")
-                
-                let path = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)"
-                return Future<[String], Error> { promise in
-                    Database.database().reference().child(path).observeSingleEvent(of: .value) { snapshot in
-                        let ids = snapshot.children.compactMap { ($0 as? DataSnapshot)?.key }
-                        print("🔍 \(ids.count) sellers encontrados")
-                        promise(.success(ids))
-                    } withCancel: { error in
-                        promise(.failure(error))
-                    }
-                }
-                .eraseToAnyPublisher()
-            }
-            .flatMap { [weak self] sellerIds -> AnyPublisher<[Seller], Error> in
-                guard let self = self, !sellerIds.isEmpty else {
-                    return Just([]).setFailureType(to: Error.self).eraseToAnyPublisher()
-                }
-                
-                return self.loadSellersByIds(sellerIds)
-            }
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] completion in
-                self?.isLoading = false
-                if case .failure(let error) = completion {
-                    self?.errorMessage = error.localizedDescription
-                    self?.nearbySellers = []
-                }
-            } receiveValue: { [weak self] sellers in
-                guard let self = self else { return }
-                print("✅ Total sellers carregados: \(sellers.count)")
-                let onlineSellers = sellers.filter { $0.isOnline }
-                print("🟢 Sellers online: \(onlineSellers.count)")
-                
-                self.nearbySellers = onlineSellers
-                
-                if let buyerLoc = self.buyerLocation {
-                    let userLocation = Location(
-                        latitude: buyerLoc.coordinate.latitude,
-                        longitude: buyerLoc.coordinate.longitude
-                    )
-                    self.calculateDistances(from: userLocation)
-                }
-                
-                if !onlineSellers.isEmpty {
-                    self.extractCategories(from: onlineSellers)
-                }
-                
-                // Iniciar listener em tempo real
-                self.startRealtimeListener()
+                self.calculateDistancesIfPossible()
             }
             .store(in: &cancellables)
+    }
+
+    private func calculateDistancesIfPossible() {
+        guard let buyerLocation else { return }
+
+        let userLocation = Location(
+            latitude: buyerLocation.coordinate.latitude,
+            longitude: buyerLocation.coordinate.longitude
+        )
+        calculateDistances(from: userLocation)
     }
     
     // MARK: - Listener em Tempo Real
@@ -135,11 +133,11 @@ class BuyerHomeViewModel: ObservableObject {
                     }
                 } receiveValue: { [weak self] sellers in
                     guard let self = self else { return }
-                    let onlineSellers = sellers.filter { $0.isOnline }
+                    let onlineSellers = sellers.filter { $0.isOnline && $0.isAvailableNow }
                     print("🔄 Listener: \(onlineSellers.count) online, \(sellers.count - onlineSellers.count) offline")
                     
                     self.objectWillChange.send()
-                    self.nearbySellers = onlineSellers
+                    self.nearbySellers = sellers
                     self.refreshTrigger = UUID()
                     
                     if let buyerLoc = self.buyerLocation {

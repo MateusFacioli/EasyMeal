@@ -12,11 +12,15 @@ struct BuyerHomeFilter {
         searchText: String,
         selectedCategory: String?,
         buyerLocation: CLLocation?,
-        searchRadius: Double
+        searchRadius: Double,
+        showOnlyOpen: Bool
     ) -> [Seller] {
         var filteredSellers = sellers
-            .filter { $0.isOnline }
             .filter { $0.currentLocation != nil }
+        
+        if showOnlyOpen {
+            filteredSellers = filteredSellers.filter { $0.isOnline && $0.isAvailableNow }
+        }
 
         if let buyerLocation {
             filteredSellers = filteredSellers.filter { seller in
