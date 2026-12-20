@@ -12,6 +12,7 @@ struct RouteMapViewRepresentable: UIViewRepresentable {
     @Binding var region: MKCoordinateRegion
     let annotations: [MapAnnotationItem]
     let route: MKRoute?
+    let transportMode: RouteTransportMode
     
     func makeUIView(context: Context) -> MKMapView {
         let mapView = MKMapView()
@@ -21,6 +22,7 @@ struct RouteMapViewRepresentable: UIViewRepresentable {
     }
     
     func updateUIView(_ mapView: MKMapView, context: Context) {
+        context.coordinator.transportMode = transportMode
         mapView.setRegion(region, animated: true)
         mapView.removeAnnotations(mapView.annotations.filter { !($0 is MKUserLocation) })
         mapView.removeOverlays(mapView.overlays)
@@ -37,9 +39,17 @@ struct RouteMapViewRepresentable: UIViewRepresentable {
         }
     }
     
-    func makeCoordinator() -> Coordinator { Coordinator() }
+    func makeCoordinator() -> Coordinator {
+        Coordinator(transportMode: transportMode)
+    }
     
     class Coordinator: NSObject, MKMapViewDelegate {
+        var transportMode: RouteTransportMode
+
+        init(transportMode: RouteTransportMode) {
+            self.transportMode = transportMode
+            super.init()
+        }
         func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
             guard !(annotation is MKUserLocation) else { return nil }
             
@@ -67,9 +77,14 @@ struct RouteMapViewRepresentable: UIViewRepresentable {
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
             if let polyline = overlay as? MKPolyline {
                 let renderer = MKPolylineRenderer(polyline: polyline)
-                renderer.strokeColor = .systemPurple
-                renderer.lineWidth = 5
-                renderer.alpha = 0.8
+                renderer.strokeColor = transportMode == .walking ? .systemGreen : .systemBlue
+                renderer.lineWidth = transportMode == .walking ? 4 : 5
+                renderer.lineCap = .round
+                renderer.lineJoin = .round
+                renderer.lineDashPattern = transportMode == .walking
+                    ? [NSNumber(value: 10), NSNumber(value: 8)]
+                    : nil
+                renderer.alpha = 0.85
                 return renderer
             }
             return MKOverlayRenderer(overlay: overlay)

@@ -21,13 +21,9 @@ struct SellerDetailView: View {
     var body: some View {
         VStack(spacing: 0) {
             headerView
-            
-            if viewModel.isLoadingSeller {
-                loadingView
-            } else {
-                contentView
-            }
+            contentView
         }
+        .background(AppColors.Background.primary)
         .onAppear { viewModel.loadData() }
         .onDisappear { viewModel.cleanup() }
     }
@@ -41,6 +37,13 @@ struct SellerDetailView: View {
                     .fontWeight(.bold)
             }
             Spacer()
+
+            if viewModel.isLoadingSeller {
+                ProgressView()
+                    .controlSize(.small)
+                    .accessibilityLabel("Atualizando dados do comerciante")
+            }
+
             Button("Fechar") {
                 dismiss()
             }
@@ -132,7 +135,8 @@ struct SellerDetailView: View {
             RouteMapViewRepresentable(
                 region: $viewModel.region,
                 annotations: viewModel.annotations,
-                route: viewModel.route
+                route: viewModel.route,
+                transportMode: viewModel.selectedTransportMode
             )
             .frame(height: 250)
             .cornerRadius(10)
@@ -150,25 +154,39 @@ struct SellerDetailView: View {
     }
     
     private var routeHeaderView: some View {
-        HStack {
-            Text("📍 Localização")
-                .font(.headline)
-            Spacer()
-            
-            if viewModel.currentBuyerCoordinate != nil {
-                Button(action: { viewModel.toggleRoute() }) {
-                    HStack(spacing: 4) {
-                        Image(systemName: viewModel.showRoute ? AppIcons.Navigation.close : AppIcons.Location.route)
-                        Text(viewModel.showRoute ? "Ocultar Rota" : "Traçar Rota")
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("📍 Localização")
+                    .font(.headline)
+
+                Spacer()
+
+                if viewModel.currentBuyerCoordinate != nil, !viewModel.showRoute {
+                    Button(action: { viewModel.toggleRoute() }) {
+                        Label("Traçar rota", systemImage: AppIcons.Location.route)
+                            .font(.caption)
+                            .fontWeight(.medium)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(AppColors.Background.gradientBlue)
+                            .foregroundColor(AppColors.Accent.primary)
+                            .cornerRadius(10)
                     }
-                    .font(.caption)
-                    .fontWeight(.medium)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(viewModel.showRoute ? AppColors.Background.gradientGray : AppColors.Background.gradientBlue)
-                    .foregroundColor(viewModel.showRoute ? AppColors.Accent.disabled : AppColors.Accent.primary)
-                    .cornerRadius(10)
                 }
+            }
+
+            if viewModel.showRoute {
+                RouteModePickerView(
+                    selectedMode: viewModel.selectedTransportMode,
+                    isLoading: viewModel.isLoadingRoute,
+                    onSelect: viewModel.selectTransportMode
+                )
+
+                Button("Ocultar rota", systemImage: AppIcons.Navigation.close) {
+                    viewModel.toggleRoute()
+                }
+                .font(.caption)
+                .foregroundColor(AppColors.Accent.disabled)
             }
         }
         .padding(.horizontal)
@@ -188,24 +206,36 @@ struct SellerDetailView: View {
             if viewModel.liveBuyerCoordinate != nil {
                 liveIndicatorView
             }
-            
+
             HStack(spacing: 16) {
-                RouteInfoItem(icon: AppIcons.Location.distance, value: dist, label: "Distância", color: AppColors.Accent.primary)
+                RouteInfoItem(
+                    icon: AppIcons.Location.distance,
+                    value: dist,
+                    label: "Distância",
+                    color: AppColors.Accent.primary
+                )
                 Divider()
                     .frame(height: 40)
-                RouteInfoItem(icon: AppIcons.TabBar.clock, value: time, label: "Carro", color: AppColors.Accent.tertiary)
-                Divider()
-                    .frame(height: 40)
-                RouteInfoItem(icon: AppIcons.Navigation.walk, value: viewModel.walkingTime, label: "A pé", color: AppColors.Accent.secondary)
+                RouteInfoItem(
+                    icon: viewModel.selectedTransportMode.icon,
+                    value: time,
+                    label: viewModel.selectedTransportMode.title,
+                    color: viewModel.isWalkingRoute
+                        ? AppColors.Accent.secondary
+                        : AppColors.Accent.tertiary
+                )
             }
             .padding()
             .background(AppColors.Background.gradientGray)
             .cornerRadius(10)
-            
-            stepsToggleButton
-            
-            if viewModel.showSteps {
-                stepsListView
+
+            if viewModel.isWalkingRoute {
+                WalkingSafetyBannerView()
+                stepsToggleButton
+
+                if viewModel.showSteps {
+                    stepsListView
+                }
             }
         }
         .padding(.horizontal)
@@ -255,6 +285,57 @@ struct SellerDetailView: View {
     }
 }
 
+
+private struct RouteModePickerView: View {
+    let selectedMode: RouteTransportMode
+    let isLoading: Bool
+    let onSelect: (RouteTransportMode) -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(RouteTransportMode.allCases) { mode in
+                Button {
+                    onSelect(mode)
+                } label: {
+                    Label(mode.title, systemImage: mode.icon)
+                        .font(.caption)
+                        .fontWeight(.semibold)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 9)
+                        .background(
+                            selectedMode == mode
+                                ? AppColors.Accent.primary
+                                : AppColors.Background.gradientGray
+                        )
+                        .foregroundColor(
+                            selectedMode == mode
+                                ? AppColors.Accent.white
+                                : AppColors.Text.primary
+                        )
+                        .clipShape(Capsule())
+                }
+                .disabled(isLoading || selectedMode == mode)
+            }
+        }
+    }
+}
+
+private struct WalkingSafetyBannerView: View {
+    var body: some View {
+        Label {
+            Text("A pé: atravesse somente na faixa, respeite o semáforo e olhe para os dois lados antes de atravessar.")
+                .font(.caption)
+                .multilineTextAlignment(.leading)
+        } icon: {
+            Image(systemName: "exclamationmark.triangle.fill")
+        }
+        .foregroundColor(AppColors.Accent.warning)
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AppColors.Accent.warning.opacity(0.12))
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+    }
+}
 
 #Preview {
     SellerDetailView(

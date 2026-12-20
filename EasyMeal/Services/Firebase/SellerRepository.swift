@@ -121,7 +121,7 @@ final class SellerRepository: SellerRepositoryProtocol {
             menuId: profile.menuId,
             rating: profile.rating,
             totalReviews: profile.totalReviews,
-            isAvailableNow: configs.isAvailableNow,
+            isAvailableNow: configs.isAvailableNow ?? configs.isOnline,
             profileImageURL: profile.profileImageURL
         )
     }
@@ -158,6 +158,6 @@ struct SellerProfileRecord: Codable {
 
 struct SellerConfigsRecord: Codable {
     var currentLocation: Location?
-    var isAvailableNow: Bool = false
+    var isAvailableNow: Bool?
     var isOnline: Bool = false
 }

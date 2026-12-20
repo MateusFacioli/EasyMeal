@@ -120,3 +120,32 @@ enum DangerButtonStyle {
         }
     }
 }
+
+enum RouteTransportMode: String, CaseIterable, Identifiable {
+    case automobile
+    case walking
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .automobile:
+            return "Carro"
+        case .walking:
+            return "A pé"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .automobile:
+            return "car.fill"
+        case .walking:
+            return "figure.walk"
+        }
+    }
+
+    var mapLineIsDashed: Bool {
+        self == .walking
+    }
+}

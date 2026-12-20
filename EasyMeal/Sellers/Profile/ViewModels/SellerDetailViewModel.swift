@@ -19,6 +19,7 @@ class SellerDetailViewModel: ObservableObject {
     @Published var travelDistance: String?
     @Published var isLoadingRoute = false
     @Published var route: MKRoute?
+    @Published var selectedTransportMode: RouteTransportMode = .walking
     @Published var showSteps = false
     @Published var liveBuyerCoordinate: CLLocationCoordinate2D?
     @Published var region = MKCoordinateRegion(
@@ -67,11 +68,12 @@ class SellerDetailViewModel: ObservableObject {
     }
     
     var walkingTime: String {
-        guard let time = travelTime,
-              let minutesStr = time.components(separatedBy: " ").first,
-              let minutes = Int(minutesStr) else { return "--" }
-        let wm = Int(Double(minutes) * 1.5)
-        return wm < 60 ? "\(wm) min" : "\(wm/60)h \(wm%60)min"
+        guard selectedTransportMode == .walking else { return "--" }
+        return travelTime ?? "--"
+    }
+
+    var isWalkingRoute: Bool {
+        selectedTransportMode == .walking
     }
     
     var routeSteps: [(index: Int, step: MKRoute.Step, total: Int)] {
@@ -99,7 +101,19 @@ class SellerDetailViewModel: ObservableObject {
     }
     
     func toggleRoute() {
-        showRoute ? clearRoute() : calculateRoute()
+        if showRoute {
+            clearRoute()
+        } else {
+            focusMap(for: selectedTransportMode)
+            calculateRoute(for: selectedTransportMode)
+        }
+    }
+
+    func selectTransportMode(_ mode: RouteTransportMode) {
+        selectedTransportMode = mode
+        showSteps = false
+        focusMap(for: mode)
+        calculateRoute(for: mode)
     }
     
     func directionIcon(for instruction: String) -> String {
@@ -117,6 +131,16 @@ class SellerDetailViewModel: ObservableObject {
         if d < 1000 { return "\(Int(d)) m" }
         return String(format: "%.1f km", d / 1000)
     }
+
+    func walkingSafetyNotice(for step: MKRoute.Step) -> String? {
+        guard isWalkingRoute else { return nil }
+
+        let instruction = step.instructions.lowercased()
+        let crossingTerms = ["através", "cross", "faixa", "semáforo", "semaforo", "intersection", "cruzamento"]
+        guard crossingTerms.contains(where: instruction.contains) else { return nil }
+
+        return "Atenção: atravesse na faixa, respeite o semáforo e olhe para os dois lados."
+    }
     
     // MARK: - Private Methods
     private func setupMap() {
@@ -126,6 +150,48 @@ class SellerDetailViewModel: ObservableObject {
                 span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
             )
         }
+    }
+
+    private func focusMap(for mode: RouteTransportMode, route: MKRoute? = nil) {
+        if mode == .automobile, let route {
+            var routeRect = route.polyline.boundingMapRect
+            let horizontalPadding = max(routeRect.size.width * 0.22, 1_000)
+            let verticalPadding = max(routeRect.size.height * 0.22, 1_000)
+
+            routeRect = routeRect.insetBy(
+                dx: -horizontalPadding,
+                dy: -verticalPadding
+            )
+
+            var routeRegion = MKCoordinateRegion(routeRect)
+            routeRegion.span.latitudeDelta *= 1.08
+            routeRegion.span.longitudeDelta *= 1.08
+            region = routeRegion
+            return
+        }
+
+        guard let sellerCoordinate = currentSeller.currentLocation?.coordinate,
+              let buyerCoordinate = currentBuyerCoordinate else {
+            return
+        }
+
+        let center = CLLocationCoordinate2D(
+            latitude: (buyerCoordinate.latitude + sellerCoordinate.latitude) / 2,
+            longitude: (buyerCoordinate.longitude + sellerCoordinate.longitude) / 2
+        )
+
+        let latitudeDistance = abs(buyerCoordinate.latitude - sellerCoordinate.latitude)
+        let longitudeDistance = abs(buyerCoordinate.longitude - sellerCoordinate.longitude)
+        let padding = mode == .walking ? 1.35 : 1.85
+        let minimumSpan = mode == .walking ? 0.004 : 0.006
+
+        region = MKCoordinateRegion(
+            center: center,
+            span: MKCoordinateSpan(
+                latitudeDelta: max(latitudeDistance * padding, minimumSpan),
+                longitudeDelta: max(longitudeDistance * padding, minimumSpan)
+            )
+        )
     }
     
     private func loadUpdatedSellerData() {
@@ -169,7 +235,7 @@ class SellerDetailViewModel: ObservableObject {
         locationTimer = nil
     }
     
-    private func calculateRoute() {
+    private func calculateRoute(for mode: RouteTransportMode) {
         guard let sellerCoord = currentSeller.currentLocation?.coordinate,
               let buyerCoord = currentBuyerCoordinate else { return }
         
@@ -178,46 +244,39 @@ class SellerDetailViewModel: ObservableObject {
         let req = MKDirections.Request()
         req.source = MKMapItem(placemark: MKPlacemark(coordinate: buyerCoord))
         req.destination = MKMapItem(placemark: MKPlacemark(coordinate: sellerCoord))
-        req.transportType = .automobile
+        req.transportType = mode == .walking ? .walking : .automobile
+        req.requestsAlternateRoutes = false
         
         MKDirections(request: req).calculate { [weak self] resp, error in
             DispatchQueue.main.async {
-                self?.isLoadingRoute = false
-                guard let self = self, let route = resp?.routes.first, error == nil else { return }
-                
-                self.route = route
+                guard let self else { return }
+                self.isLoadingRoute = false
+
+                guard error == nil, let calculatedRoute = resp?.routes.first else {
+                    self.route = nil
+                    self.showRoute = false
+                    return
+                }
+
+                self.selectedTransportMode = mode
+                self.route = calculatedRoute
+                self.focusMap(for: mode, route: calculatedRoute)
                 self.showRoute = true
-                
-                let min = Int(route.expectedTravelTime / 60)
-                self.travelTime = min < 60 ? "\(min) min" : "\(min/60)h \(min%60)min"
-                
-                let km = route.distance / 1000
-                self.travelDistance = km < 1 ? "\(Int(route.distance)) m" : String(format: "%.1f km", km)
+                self.travelTime = self.formatTravelTime(calculatedRoute.expectedTravelTime)
+                self.travelDistance = self.formatDistance(calculatedRoute.distance)
             }
         }
     }
     
     private func recalculateRoute() {
-        guard let sellerCoord = currentSeller.currentLocation?.coordinate,
-              let buyerCoord = currentBuyerCoordinate else { return }
-        
-        let req = MKDirections.Request()
-        req.source = MKMapItem(placemark: MKPlacemark(coordinate: buyerCoord))
-        req.destination = MKMapItem(placemark: MKPlacemark(coordinate: sellerCoord))
-        req.transportType = .automobile
-        
-        MKDirections(request: req).calculate { [weak self] resp, _ in
-            DispatchQueue.main.async {
-                guard let self = self, let newRoute = resp?.routes.first else { return }
-                self.route = newRoute
-                
-                let min = Int(newRoute.expectedTravelTime / 60)
-                self.travelTime = min < 60 ? "\(min) min" : "\(min/60)h \(min%60)min"
-                
-                let km = newRoute.distance / 1000
-                self.travelDistance = km < 1 ? "\(Int(newRoute.distance)) m" : String(format: "%.1f km", km)
-            }
-        }
+        calculateRoute(for: selectedTransportMode)
+    }
+
+    private func formatTravelTime(_ seconds: TimeInterval) -> String {
+        let minutes = max(1, Int(ceil(seconds / 60)))
+        return minutes < 60
+            ? "\(minutes) min"
+            : "\(minutes / 60)h \(minutes % 60)min"
     }
     
     private func clearRoute() {

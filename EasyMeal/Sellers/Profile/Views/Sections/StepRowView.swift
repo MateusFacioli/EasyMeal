@@ -43,6 +43,14 @@ struct StepRowView: View {
     private var stepInfoView: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(step.instructions).font(.caption).lineLimit(2)
+
+            if let safetyNotice = viewModel.walkingSafetyNotice(for: step) {
+                Label(safetyNotice, systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption2)
+                    .foregroundColor(AppColors.Accent.warning)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             if step.distance > 0 {
                 Text(viewModel.formatDistance(step.distance))
                     .font(.caption2).foregroundColor(AppColors.Accent.disabled)

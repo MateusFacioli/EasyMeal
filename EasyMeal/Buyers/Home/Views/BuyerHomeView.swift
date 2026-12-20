@@ -15,7 +15,6 @@ struct BuyerHomeView: View {
     @State private var selectedCategory: String?
     @State private var showFilters = false
     @State private var selectedSeller: Seller?
-    @State private var showSellerDetail = false
 
     // Region for the map
     @State private var region = MKCoordinateRegion(
@@ -116,10 +115,11 @@ struct BuyerHomeView: View {
                 sortBy: $viewModel.sortBy
             )
         }
-        .sheet(isPresented: $showSellerDetail) {
-            if let seller = selectedSeller {
-                SellerDetailView(seller: seller, buyerCoordinate: viewModel.buyerLocation?.coordinate)
-            }
+        .sheet(item: $selectedSeller) { seller in
+            SellerDetailView(
+                seller: seller,
+                buyerCoordinate: viewModel.buyerLocation?.coordinate
+            )
         }
         .onAppear {
             viewModel.loadNearbySellers()
@@ -169,7 +169,6 @@ struct BuyerHomeView: View {
 
     private func selectSeller(_ seller: Seller) {
         selectedSeller = seller
-        showSellerDetail = true
     }
 
     private func selectSeller(withID sellerID: String) {
