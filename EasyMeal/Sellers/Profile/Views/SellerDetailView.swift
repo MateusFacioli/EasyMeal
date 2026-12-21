@@ -329,7 +329,7 @@ private struct WalkingSafetyBannerView: View {
         } icon: {
             Image(systemName: "exclamationmark.triangle.fill")
         }
-        .foregroundColor(AppColors.Accent.warning)
+        .foregroundColor(AppColors.Accent.danger)
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(AppColors.Accent.warning.opacity(0.12))

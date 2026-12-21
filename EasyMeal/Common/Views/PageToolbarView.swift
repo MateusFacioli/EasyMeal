@@ -87,7 +87,7 @@ struct PageToolbarView: View {
         
         // Com ação à direita
         PageToolbarView(
-            title: "Dashboard",
+            title: "Tela inicial",
             subtitle: "Gerencie seu negócio",
             icon: AppIcons.TabBar.dashboard,
             trailingAction: ToolbarAction(

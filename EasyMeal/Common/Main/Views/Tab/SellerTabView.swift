@@ -14,7 +14,7 @@ struct SellerTabView: View {
         TabView(selection: $selectedTab) {
             VStack(spacing: 0) {
                 PageToolbarView(
-                    title: "Dashboard",
+                    title: "Tela inicial",
                     subtitle: "Visualize suas ações rápidas",
                     icon: AppIcons.TabBar.dashboard,
                     userType: .seller
