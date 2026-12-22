@@ -11,7 +11,12 @@ import Combine
 struct FavoriteSellerCard: View {
     let seller: Seller
     let isFavorite: Bool
-    @State private var showingRemoveAlert = false
+    let onRemove: () -> Void
+    let onTap: () -> Void
+    
+    private var isOpenNow: Bool {
+        seller.isOnline
+    }
     
     var body: some View {
         HStack(alignment: .top, spacing: 15) {
@@ -41,16 +46,14 @@ struct FavoriteSellerCard: View {
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
                 
-                // Status Online
-                if seller.isOnline {
-                    Circle()
-                        .fill(AppColors.Accent.secondary)
-                        .frame(width: 12, height: 12)
-                        .overlay(
-                            Circle()
-                                .stroke(AppColors.Accent.white, lineWidth: 2)
-                        )
-                }
+                // Status de conexão
+                Circle()
+                    .fill(seller.isOnline ? AppColors.Accent.secondary : AppColors.Accent.danger)
+                    .frame(width: 12, height: 12)
+                    .overlay(
+                        Circle()
+                            .stroke(AppColors.Accent.white, lineWidth: 2)
+                    )
             }
             
             VStack(alignment: .leading, spacing: 8) {
@@ -61,10 +64,12 @@ struct FavoriteSellerCard: View {
                     
                     Spacer()
                     
-                    Button(action: { showingRemoveAlert = true }) {
-                        Image(systemName: AppIcons.TabBar.favorites)
+                    Button(action: onRemove) {
+                        Image(systemName: isFavorite ? "heart.fill" : "heart")
+                            .foregroundColor(isFavorite ? AppColors.Accent.danger : AppColors.Text.primary)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos")
                 }
                 
                 if !seller.safeDescription.isEmpty {
@@ -101,29 +106,23 @@ struct FavoriteSellerCard: View {
                     }
                 }
                 
-                // Status de Disponibilidade
-                HStack {
-                    Image(systemName: seller.isAvailableNow ? AppIcons.Navigation.checkmark : AppIcons.Navigation.close)
+                // Status de conexão e disponibilidade
+                HStack(spacing: 8) {
+                    Image(systemName: isOpenNow ? AppIcons.Navigation.checkmark : AppIcons.Navigation.close)
                         .font(.caption2)
-                        .foregroundColor(seller.isAvailableNow ? AppColors.Accent.secondary : AppColors.Accent.danger)
+                        .foregroundColor(isOpenNow ? AppColors.Accent.secondary : AppColors.Accent.danger)
                     
-                    Text(seller.isAvailableNow ? "Disponível agora" : "Indisponível")
+                    Text(isOpenNow ? "Aberto agora" : "Fechado agora")
                         .font(.caption2)
-                        .foregroundColor(seller.isAvailableNow ? AppColors.Accent.secondary : AppColors.Accent.danger)
+                        .foregroundColor(isOpenNow ? AppColors.Accent.secondary : AppColors.Accent.danger)
                 }
             }
         }
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onTap)
         .padding()
         .background(AppColors.Background.secondary)
         .cornerRadius(10)
         .shadow(color: AppColors.Accent.disabled, radius: 1, x: 0, y: 1)
-        .alert("Remover dos Favoritos", isPresented: $showingRemoveAlert) {
-            Button("Cancelar", role: .cancel) { }
-            Button("Remover", role: .destructive) {
-                //MARK: TODO MATT  Ação de remover será gerenciada pelo parent
-            }
-        } message: {
-            Text("Deseja remover \(seller.businessName) dos seus favoritos?")
-        }
     }
 }

@@ -15,6 +15,7 @@ struct BuyerHomeView: View {
     @State private var selectedCategory: String?
     @State private var showFilters = false
     @State private var selectedSeller: Seller?
+    @State private var showSellerAvailabilityAlert = false
 
     // Region for the map
     @State private var region = MKCoordinateRegion(
@@ -90,7 +91,9 @@ struct BuyerHomeView: View {
                         BuyerHomeSellersList(
                             sellers: filteredSellers,
                             isLoading: viewModel.isLoading,
-                            onSellerTap: selectSeller(_:)
+                            favoriteSellerIds: viewModel.favoriteSellerIds,
+                            onSellerTap: selectSeller(_:),
+                            onToggleFavorite: viewModel.toggleFavorite(sellerId:)
                         )
                         .padding(.bottom, 80)
                         .frame(
@@ -120,6 +123,14 @@ struct BuyerHomeView: View {
                 seller: seller,
                 buyerCoordinate: viewModel.buyerLocation?.coordinate
             )
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .sellerAvailabilityRestored)) { _ in
+            showSellerAvailabilityAlert = true
+        }
+        .alert("Comerciante disponível novamente", isPresented: $showSellerAvailabilityAlert) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text("Um comerciante que você estava interagindo voltou a ficar disponível.")
         }
         .onAppear {
             viewModel.loadNearbySellers()

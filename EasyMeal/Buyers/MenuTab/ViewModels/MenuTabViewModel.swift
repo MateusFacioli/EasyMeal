@@ -24,9 +24,9 @@ class MenuTabViewModel: ObservableObject {
     func loadMenu(sellerId: String) {
         isLoading = true
         // Primeiro, buscar o seller para pegar o menuId
-        databaseService.fetch(path: "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(sellerId)")
-            .flatMap { (seller: Seller) -> AnyPublisher<MenuModel, Error> in
-                if let menuId = seller.menuId {
+        databaseService.fetch(path: SellerRepository.profilePath(userId: sellerId))
+            .flatMap { (profile: SellerProfileRecord) -> AnyPublisher<MenuModel, Error> in
+                if let menuId = profile.menuId {
                     return self.databaseService.fetch(path: "\(Constants.FirebasePaths.menus)/\(menuId)")
                 } else {
                     return Fail(error: NSError(domain: "MenuTabViewModel", code: -1, userInfo: [NSLocalizedDescriptionKey: "Menu not found"]))

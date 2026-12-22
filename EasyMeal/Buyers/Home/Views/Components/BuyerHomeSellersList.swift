@@ -10,7 +10,9 @@ import SwiftUI
 struct BuyerHomeSellersList: View {
     let sellers: [Seller]
     let isLoading: Bool
+    let favoriteSellerIds: Set<String>
     let onSellerTap: (Seller) -> Void
+    let onToggleFavorite: (String) -> Void
 
     var body: some View {
         Group {
@@ -28,7 +30,11 @@ struct BuyerHomeSellersList: View {
         ScrollView {
             LazyVStack(spacing: 12) {
                 ForEach(sellers) { seller in
-                    SellerCard(seller: seller)
+                    SellerCard(
+                        seller: seller,
+                        isFavorite: favoriteSellerIds.contains(seller.id),
+                        onToggleFavorite: onToggleFavorite
+                    )
                         .onTapGesture {
                             onSellerTap(seller)
                         }

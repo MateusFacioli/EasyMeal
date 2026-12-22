@@ -9,6 +9,7 @@ import Combine
 import Foundation
 import CoreLocation
 import FirebaseDatabase
+import FirebaseAuth
 
 class BuyerHomeViewModel: ObservableObject {
     @Published var nearbySellers: [Seller] = []
@@ -20,12 +21,14 @@ class BuyerHomeViewModel: ObservableObject {
     @Published var buyerLocation: CLLocation?
     @Published var errorMessage: String?
     @Published var refreshTrigger = UUID()
+    @Published var favoriteSellerIds: Set<String> = []
 
     private let databaseService: DatabaseServiceProtocol
     private let locationService: LocationServiceProtocol
     private let sellerRepository: SellerRepositoryProtocol
     private var cancellables = Set<AnyCancellable>()
     private var sellersObserver: DatabaseHandle?
+    private var previousAvailabilityBySeller: [String: Bool] = [:]
     
     init(databaseService: DatabaseServiceProtocol = DatabaseService(),
          locationService: LocationServiceProtocol = LocationService(),
@@ -34,10 +37,15 @@ class BuyerHomeViewModel: ObservableObject {
         self.locationService = locationService
         self.sellerRepository = sellerRepository ?? SellerRepository(databaseService: databaseService)
     }
+
+private enum BuyerHomeError: Error {
+    case unavailable
+}
     
     func loadNearbySellers() {
         isLoading = true
         errorMessage = nil
+        loadFavoriteSellerIds()
 
         let sellersPath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)"
         Future<[String], Error> { promise in
@@ -93,6 +101,59 @@ class BuyerHomeViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
+    func isFavorite(sellerId: String) -> Bool {
+        favoriteSellerIds.contains(sellerId)
+    }
+
+    func toggleFavorite(sellerId: String) {
+        guard let buyerId = Auth.auth().currentUser?.uid else { return }
+
+        let buyerPath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.buyers)/\(buyerId)/buyerProfile"
+
+        databaseService.fetch(path: buyerPath)
+            .flatMap { [weak self] (buyer: Buyer) -> AnyPublisher<Set<String>, Error> in
+                guard let self else {
+                    return Fail(error: BuyerHomeError.unavailable).eraseToAnyPublisher()
+                }
+
+                var updatedBuyer = buyer
+                var ids = Set(updatedBuyer.favoriteSellerIds ?? [])
+
+                if ids.contains(sellerId) {
+                    ids.remove(sellerId)
+                } else {
+                    ids.insert(sellerId)
+                }
+
+                updatedBuyer.favoriteSellerIds = Array(ids)
+                return self.databaseService.save(updatedBuyer, path: buyerPath)
+                    .map { ids }
+                    .eraseToAnyPublisher()
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                if case .failure(let error) = completion {
+                    self?.errorMessage = "Não foi possível atualizar favoritos: \(error.localizedDescription)"
+                }
+            } receiveValue: { [weak self] ids in
+                self?.favoriteSellerIds = ids
+                NotificationCenter.default.post(name: .refreshBuyerProfile, object: sellerId)
+            }
+            .store(in: &cancellables)
+    }
+
+    private func loadFavoriteSellerIds() {
+        guard let buyerId = Auth.auth().currentUser?.uid else { return }
+
+        let buyerPath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.buyers)/\(buyerId)/buyerProfile"
+        databaseService.fetch(path: buyerPath)
+            .receive(on: DispatchQueue.main)
+            .sink { _ in } receiveValue: { [weak self] (buyer: Buyer) in
+                self?.favoriteSellerIds = Set(buyer.favoriteSellerIds ?? [])
+            }
+            .store(in: &cancellables)
+    }
+
     private func calculateDistancesIfPossible() {
         guard let buyerLocation else { return }
 
@@ -134,6 +195,25 @@ class BuyerHomeViewModel: ObservableObject {
                 } receiveValue: { [weak self] sellers in
                     guard let self = self else { return }
                     let onlineSellers = sellers.filter { $0.isOnline && $0.isAvailableNow }
+
+                    for seller in sellers {
+                        let isAvailable = seller.isOnline && seller.isAvailableNow
+                        let wasAvailable = self.previousAvailabilityBySeller[seller.id]
+                        let pendingKey = "pendingOfflineFavorite_\(seller.id)"
+
+                        if wasAvailable == false,
+                           isAvailable,
+                           UserDefaults.standard.bool(forKey: pendingKey) {
+                            UserDefaults.standard.removeObject(forKey: pendingKey)
+                            NotificationCenter.default.post(
+                                name: .sellerAvailabilityRestored,
+                                object: seller.id
+                            )
+                        }
+
+                        self.previousAvailabilityBySeller[seller.id] = isAvailable
+                    }
+
                     print("🔄 Listener: \(onlineSellers.count) online, \(sellers.count - onlineSellers.count) offline")
                     
                     self.objectWillChange.send()

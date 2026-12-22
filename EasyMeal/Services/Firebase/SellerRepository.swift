@@ -121,7 +121,7 @@ final class SellerRepository: SellerRepositoryProtocol {
             menuId: profile.menuId,
             rating: profile.rating,
             totalReviews: profile.totalReviews,
-            isAvailableNow: configs.isAvailableNow ?? configs.isOnline,
+            isAvailableNow: configs.isOnline && (configs.isAvailableNow ?? configs.isOnline),
             profileImageURL: profile.profileImageURL
         )
     }

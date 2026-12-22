@@ -26,6 +26,11 @@ struct SellerDetailView: View {
         .background(AppColors.Background.primary)
         .onAppear { viewModel.loadData() }
         .onDisappear { viewModel.cleanup() }
+        .alert(viewModel.availabilityAlertTitle, isPresented: $viewModel.showAvailabilityAlert) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text(viewModel.availabilityAlertMessage)
+        }
     }
     
     // MARK: - Header
@@ -70,6 +75,7 @@ struct SellerDetailView: View {
         ScrollView {
             VStack(spacing: 20) {
                 sellerInfoView
+                menuSectionView
                 mapSectionView
                 Spacer(minLength: 30)
             }
@@ -79,9 +85,7 @@ struct SellerDetailView: View {
     // MARK: - Seller Info
     private var sellerInfoView: some View {
         VStack(spacing: 12) {
-            Image(systemName: AppIcons.Business.storeCircle)
-                .font(.system(size: 70))
-                .foregroundColor(AppColors.Accent.primary)
+            sellerProfileImageView
             HStack(spacing: 12) {
                 Text(viewModel.currentSeller.businessName)
                     .font(.title2)
@@ -113,6 +117,43 @@ struct SellerDetailView: View {
         .padding(.top, 8)
     }
     
+    private var sellerProfileImageView: some View {
+        Group {
+            if let profileImageURL = viewModel.currentSeller.profileImageURL,
+               let url = URL(string: profileImageURL) {
+                AsyncImage(url: url) { image in
+                    image
+                        .resizable()
+                        .scaledToFill()
+                } placeholder: {
+                    ProgressView()
+                }
+                .frame(width: 110, height: 110)
+                .clipShape(Circle())
+            } else {
+                Image(systemName: AppIcons.Business.storeCircle)
+                    .font(.system(size: 70))
+                    .foregroundColor(AppColors.Accent.primary)
+                    .frame(width: 110, height: 110)
+                    .background(AppColors.Background.gradientBlue)
+                    .clipShape(Circle())
+            }
+        }
+        .accessibilityLabel("Foto do comerciante")
+    }
+
+    private var menuSectionView: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Cardápio")
+                .font(.headline)
+                .padding(.horizontal)
+
+            MenuTab(seller: viewModel.currentSeller)
+                .frame(minHeight: 180)
+        }
+        .padding(.top, 8)
+    }
+
     private var ratingView: some View {
         HStack(spacing: 4) {
             Image(systemName: AppIcons.Food.star)
@@ -231,11 +272,12 @@ struct SellerDetailView: View {
 
             if viewModel.isWalkingRoute {
                 WalkingSafetyBannerView()
-                stepsToggleButton
+            }
 
-                if viewModel.showSteps {
-                    stepsListView
-                }
+            stepsToggleButton
+
+            if viewModel.showSteps {
+                stepsListView
             }
         }
         .padding(.horizontal)

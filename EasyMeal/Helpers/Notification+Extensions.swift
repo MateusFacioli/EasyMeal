@@ -12,5 +12,6 @@ extension Notification.Name {
     static let didDeleteAccount = Notification.Name("didDeleteAccount")
     static let refreshBuyerProfile = Notification.Name("RefreshBuyerProfile")
     static let sellerDidBecomeOnline = Notification.Name("sellerDidBecomeOnline")
+    static let sellerAvailabilityRestored = Notification.Name("sellerAvailabilityRestored")
     static let searchResultsUpdated = Notification.Name("searchResultsUpdated")
 }

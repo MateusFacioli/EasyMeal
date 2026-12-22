@@ -9,6 +9,7 @@ import SwiftUI
 import MapKit
 import Combine
 import FirebaseDatabase
+import FirebaseAuth
 
 class SellerDetailViewModel: ObservableObject {
     // MARK: - Published Properties
@@ -21,6 +22,9 @@ class SellerDetailViewModel: ObservableObject {
     @Published var route: MKRoute?
     @Published var selectedTransportMode: RouteTransportMode = .walking
     @Published var showSteps = false
+    @Published var showAvailabilityAlert = false
+    @Published var availabilityAlertTitle = ""
+    @Published var availabilityAlertMessage = ""
     @Published var liveBuyerCoordinate: CLLocationCoordinate2D?
     @Published var region = MKCoordinateRegion(
         center: CLLocationCoordinate2D(latitude: -23.5505, longitude: -46.6333),
@@ -32,6 +36,16 @@ class SellerDetailViewModel: ObservableObject {
     private let buyerCoordinate: CLLocationCoordinate2D?
     private var cancellables = Set<AnyCancellable>()
     private var locationTimer: Timer?
+    private var lastAvailability: Bool?
+    private var wasAutoFavoritedWhenOffline = false
+    private var hasPendingOfflineFavorite: Bool {
+        get {
+            UserDefaults.standard.bool(forKey: "pendingOfflineFavorite_\(seller.id)")
+        }
+        set {
+            UserDefaults.standard.set(newValue, forKey: "pendingOfflineFavorite_\(seller.id)")
+        }
+    }
     private let databaseService: DatabaseServiceProtocol
     private let sellerRepository: SellerRepositoryProtocol
     
@@ -39,7 +53,7 @@ class SellerDetailViewModel: ObservableObject {
     var currentSeller: Seller {
         updatedSeller ?? seller
     }
-    
+
     var currentBuyerCoordinate: CLLocationCoordinate2D? {
         liveBuyerCoordinate ?? buyerCoordinate
     }
@@ -93,6 +107,7 @@ class SellerDetailViewModel: ObservableObject {
     func loadData() {
         loadUpdatedSellerData()
         setupMap()
+        startAvailabilityMonitoring()
         startLocationUpdates()
     }
     
@@ -212,6 +227,124 @@ class SellerDetailViewModel: ObservableObject {
             .store(in: &cancellables)
     }
     
+    private func startAvailabilityMonitoring() {
+        let configsPath = SellerRepository.configsPath(userId: seller.id)
+
+        databaseService.observe(path: configsPath)
+            .receive(on: DispatchQueue.main)
+            .sink { _ in
+                // A tela continua usando os últimos dados válidos do comerciante.
+            } receiveValue: { [weak self] (configs: SellerConfigsRecord) in
+                guard let self else { return }
+
+                let isAvailable = configs.isOnline && (configs.isAvailableNow ?? configs.isOnline)
+                var refreshedSeller = self.currentSeller
+                refreshedSeller.isOnline = configs.isOnline
+                refreshedSeller.isAvailableNow = isAvailable
+                if let location = configs.currentLocation {
+                    refreshedSeller.currentLocation = location
+                }
+                self.updatedSeller = refreshedSeller
+
+                let previousAvailability = self.lastAvailability
+                self.lastAvailability = isAvailable
+
+                guard let previousAvailability else {
+                    if isAvailable, self.hasPendingOfflineFavorite {
+                        self.notifyIfFavoriteSellerReturnedOnline()
+                    }
+                    return
+                }
+
+                guard previousAvailability != isAvailable else {
+                    return
+                }
+
+                if !isAvailable {
+                    self.saveSellerAsFavoriteWhileOffline()
+                } else {
+                    self.notifyIfFavoriteSellerReturnedOnline()
+                }
+            }
+            .store(in: &cancellables)
+    }
+
+    private func saveSellerAsFavoriteWhileOffline() {
+        guard let buyerId = Auth.auth().currentUser?.uid else {
+            presentAvailabilityAlert(
+                title: "Comerciante ficou offline",
+                message: "O comerciante ficou offline, mas não foi possível salvar em favoritos porque você não está autenticado."
+            )
+            return
+        }
+
+        let buyerPath = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.buyers)/\(buyerId)/buyerProfile"
+
+        databaseService.fetch(path: buyerPath)
+            .flatMap { [weak self] (buyer: Buyer) -> AnyPublisher<Bool, Error> in
+                guard let self else {
+                    return Fail(error: SellerDetailError.unavailable).eraseToAnyPublisher()
+                }
+
+                var updatedBuyer = buyer
+                var favoriteIds = updatedBuyer.favoriteSellerIds ?? []
+                guard !favoriteIds.contains(self.seller.id) else {
+                    return Just(false)
+                        .setFailureType(to: Error.self)
+                        .eraseToAnyPublisher()
+                }
+
+                favoriteIds.append(self.seller.id)
+                updatedBuyer.favoriteSellerIds = favoriteIds
+
+                return self.databaseService.save(updatedBuyer, path: buyerPath)
+                    .map { true }
+                    .eraseToAnyPublisher()
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                if case .failure = completion {
+                    self?.presentAvailabilityAlert(
+                        title: "Comerciante ficou offline",
+                        message: "Não foi possível salvar o comerciante em favoritos agora. Tente novamente mais tarde."
+                    )
+                }
+            } receiveValue: { [weak self] wasAdded in
+                guard let self else { return }
+                self.wasAutoFavoritedWhenOffline = true
+                self.hasPendingOfflineFavorite = true
+                NotificationCenter.default.post(name: .refreshBuyerProfile, object: self.seller.id)
+                let action = wasAdded ? "foi salvo em favoritos" : "já está salvo em favoritos"
+                self.presentAvailabilityAlert(
+                    title: "Comerciante ficou offline",
+                    message: "\(self.currentSeller.businessName) \(action) por estar offline agora. Assim que ele voltar a ficar online, avisaremos você."
+                )
+            }
+            .store(in: &cancellables)
+    }
+
+    private func notifyIfFavoriteSellerReturnedOnline() {
+        guard wasAutoFavoritedWhenOffline else { return }
+
+        wasAutoFavoritedWhenOffline = false
+        hasPendingOfflineFavorite = false
+        presentAvailabilityAlert(
+            title: "Comerciante disponível novamente",
+            message: "Um comerciante que você estava interagindo voltou a ficar disponível."
+        )
+
+        NotificationCenter.default.post(
+            name: .sellerAvailabilityRestored,
+            object: seller.id
+        )
+    }
+
+    private func presentAvailabilityAlert(title: String, message: String) {
+        availabilityAlertTitle = title
+        availabilityAlertMessage = message
+        showAvailabilityAlert = true
+    }
+
     private func startLocationUpdates() {
         liveBuyerCoordinate = buyerCoordinate
         
@@ -288,3 +421,7 @@ class SellerDetailViewModel: ObservableObject {
         setupMap()
     }
 }
+private enum SellerDetailError: Error {
+    case unavailable
+}
+

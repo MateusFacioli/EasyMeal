@@ -9,6 +9,8 @@ import SwiftUI
 
 struct SellerCard: View {
     let seller: Seller
+    let isFavorite: Bool
+    let onToggleFavorite: (String) -> Void
     
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -45,7 +47,18 @@ struct SellerCard: View {
                             .lineLimit(1)
                         
                         Spacer()
-                        
+
+                        Button {
+                            onToggleFavorite(seller.id)
+                        } label: {
+                            Image(systemName: isFavorite ? "heart.fill" : "heart")
+                                .foregroundColor(isFavorite ? AppColors.Accent.danger : AppColors.Text.primary)
+                                .font(.title3)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos")
+
                         if seller.isOnline {
                             Circle()
                                 .fill(AppColors.Accent.secondary)

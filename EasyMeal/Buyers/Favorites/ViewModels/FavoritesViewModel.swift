@@ -8,6 +8,7 @@
 import Combine
 import Foundation
 import FirebaseAuth
+import FirebaseDatabase
 
 class FavoritesViewModel: ObservableObject {
     @Published var favoriteSellers: [Seller] = []
@@ -17,10 +18,14 @@ class FavoritesViewModel: ObservableObject {
     @Published var isEmpty = false
     
     private let databaseService: DatabaseServiceProtocol
+    private let sellerRepository: SellerRepositoryProtocol
     private var cancellables = Set<AnyCancellable>()
+    private var statusReferences: [String: DatabaseReference] = [:]
+    private var statusHandles: [String: DatabaseHandle] = [:]
     
     init(databaseService: DatabaseServiceProtocol = DatabaseService()) {
         self.databaseService = databaseService
+        self.sellerRepository = SellerRepository(databaseService: databaseService)
     }
     
     func loadFavoriteSellers() {
@@ -39,32 +44,23 @@ class FavoritesViewModel: ObservableObject {
         
         databaseService.fetch(path: buyerProfilePath)
             .flatMap { [weak self] (buyer: Buyer) -> AnyPublisher<[Seller], Never> in
-                guard let self = self else {
+                guard let self else {
                     return Just([]).eraseToAnyPublisher()
                 }
                 
                 guard let favoriteIds = buyer.favoriteSellerIds, !favoriteIds.isEmpty else {
-                    print("ℹ️ Nenhum favorito encontrado")
                     return Just([]).eraseToAnyPublisher()
                 }
-                
-                print("📋 Buscando \(favoriteIds.count) sellers favoritos")
-                
-                // Buscar cada seller favorito
-                let publishers = favoriteIds.compactMap { sellerId -> AnyPublisher<Seller, Never>? in
-                    let path = "\(Constants.FirebasePaths.users)/\(Constants.FirebasePaths.sellers)/\(sellerId)"
-                    return self.databaseService.fetch(path: path)
+
+                let publishers = favoriteIds.map { sellerId in
+                    self.sellerRepository.fetchSeller(userId: sellerId)
                         .catch { error -> AnyPublisher<Seller, Never> in
-                            print("⚠️ Seller \(sellerId) não encontrado: \(error)")
+                            print("⚠️ Favorito \(sellerId) indisponível: \(error.localizedDescription)")
                             return Empty<Seller, Never>().eraseToAnyPublisher()
                         }
                         .eraseToAnyPublisher()
                 }
-                
-                if publishers.isEmpty {
-                    return Just([]).eraseToAnyPublisher()
-                }
-                
+
                 return Publishers.MergeMany(publishers)
                     .collect()
                     .eraseToAnyPublisher()
@@ -85,11 +81,88 @@ class FavoritesViewModel: ObservableObject {
                 
                 if !sellers.isEmpty {
                     self?.extractCategories(from: sellers)
+                    self?.startSellerStatusListeners(for: sellers.map(\.id))
                 }
             }
             .store(in: &cancellables)
     }
     
+    private func startSellerStatusListeners(for sellerIds: [String]) {
+        stopSellerStatusListeners()
+
+        for sellerId in sellerIds {
+            let path = SellerRepository.configsPath(userId: sellerId)
+            let reference = Database.database().reference().child(path)
+            let handle = reference.observe(.value) { [weak self] snapshot, _ in
+                guard let values = snapshot.value as? [String: Any] else {
+                    return
+                }
+
+                let isOnline = Self.booleanValue(values["isOnline"]) ?? false
+                let configuredAvailability = Self.booleanValue(values["isAvailableNow"])
+                let isAvailableNow = isOnline && (configuredAvailability ?? isOnline)
+
+                DispatchQueue.main.async {
+                    self?.updateSellerStatus(
+                        sellerId: sellerId,
+                        isOnline: isOnline,
+                        isAvailableNow: isAvailableNow
+                    )
+                }
+            }
+
+            statusReferences[sellerId] = reference
+            statusHandles[sellerId] = handle
+        }
+    }
+
+    private func stopSellerStatusListeners() {
+        for (sellerId, reference) in statusReferences {
+            if let handle = statusHandles[sellerId] {
+                reference.removeObserver(withHandle: handle)
+            }
+        }
+
+        statusReferences.removeAll()
+        statusHandles.removeAll()
+    }
+
+    private func updateSellerStatus(
+        sellerId: String,
+        isOnline: Bool,
+        isAvailableNow: Bool
+    ) {
+        guard let index = favoriteSellers.firstIndex(where: { $0.id == sellerId }) else {
+            return
+        }
+
+        favoriteSellers[index].isOnline = isOnline
+        favoriteSellers[index].isAvailableNow = isAvailableNow
+    }
+
+    private static func booleanValue(_ value: Any?) -> Bool? {
+        if let value = value as? Bool {
+            return value
+        }
+
+        if let value = value as? NSNumber {
+            return value.boolValue
+        }
+
+        if let value = value as? String {
+            switch value.lowercased() {
+            case "true", "1", "yes":
+                return true
+            case "false", "0", "no":
+                return false
+            default:
+                return nil
+            }
+        }
+
+        return nil
+    }
+
     private func extractCategories(from sellers: [Seller]) {
         var allCategories = Set<String>()
         
@@ -118,6 +191,10 @@ class FavoritesViewModel: ObservableObject {
         }
     }
     
+    deinit {
+        stopSellerStatusListeners()
+    }
+
     func removeFromFavorites(sellerId: String) {
         guard let userId = Auth.auth().currentUser?.uid else { return }
         
@@ -126,7 +203,8 @@ class FavoritesViewModel: ObservableObject {
         databaseService.fetch(path: buyerProfilePath)
             .flatMap { [weak self] (buyer: Buyer) -> AnyPublisher<Void, Error> in
                 var updatedBuyer = buyer
-                updatedBuyer.favoriteSellerIds?.removeAll { $0 == sellerId }
+                updatedBuyer.favoriteSellerIds = (updatedBuyer.favoriteSellerIds ?? [])
+                    .filter { $0 != sellerId }
                 
                 return self?.databaseService.save(updatedBuyer, path: buyerProfilePath) ??
                     Empty().eraseToAnyPublisher()

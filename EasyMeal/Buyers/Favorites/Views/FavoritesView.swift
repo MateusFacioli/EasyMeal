@@ -42,6 +42,10 @@ struct FavoritesView: View {
                     loadFavorites()
                 }
             }
+            .onReceive(NotificationCenter.default.publisher(for: .refreshBuyerProfile)) { _ in
+                hasLoaded = false
+                loadFavorites()
+            }
         }
     }
     
