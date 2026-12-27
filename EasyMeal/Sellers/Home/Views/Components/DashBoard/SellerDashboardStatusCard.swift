@@ -48,14 +48,6 @@ struct SellerDashboardStatusCard: View {
                 }
 
                 Spacer()
-
-                Circle()
-                    .fill(isOnline ? AppColors.Accent.secondary : AppColors.Accent.danger)
-                    .frame(width: 12, height: 12)
-                    .overlay {
-                        Circle()
-                            .stroke(AppColors.Accent.white, lineWidth: 2)
-                    }
             }
             .padding()
             .background(AppColors.Background.secondary)

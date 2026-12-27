@@ -105,15 +105,6 @@ struct FavoriteSellerCard: View {
                         .background(AppColors.Background.gradientBlue)
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
-                
-                // Status de conexão
-                Circle()
-                    .fill(seller.isOnline ? AppColors.Accent.secondary : AppColors.Accent.danger)
-                    .frame(width: 12, height: 12)
-                    .overlay(
-                        Circle()
-                            .stroke(AppColors.Accent.white, lineWidth: 2)
-                    )
             }
             
             VStack(alignment: .leading, spacing: 8) {

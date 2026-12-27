@@ -58,12 +58,6 @@ struct SellerCard: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos")
-
-                        if seller.isOnline {
-                            Circle()
-                                .fill(AppColors.Accent.secondary)
-                                .frame(width: 8, height: 8)
-                        }
                     }
                     
                     if !seller.safeDescription.isEmpty {
