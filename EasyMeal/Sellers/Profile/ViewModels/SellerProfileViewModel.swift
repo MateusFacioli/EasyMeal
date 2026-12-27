@@ -102,6 +102,14 @@ class SellerProfileViewModel: ObservableObject {
                     self?.isOnline = false
                     self?.seller?.isOnline = false
                     self?.seller?.isAvailableNow = false
+                    NotificationCenter.default.post(
+                        name: .sellerAvailabilityChanged,
+                        object: [
+                            "sellerId": userId,
+                            "isOnline": false,
+                            "isAvailableNow": false
+                        ]
+                    )
                 }
                 .store(in: &cancellables)
         }
@@ -128,6 +136,14 @@ class SellerProfileViewModel: ObservableObject {
                 self?.isOnline = true
                 self?.seller?.isOnline = true
                 self?.seller?.isAvailableNow = true
+                NotificationCenter.default.post(
+                    name: .sellerAvailabilityChanged,
+                    object: [
+                        "sellerId": FirebaseService.shared.currentUser?.uid ?? "",
+                        "isOnline": true,
+                        "isAvailableNow": true
+                    ]
+                )
                 NotificationCenter.default.post(name: .sellerDidBecomeOnline, object: nil)
                 self?.updateLocationInBackground(configsPath: configsPath)
             }

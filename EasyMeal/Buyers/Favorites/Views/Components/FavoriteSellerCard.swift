@@ -7,15 +7,75 @@
 
 import SwiftUI
 import Combine
+import FirebaseDatabase
+
+private final class FavoriteSellerStatusMonitor: ObservableObject {
+    @Published var isOnline: Bool
+
+    private let reference: DatabaseReference
+    private var handle: DatabaseHandle?
+
+    init(sellerId: String, initialValue: Bool) {
+        isOnline = initialValue
+        reference = FirebaseService.shared.database
+            .reference()
+            .child(SellerRepository.configsPath(userId: sellerId))
+            .child("isOnline")
+
+        handle = reference.observe(.value) { [weak self] snapshot, _ in
+            let value: Bool
+
+            if let boolValue = snapshot.value as? Bool {
+                value = boolValue
+            } else if let numberValue = snapshot.value as? NSNumber {
+                value = numberValue.boolValue
+            } else if let stringValue = snapshot.value as? String {
+                value = ["true", "1", "yes"].contains(stringValue.lowercased())
+            } else {
+                value = false
+            }
+
+            DispatchQueue.main.async {
+                self?.isOnline = value
+            }
+        }
+    }
+
+    deinit {
+        if let handle {
+            reference.removeObserver(withHandle: handle)
+        }
+    }
+}
 
 struct FavoriteSellerCard: View {
     let seller: Seller
     let isFavorite: Bool
     let onRemove: () -> Void
     let onTap: () -> Void
+
+    @StateObject private var statusMonitor: FavoriteSellerStatusMonitor
+
+    init(
+        seller: Seller,
+        isFavorite: Bool,
+        onRemove: @escaping () -> Void,
+        onTap: @escaping () -> Void
+    ) {
+        self.seller = seller
+        self.isFavorite = isFavorite
+        self.onRemove = onRemove
+        self.onTap = onTap
+        _statusMonitor = StateObject(
+            wrappedValue: FavoriteSellerStatusMonitor(
+                sellerId: seller.id,
+                initialValue: seller.isOnline
+            )
+        )
+    }
     
     private var isOpenNow: Bool {
-        seller.isOnline
+        statusMonitor.isOnline
     }
     
     var body: some View {

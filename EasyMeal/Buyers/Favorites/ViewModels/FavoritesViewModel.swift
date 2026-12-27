@@ -26,6 +26,29 @@ class FavoritesViewModel: ObservableObject {
     init(databaseService: DatabaseServiceProtocol = DatabaseService()) {
         self.databaseService = databaseService
         self.sellerRepository = SellerRepository(databaseService: databaseService)
+
+        NotificationCenter.default.publisher(for: .sellerAvailabilityChanged)
+            .compactMap { notification -> (String, Bool, Bool)? in
+                guard
+                    let payload = notification.object as? [String: Any],
+                    let sellerId = payload["sellerId"] as? String
+                else {
+                    return nil
+                }
+
+                let isOnline = Self.booleanValue(payload["isOnline"]) ?? false
+                let isAvailableNow = isOnline && (Self.booleanValue(payload["isAvailableNow"]) ?? isOnline)
+                return (sellerId, isOnline, isAvailableNow)
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] sellerId, isOnline, isAvailableNow in
+                self?.updateSellerStatus(
+                    sellerId: sellerId,
+                    isOnline: isOnline,
+                    isAvailableNow: isAvailableNow
+                )
+            }
+            .store(in: &cancellables)
     }
     
     func loadFavoriteSellers() {
@@ -92,12 +115,9 @@ class FavoritesViewModel: ObservableObject {
 
         for sellerId in sellerIds {
             let path = SellerRepository.configsPath(userId: sellerId)
-            let reference = Database.database().reference().child(path)
+            let reference = FirebaseService.shared.database.reference().child(path)
             let handle = reference.observe(.value) { [weak self] snapshot, _ in
-                guard let values = snapshot.value as? [String: Any] else {
-                    return
-                }
-
+                let values = Self.stringKeyedValues(from: snapshot.value)
                 let isOnline = Self.booleanValue(values["isOnline"]) ?? false
                 let configuredAvailability = Self.booleanValue(values["isAvailableNow"])
                 let isAvailableNow = isOnline && (configuredAvailability ?? isOnline)
@@ -138,6 +158,22 @@ class FavoritesViewModel: ObservableObject {
 
         favoriteSellers[index].isOnline = isOnline
         favoriteSellers[index].isAvailableNow = isAvailableNow
+    }
+
+    private static func stringKeyedValues(from value: Any?) -> [String: Any] {
+        if let values = value as? [String: Any] {
+            return values
+        }
+
+        guard let values = value as? [AnyHashable: Any] else {
+            return [:]
+        }
+
+        return values.reduce(into: [String: Any]()) { result, item in
+            if let key = item.key as? String {
+                result[key] = item.value
+            }
+        }
     }
 
     private static func booleanValue(_ value: Any?) -> Bool? {

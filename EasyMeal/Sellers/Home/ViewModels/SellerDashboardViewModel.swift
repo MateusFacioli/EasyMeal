@@ -161,6 +161,14 @@ class SellerDashboardViewModel: ObservableObject {
                 } receiveValue: { [weak self] _ in
                     print("✅ Status: Online")
                     self?.isOnline = true
+                    NotificationCenter.default.post(
+                        name: .sellerAvailabilityChanged,
+                        object: [
+                            "sellerId": userId,
+                            "isOnline": true,
+                            "isAvailableNow": true
+                        ]
+                    )
                     self?.updateLocationInBackground(configsPath: configsPath)
                 }
                 .store(in: &cancellables)
@@ -177,6 +185,14 @@ class SellerDashboardViewModel: ObservableObject {
                 }
             } receiveValue: { _ in
                 print("✅ Status: Offline")
+                NotificationCenter.default.post(
+                    name: .sellerAvailabilityChanged,
+                    object: [
+                        "sellerId": userId,
+                        "isOnline": false,
+                        "isAvailableNow": false
+                    ]
+                )
             }
             .store(in: &cancellables)
         }
