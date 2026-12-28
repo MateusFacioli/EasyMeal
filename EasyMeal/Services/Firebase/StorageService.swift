@@ -38,11 +38,13 @@ class StorageService: StorageServiceProtocol {
             
             ref.putData(imageData, metadata: metadata) { metadata, error in
                 if let error = error {
-                    promise(.failure(error))
+                    let mappedError = Self.mapUploadError(error, bucket: ref.bucket, path: path)
+                    promise(.failure(mappedError))
                 } else {
                     ref.downloadURL { url, error in
                         if let error = error {
-                            promise(.failure(error))
+                            let mappedError = Self.mapUploadError(error, bucket: ref.bucket, path: path)
+                            promise(.failure(mappedError))
                         } else if let url = url {
                             promise(.success(url.absoluteString))
                         } else {
@@ -53,6 +55,37 @@ class StorageService: StorageServiceProtocol {
             }
         }
         .eraseToAnyPublisher()
+    }
+
+    private static func mapUploadError(_ error: Error, bucket: String, path: String) -> NSError {
+        let nsError = error as NSError
+        print("❌ Storage upload error | bucket: \(bucket) | path: \(path) | code: \(nsError.code) | \(nsError.localizedDescription)")
+
+        if nsError.domain == StorageErrorDomain,
+           let storageCode = StorageErrorCode(rawValue: nsError.code) {
+            switch storageCode {
+            case .objectNotFound, .bucketNotFound:
+                return NSError(
+                    domain: "StorageService",
+                    code: nsError.code,
+                    userInfo: [
+                        NSLocalizedDescriptionKey: "Firebase Storage não está ativado ou o bucket \"\(bucket)\" não existe. Ative o Storage no Console do Firebase antes de enviar imagens."
+                    ]
+                )
+            case .unauthorized, .unauthenticated:
+                return NSError(
+                    domain: "StorageService",
+                    code: nsError.code,
+                    userInfo: [
+                        NSLocalizedDescriptionKey: "Sem permissão para enviar imagens ao Firebase Storage. Verifique o login e as regras do Storage."
+                    ]
+                )
+            default:
+                break
+            }
+        }
+
+        return nsError
     }
     
     func downloadImage(url: String) -> AnyPublisher<UIImage, Error> {

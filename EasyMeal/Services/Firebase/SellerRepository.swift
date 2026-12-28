@@ -119,6 +119,7 @@ final class SellerRepository: SellerRepositoryProtocol {
             currentLocation: configs.currentLocation,
             schedules: profile.schedules,
             menuId: profile.menuId,
+            menuIds: profile.menuIds,
             rating: profile.rating,
             totalReviews: profile.totalReviews,
             isAvailableNow: configs.isOnline && (configs.isAvailableNow ?? configs.isOnline),
@@ -151,6 +152,7 @@ struct SellerProfileRecord: Codable {
     var userType: String?
     var schedules: [Schedule]?
     var menuId: String?
+    var menuIds: [String]?
     var rating: Double?
     var totalReviews: Int?
     var profileImageURL: String?

@@ -31,6 +31,14 @@ class SellerDashboardViewModel: ObservableObject {
         self.databaseService = databaseService
         self.locationService = locationService
         self.sellerRepository = sellerRepository ?? SellerRepository(databaseService: databaseService)
+
+        NotificationCenter.default.publisher(for: .orderCreated)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let userId = FirebaseService.shared.currentUser?.uid else { return }
+                self?.loadOrders(userId: userId)
+            }
+            .store(in: &cancellables)
     }
     
     func loadDashboardData() {
@@ -61,35 +69,41 @@ class SellerDashboardViewModel: ObservableObject {
     }
     
     private func loadOrders(userId: String) {
-        //MARK: TODO MATT Implementar carregamento de pedidos
-        // Por enquanto, dados mockados
-        self.recentOrders = [
-            OrderPreview(
-                id: "ORD001",
-                customerName: "João Silva",
-                total: 25.50,
-                status: .pending,
-                createdAt: Date()
-            ),
-            OrderPreview(
-                id: "ORD002",
-                customerName: "Maria Santos",
-                total: 18.75,
-                status: .confirmed,
-                createdAt: Date().addingTimeInterval(-3600)
-            ),
-            OrderPreview(
-                id: "ORD003",
-                customerName: "Pedro Oliveira",
-                total: 32.00,
-                status: .ready,
-                createdAt: Date().addingTimeInterval(-7200)
-            )
-        ]
-        
-        self.todayOrders = 3
-        self.todayRevenue = "R$ 76,25"
-        self.newCustomers = 2
+        databaseService.fetchAll(path: Constants.FirebasePaths.orders)
+            .map { (allOrders: [OrderModel]) in
+                allOrders
+                    .filter { $0.sellerId == userId }
+                    .sorted { $0.createdAt > $1.createdAt }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { completion in
+                if case .failure(let error) = completion {
+                    print("Error loading dashboard orders: \(error)")
+                }
+            } receiveValue: { [weak self] sellerOrders in
+                guard let self else { return }
+
+                self.recentOrders = sellerOrders.map { order in
+                    OrderPreview(
+                        id: order.id,
+                        customerName: order.customerName,
+                        total: order.total,
+                        status: order.status,
+                        createdAt: order.createdAt
+                    )
+                }
+
+                let calendar = Calendar.current
+                let todaysActiveOrders = sellerOrders.filter {
+                    calendar.isDateInToday($0.createdAt) && $0.status != .cancelled
+                }
+
+                self.todayOrders = todaysActiveOrders.count
+                let totalRevenue = todaysActiveOrders.reduce(0) { $0 + $1.total }
+                self.todayRevenue = totalRevenue.formattedAsCurrency
+                self.newCustomers = Set(todaysActiveOrders.map { $0.customerId }).count
+            }
+            .store(in: &cancellables)
     }
     
     private func loadSchedules(userId: String) {

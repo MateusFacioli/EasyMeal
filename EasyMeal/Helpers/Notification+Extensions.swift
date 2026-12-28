@@ -15,4 +15,6 @@ extension Notification.Name {
     static let sellerAvailabilityChanged = Notification.Name("sellerAvailabilityChanged")
     static let sellerAvailabilityRestored = Notification.Name("sellerAvailabilityRestored")
     static let searchResultsUpdated = Notification.Name("searchResultsUpdated")
+    static let menuSaved = Notification.Name("MenuSaved")
+    static let orderCreated = Notification.Name("orderCreated")
 }

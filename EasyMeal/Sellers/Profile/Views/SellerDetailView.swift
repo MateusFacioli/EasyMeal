@@ -9,6 +9,7 @@ import MapKit
 
 struct SellerDetailView: View {
     @StateObject private var viewModel: SellerDetailViewModel
+    @StateObject private var menuViewModel = MenuTabViewModel()
     @Environment(\.dismiss) var dismiss
     
     init(seller: Seller, buyerCoordinate: CLLocationCoordinate2D?) {
@@ -24,12 +25,39 @@ struct SellerDetailView: View {
             contentView
         }
         .background(AppColors.Background.primary)
+        .safeAreaInset(edge: .bottom) {
+            if menuViewModel.totalItemsCount > 0 {
+                orderSummaryBar
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: menuViewModel.totalItemsCount)
         .onAppear { viewModel.loadData() }
         .onDisappear { viewModel.cleanup() }
+        .sheet(isPresented: $menuViewModel.showOrderConfirmationSheet) {
+            OrderConfirmationSheet(
+                viewModel: menuViewModel,
+                seller: viewModel.currentSeller
+            )
+        }
         .alert(viewModel.availabilityAlertTitle, isPresented: $viewModel.showAvailabilityAlert) {
             Button("OK", role: .cancel) { }
         } message: {
             Text(viewModel.availabilityAlertMessage)
+        }
+        .alert("Pedido Realizado!", isPresented: $menuViewModel.showOrderSuccessAlert) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            if let order = menuViewModel.lastCreatedOrder {
+                Text("Pedido #\(order.id.prefix(8)) enviado para \(viewModel.currentSeller.businessName) no valor de \(order.formattedTotal).")
+            } else {
+                Text("Seu pedido foi salvo com sucesso!")
+            }
+        }
+        .alert("Erro no Pedido", isPresented: $menuViewModel.showOrderErrorAlert) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text(menuViewModel.orderErrorMessage ?? "Não foi possível salvar seu pedido.")
         }
     }
     
@@ -144,14 +172,58 @@ struct SellerDetailView: View {
 
     private var menuSectionView: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Cardápio")
-                .font(.headline)
-                .padding(.horizontal)
+            HStack {
+                Text("Cardápio")
+                    .font(.headline)
+                Spacer()
+                if menuViewModel.totalItemsCount > 0 {
+                    Text("\(menuViewModel.totalItemsCount) \(menuViewModel.totalItemsCount == 1 ? "item selecionado" : "itens selecionados")")
+                        .font(.caption)
+                        .fontWeight(.semibold)
+                        .foregroundColor(AppColors.Brand.primaryOrange)
+                }
+            }
+            .padding(.horizontal)
 
-            MenuTab(seller: viewModel.currentSeller)
-                .frame(minHeight: 180)
+            MenuTab(seller: viewModel.currentSeller, viewModel: menuViewModel)
+                .padding(.horizontal)
         }
         .padding(.top, 8)
+    }
+
+    private var orderSummaryBar: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(menuViewModel.totalItemsCount) \(menuViewModel.totalItemsCount == 1 ? "item" : "itens") no pedido")
+                    .font(.caption)
+                    .foregroundColor(AppColors.Text.secondary)
+                Text(menuViewModel.formattedOrderTotal)
+                    .font(.title3)
+                    .fontWeight(.bold)
+                    .foregroundColor(AppColors.Text.primary)
+            }
+
+            Spacer()
+
+            Button {
+                menuViewModel.showOrderConfirmationSheet = true
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: AppIcons.TabBar.orders)
+                    Text("Finalizar Pedido")
+                        .fontWeight(.semibold)
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 12)
+                .background(AppColors.Brand.primaryOrange)
+                .foregroundColor(.white)
+                .cornerRadius(12)
+            }
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 12)
+        .background(AppColors.Background.secondary)
+        .shadow(color: AppColors.Shadow.medium, radius: 8, x: 0, y: -2)
     }
 
     private var ratingView: some View {

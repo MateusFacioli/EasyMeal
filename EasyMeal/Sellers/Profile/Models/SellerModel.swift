@@ -19,6 +19,7 @@ struct Seller: Identifiable, Codable, Equatable {
     var currentLocation: Location?
     var schedules: [Schedule]?
     var menuId: String?
+    var menuIds: [String]?
     var rating: Double?
     var totalReviews: Int?
     var isAvailableNow: Bool
@@ -49,7 +50,7 @@ struct Seller: Identifiable, Codable, Equatable {
     }
     
     var hasMenu: Bool {
-        return menuId != nil
+        return menuId != nil || !(menuIds?.isEmpty ?? true)
     }
     
     init(from decoder: Decoder) throws {
@@ -64,13 +65,14 @@ struct Seller: Identifiable, Codable, Equatable {
         currentLocation = try container.decodeIfPresent(Location.self, forKey: .currentLocation)
         schedules = try container.decodeIfPresent([Schedule].self, forKey: .schedules)
         menuId = try container.decodeIfPresent(String.self, forKey: .menuId)
+        menuIds = try container.decodeIfPresent([String].self, forKey: .menuIds)
         rating = try container.decodeIfPresent(Double.self, forKey: .rating)
         totalReviews = try container.decodeIfPresent(Int.self, forKey: .totalReviews)
         isAvailableNow = try container.decodeIfPresent(Bool.self, forKey: .isAvailableNow) ?? false
         profileImageURL = try container.decodeIfPresent(String.self, forKey: .profileImageURL)
     }
        
-       init(id: String, userId: String, businessName: String, description: String? = nil, isOnline: Bool = false, distance: Double? = nil, currentLocation: Location? = nil, schedules: [Schedule]? = nil, menuId: String? = nil, rating: Double? = nil, totalReviews: Int? = nil, isAvailableNow: Bool = false, profileImageURL: String? = nil
+       init(id: String, userId: String, businessName: String, description: String? = nil, isOnline: Bool = false, distance: Double? = nil, currentLocation: Location? = nil, schedules: [Schedule]? = nil, menuId: String? = nil, menuIds: [String]? = nil, rating: Double? = nil, totalReviews: Int? = nil, isAvailableNow: Bool = false, profileImageURL: String? = nil
        ) {
            self.id = id
            self.userId = userId
@@ -81,6 +83,7 @@ struct Seller: Identifiable, Codable, Equatable {
            self.currentLocation = currentLocation
            self.schedules = schedules
            self.menuId = menuId
+           self.menuIds = menuIds
            self.rating = rating
            self.totalReviews = totalReviews
            self.isAvailableNow = isAvailableNow
@@ -89,7 +92,7 @@ struct Seller: Identifiable, Codable, Equatable {
        
     enum CodingKeys: String, CodingKey {
         case id, userId, businessName, description, isOnline
-        case distance, currentLocation, schedules, menuId
+        case distance, currentLocation, schedules, menuId, menuIds
         case rating, totalReviews, isAvailableNow, profileImageURL
     }
     
